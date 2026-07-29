@@ -30,7 +30,7 @@ apparatus to which they pertain.
 | --------- | -----------------| ---------------------------- |
 | Robot 1   | Robot_1_2025.rdk | UR5 serial number 2019350471 |
 | Robot 2   | Robot_2_2025.rdk | UR5 serial number 2020350569 |
-| Robot 3   | Robot_3_2025.rdk | UR5 serial number 2023350546 |
+| Robot 3   | Robot_3_2026.rdk | UR5 serial number 2023350546 |
 
 # 3. Robot Programs
 
@@ -166,9 +166,9 @@ class and use the methods it contains.
 
 # 6. Points Spreadsheet
 
-The _points_ Excel spreadsheet contains the Cartesian coordinates of the world
-and local frame origins of coffee cart fixtures, as well as the coordinates of
-functional points within each fixture's local frame.
+The _points_2026_ Excel spreadsheet contains the Cartesian coordinates of the
+world and local frame origins of coffee cart fixtures, as well as the
+coordinates of functional points within each fixture's local frame.
 
 As was the case with the RoboDK station files, it is of __UTMOST IMPORTANCE__
 that students use the point coordinates from the sheet corresponding to the
