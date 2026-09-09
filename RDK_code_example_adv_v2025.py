@@ -39,22 +39,19 @@ robot_program.RunCode()
 robot_program.WaitFinished()
 
 # pick up mazzer tool
-# tls.mazzer_tool_attach_r_ati()
-
-time.sleep(2)
-
+tls.mazzer_tool_attach_r_ati()
 
 # joint movement using a joint array
 UR5.MoveJ(J_intermediatepoint, blocking=True)
 
-time.sleep(2)
+time.sleep(1)
 
 # linear movement using an HT matrix
 UR5.MoveL(T_nearcupdispenser, blocking=True)
 
 time.sleep(1)
-tls.mazzer_tool_attach_r_ati()
-# UR5.MoveJ(J_intermediatepoint, blocking=True)
+
+UR5.MoveJ(J_intermediatepoint, blocking=True)
 
 tls.mazzer_tool_detach_r_ati()
 
