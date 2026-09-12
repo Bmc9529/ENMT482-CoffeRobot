@@ -5,7 +5,20 @@ from robodk.robolink import (
     Robolink,
     RUNMODE_SIMULATE,
 )
+from points import (
+    INTERMEDIATE_WAYPOINT_HOME_TASKS_PREP_PUCK,
+    HOME
+)
 import tools
+
+
+
+
+
+
+
+
+
 
 class CoffeeRobot:
     def __init__(self, run_mode=RUNMODE_SIMULATE):
@@ -32,4 +45,5 @@ class CoffeeRobot:
         Unlock the mazzer tool.
         """
         self.tools.unlock_tool("Mazzer_Tool")
+        self.robot.MoveJ(INTERMEDIATE_WAYPOINT_HOME_TASKS_PREP_PUCK.joints_deg, blocking=True)
         
