@@ -1,0 +1,28 @@
+from robodk.robolink import (
+    ITEM_TYPE_PROGRAM,
+    ITEM_TYPE_ROBOT,
+    ITEM_TYPE_TARGET,
+    Robolink,
+    RUNMODE_SIMULATE,
+)
+import tools
+
+class CoffeeRobot:
+    def __init__(self, run_mode=RUNMODE_SIMULATE):
+        self.rdk = Robolink()
+        self.rdk.setRunMode(run_mode)
+
+        self.robot = self.rdk.Item("UR5", ITEM_TYPE_ROBOT)
+        self.tools = tools.Tools(self.rdk)
+    def reset(self):
+        program = self.rdk.Item("Reset_Simulation_R", ITEM_TYPE_PROGRAM)
+        program.RunCode()
+        program.WaitFinished()
+
+    def move_home(self):
+        home = self.rdk.Item("Home_R", ITEM_TYPE_TARGET)
+        self.robot.MoveJ(home, blocking=True)
+
+    def move_to(self, target_name):
+        target = self.rdk.Item(target_name, ITEM_TYPE_TARGET)
+        self.robot.MoveJ(target, blocking=True)
