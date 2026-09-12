@@ -6,6 +6,8 @@ from robodk.robolink import (
     RUNMODE_SIMULATE,
 )
 import tools
+tls = tools.Tools(Robolink())
+
 
 class CoffeeRobot:
     def __init__(self, run_mode=RUNMODE_SIMULATE):
@@ -31,5 +33,5 @@ class CoffeeRobot:
         """
         Unlock the mazzer tool.
         """
-        self.tools.unlock_tool("Mazzer_Tool")
+        tls.mazzer_tool_attach_r_ati()
         

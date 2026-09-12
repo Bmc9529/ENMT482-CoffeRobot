@@ -1,5 +1,10 @@
-from robodk.robolink import RUNMODE_SIMULATE
 from coffee_robot import CoffeeRobot
+
+import numpy as np
+from time import sleep
+from robodk.robolink import *
+import robodk.robomath as rm
+
 
 
 robot = CoffeeRobot(run_mode=RUNMODE_SIMULATE)
