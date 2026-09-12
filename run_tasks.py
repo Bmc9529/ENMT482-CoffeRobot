@@ -12,6 +12,9 @@ robot = CoffeeRobot(run_mode=RUNMODE_SIMULATE)
 robot.reset()
 robot.unlock_mazzer_tool()
 
+# use this 
+# cd "apps\RoboDK\Python-Embedded"
+
 # Use this to run multiple tasks
 # tasks = {
 #     "cup": robot.run_cup_task,

@@ -2,20 +2,22 @@ from robodk.robolink import (
     ITEM_TYPE_PROGRAM,
     ITEM_TYPE_ROBOT,
     ITEM_TYPE_TARGET,
+    ITEM_TYPE_TOOL,
     Robolink,
     RUNMODE_SIMULATE,
 )
+
 from points import (
     INTERMEDIATE_WAYPOINT_HOME_TASKS_PREP_PUCK,
     HOME
 )
 import tools
-tls = tools.Tools(Robolink())
 
 
 class CoffeeRobot:
     def __init__(self, run_mode=RUNMODE_SIMULATE):
         self.rdk = Robolink()
+        
         self.rdk.setRunMode(run_mode)
 
         self.robot = self.rdk.Item("UR5", ITEM_TYPE_ROBOT)
@@ -37,9 +39,7 @@ class CoffeeRobot:
         """
         Unlock the mazzer tool.
         """
-        tls.mazzer_tool_attach_r_ati()
-=======
-        self.tools.unlock_tool("Mazzer_Tool")
-        self.robot.MoveJ(INTERMEDIATE_WAYPOINT_HOME_TASKS_PREP_PUCK.joints_deg, blocking=True)
->>>>>>> 5178dfaadc0372e5e681c9e1415d8c94d929f6f5
+
+        self.tools.mazzer_tool_attach_r_ati()
+        #self.robot.MoveJ(INTERMEDIATE_WAYPOINT_HOME_TASKS_PREP_PUCK.joints_deg, blocking=True)
         
