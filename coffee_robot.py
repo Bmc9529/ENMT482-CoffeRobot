@@ -26,3 +26,10 @@ class CoffeeRobot:
     def move_to(self, target_name):
         target = self.rdk.Item(target_name, ITEM_TYPE_TARGET)
         self.robot.MoveJ(target, blocking=True)
+    
+    def unlock_mazzer_tool(self):
+        """
+        Unlock the mazzer tool.
+        """
+        self.tools.unlock_tool("Mazzer_Tool")
+        
