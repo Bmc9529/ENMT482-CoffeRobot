@@ -193,8 +193,8 @@ UNLOCK_MAZZER_SWITCH = -40
 
 #MAZZER
 TURN_ON_BUTTON_MAZZER = (91.1,	-189.1,	-144.2)
-MAZZER_PUSH_BUTTON = (-1, 0, 0) # look at tool tcp  z axis is the push frame
-TURN_ON_MAZZER =  -12
+MAZZER_PUSH_BUTTON = (-1, -1/2, -1) # look at tool tcp  z axis is the push frame
+TURN_ON_MAZZER =  -8
 ## converting coordinates
 def convert_mazzer_scale_frame(point, offset=(0, 0, 0), standoff=0.0):
     """
@@ -260,7 +260,7 @@ TURN_ON_MAZZER = CartesianPoint(
     name="Mazzer scale switch right side",
     description="point for robot 3 mazzer switch right side of the scale",
     frame="mazzer scale",
-    pose= convert_mazzer_frame(TURN_ON_BUTTON_MAZZER)
+    pose= convert_mazzer_frame(TURN_ON_BUTTON_MAZZER, offset=(0,0,TURN_ON_MAZZER))
 )
 #################### Cup_despense ####################
 
