@@ -56,6 +56,7 @@ class CoffeeRobot:
         self.robot.MoveL(MAZZER_SWITCH_SCALE_ON_RIGHT_SIDE.pose.mat, blocking=True)
         time.sleep(1)
         self.robot.MoveL(UNLOCK_RIGTH_MAZZER_SCALE.pose.mat, blocking=True)
+        time.sleep(1)
 
     def turn_mazzer_on(self):
         """
