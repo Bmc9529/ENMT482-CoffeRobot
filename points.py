@@ -101,6 +101,7 @@ class Pose:
         local_origin =  np.asarray(local_origin, float)
         local_difference = local_point - local_origin
         
+        # only woorks in z 
         angle = cls.wrap_to_pi(np.arctan2(world_difference[1], world_difference[0]) - np.arctan2(local_difference[1], local_difference[0]))
         rotation_matrix = cls.rotation_matrix(angle, 'z')
 
@@ -135,26 +136,27 @@ class Pose:
         rt = self.R.T
         return Pose(rt, -rt @ self.translation)
 
-
     def matrix(self):
         """Return the homogeneous transformation matrix."""
         T = np.eye(4)
         T[:3, :3] = self.R
         T[:3, 3] = self.translation
         return T
-
-    def convert_to_world(self, local_point):
-        """Convert a point from local coordinates to world coordinates."""
-        return self.R @ np.asarray(local_point, float) + self.translation
-
-    def convert_world_to_local_point(self, world_point):
-        """Convert a point from world coordinates to local coordinates."""
-        return self.R.T @ (np.asarray(world_point, float) - self.translation) # taking the transpose is the same as taking the inverse
+    
     def __matmul__ (self, other):
-        """Define the matrix multiplication operator for Pose objects."""
-        return Pose(self.R @ other.R, #rotation matrix multiplication is the same as matrix multiplication
-                    self.R @ other.translation + self.translation) # translation is the same as matrix multiplication and addition
+            """Define the matrix multiplication operator for Pose objects."""
+            return Pose(self.R @ other.R, #rotation matrix multiplication is the same as matrix multiplication
+                        self.R @ other.translation + self.translation) # translation is the same as matrix multiplication and addition
+    
+    # def convert_to_world(self, local_point):
+    #     """Convert a point from local coordinates to world coordinates."""
+    #     return self.R @ np.asarray(local_point, float) + self.translation
 
+    # def convert_world_to_local_point(self, world_point):
+    #     """Convert a point from world coordinates to local coordinates."""
+    #     return self.R.T @ (np.asarray(world_point, float) - self.translation) # taking the transpose is the same as taking the inverse
+    
+    
 
 #################################################################
 # Building Origin Points
@@ -247,7 +249,6 @@ UNLOCK_RIGTH_MAZZER_SCALE = CartesianPoint(
 
 
 #################### Mazzer ####################
-
 
 APPROACH_POINT_MAZZER_TURN_ON = CartesianPoint(
     name="approach_point_mazzer_turn_on",
