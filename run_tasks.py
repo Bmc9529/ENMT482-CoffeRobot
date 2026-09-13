@@ -8,29 +8,30 @@ import robodk.robomath as rm
 
 
 robot = CoffeeRobot(run_mode=RUNMODE_SIMULATE)
+if __name__ == "__main__":
+    robot.reset()
 
-robot.reset()
 
-
-######################## Different robot commands ############################
-# robot.unlock_scales()
-robot.place_basket_on_scales()
-# robot.turn_mazzer_on()
-# robot.dispense_cup()
-
+    ######################## Different robot commands ############################
+    #robot.unlock_scales()
+    robot.turn_mazzer_on()
+    # robot.dispense_cup()
 
 
 
-# use this 
-# cd "apps\RoboDK\Python-Embedded"
 
-# Use this to run multiple tasks
-# tasks = {
-#     "cup": robot.run_cup_task,
-#     "reset": robot.reset,
-#     "home": robot.move_home,
-#     "collect": robot.collect_cup,
-#     "dispense": robot.dispense_coffee,
-# }
+    # use this 
+    # cd "apps\RoboDK\Python-Embedded"
+    #then 
+    # python filepath 
 
-# tasks["collect"]()
+    # Use this to run multiple tasks
+    # tasks = {
+    #     "cup": robot.run_cup_task,
+    #     "reset": robot.reset,
+    #     "home": robot.move_home,
+    #     "collect": robot.collect_cup,
+    #     "dispense": robot.dispense_coffee,
+    # }
+
+    # tasks["collect"]()
