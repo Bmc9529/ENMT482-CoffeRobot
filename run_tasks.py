@@ -10,7 +10,15 @@ import robodk.robomath as rm
 robot = CoffeeRobot(run_mode=RUNMODE_SIMULATE)
 
 robot.reset()
-robot.unlock_mazzer_tool()
+
+
+######################## Different robot commands ############################
+# robot.unlock_scales()
+# robot.turn_mazzer_on()
+robot.dispense_cup()
+
+
+
 
 # use this 
 # cd "apps\RoboDK\Python-Embedded"
