@@ -13,7 +13,7 @@ class StationTool:
     contact_rotation: np.ndarray # need to find our selfs i guess
 
     def convertto_tcp(self):
-        tcp_adaptor = Pose(Pose.rotation_matrix(np.radians(50), 'x'), (0, 0, 0)) # TCP transform is the same for all three things only thing that changes is that the length is different
+        tcp_adaptor = Pose(Pose.rotation_matrix(np.radians(50), 'z'), (0, 0, 0)) # TCP transform is the same for all three things only thing that changes is that the length is different
         return Pose(self.contact_rotation, self.contact_point).inverse() @ tcp_adaptor
 
 IDENTITY = np.eye(3)
@@ -53,7 +53,10 @@ class Pose:
     def __init__(self, R, translation):
         self.R = np.asarray(R, dtype=float)                         
         self.translation = np.asarray(translation, dtype=float)
-
+    @property
+    def mat(self):
+        return Mat(self.matrix().tolist())
+    
     @staticmethod
     def wrap_to_pi(angle):
         """Wrap an angle in radians to the range (-pi, pi]."""
@@ -90,26 +93,24 @@ class Pose:
     @classmethod
     def from_2_points(cls, world_origin, world_point, local_origin, local_point):
         """Create a Pose from a local point and its corresponding world point."""
-        wd = np.asarray(world_point, float) - np.asarray(world_origin, float)
-        ld = np.asarray(local_point, float) - np.asarray(local_origin, float)
+        world_origin = np.asarray(world_origin, float)
+        world_point = np.asarray(world_point, float)
+        world_difference = world_point - world_origin
+
+        local_point = np.asarray(local_point, float)
+        local_origin =  np.asarray(local_origin, float)
+        local_difference = local_point - local_origin
         
-        angle = cls.wrap_to_pi(np.arctan2(wd[1], wd[0]) - np.arctan2(ld[1], ld[0]))
+        angle = cls.wrap_to_pi(np.arctan2(world_difference[1], world_difference[0]) - np.arctan2(local_difference[1], local_difference[0]))
         rotation_matrix = cls.rotation_matrix(angle, 'z')
 
         return cls(rotation_matrix, world_origin - rotation_matrix @ local_origin)
 
 
-    
-# #    @classmethod
-#     def rotation_from_pairs(cls, local_v1, world_v1, local_v2, world_v2):
-#         return cls.triad(world_v1, world_v2) @ cls.triad(local_v1, local_v2).T
+    def inverse(self):
+        rt = self.R.T
+        return Pose(rt, -rt @ self.translation)
 
-#     @classmethod
-#     def calculate_from_pairs(cls, local_v1, world_v1, local_v2, world_v2, origin_local, origin_world):
-#         R = cls.rotation_from_pairs(local_v1, world_v1, local_v2, world_v2)
-#         translation = np.asarray(origin_world, float) - R @ np.asarray(origin_local, float)
-#         return cls(R, translation)
-#     @property
 
     def matrix(self):
         """Return the homogeneous transformation matrix."""
@@ -130,20 +131,17 @@ class Pose:
         return Pose(self.R @ other.R, #rotation matrix multiplication is the same as matrix multiplication
                     self.R @ other.translation + self.translation) # translation is the same as matrix multiplication and addition
 
-#########################################################
-# POINTS
-#########################################################
 
-############
+#################################################################
 # Building Origin Points
-############
+#################################################################
 
 MAZZER_SCALE = Pose.from_2_points(
     world_origin=(441.4, -273.5, 41.7), # origin of the mazzerscale frame in the global frame
     world_point=(408.7, -292.4, 41.8), # refference point ie bolt on the mazzer scale in the global frame
-    local_origin=(0, 0, 0), # origin of the mazzerscale frame in the local frame
+    local_origin=(0, 0, 5), # origin of the mazzerscale frame in the local frame
     local_point=(0, -38, 0),
-).matrix
+)
 
 
 # RANCILIO_SCALE = 0.5
@@ -153,11 +151,40 @@ MAZZER_SCALE = Pose.from_2_points(
 # WDT = 3
 # TOOL_CLEANER = 0
 
+## converting coordinates
+def lever_tcp(point, offset=(0, 0, 0), standoff=0.0):
+    """
+        plant a frame on the lever at -180 flipping the axis so its pointing down, 
+        adjusting standoff parameter to tune, placng the reference frame interms of tcp
+    """
+    point = np.asarray(point, float) + np.asarray(offset, float)
+    return (MAZZER_SCALE
+            @ Pose(Pose.rotation_matrix(np.pi, 'x'), point)
+            @ Pose(np.eye(3), (0, 0, -standoff))
+            @ MAZZER_TIP.convertto_tcp())
+
+## TASK POINTS
+LOCK_LEFT  = (31.5,  21.53, -15)   # key 30
+LOCK_RIGHT = (31.5, -59.53, -15)   # 31
+STANDOFF_SWITCH = 12
+STANDOFF_APPROACH = 50
+UNLOCK_MAZZER_SWITCH = -40
+
+MAZZER_SWITCH_SCALE_ON_RIGHT_SIDE = CartesianPoint(
+    name="Mazzer scale switch right side",
+    description="point for robot 3 mazzer switch right side of the scale",
+    frame="mazzer scale",
+    pose= lever_tcp(LOCK_RIGHT, standoff=STANDOFF_SWITCH)
+
+)
+
+
+
 #####iNtermediate waypoints for tasks
 INTERMEDIATE_WAYPOINT_HOME_TASKS_PREP_PUCK = JointPoint(
     name="intermediate_waypoint",
     description="Refference home for all tasks including puck preparation",
-    joints_deg=[-8.140766, -64.300372, -130.659333, -75.222328, 90.059392, -152.789951]
+    joints_deg=[-2.456160, -64.231169, -137.782253, -68.068356, 90.469892, 17.744838]
 )
 
 INTERMEDIATE_WAYPOINT_HOME_TASKS_COFFEE_MACHINE = JointPoint(
@@ -169,10 +196,20 @@ INTERMEDIATE_WAYPOINT_HOME_TASKS_COFFEE_MACHINE = JointPoint(
 
 
 ################################### Approach Points ##########################################################
-APPROACH_POINT_UNLOCK_SCALES = JointPoint(
-    name="approach_point_scales",
-    description="Approach point for unlocking the scales",
-    joints_deg=[-11.896903, -102.140651, -139.768593, 10.382825, 48.735786, -187.776343]
+
+######### MAZZER SCALE #########
+#same as the unlock point justn standoff is 60mm
+APPROACH_POINT_UNLOCK_SCALES = CartesianPoint(
+    name="Mazzer scale switch right side",
+    description="point for robot 3 mazzer switch right side of the scale",
+    frame="mazzer scale",
+    pose= lever_tcp(LOCK_RIGHT, standoff=STANDOFF_APPROACH)
+)
+UNLOCK_RIGTH_MAZZER_SCALE = CartesianPoint(
+    name="Mazzer scale switch right side",
+    description="point for robot 3 mazzer switch right side of the scale",
+    frame="mazzer scale",
+    pose= lever_tcp(LOCK_RIGHT, standoff=STANDOFF_SWITCH, offset= (UNLOCK_MAZZER_SWITCH,0,0))
 )
 
 APPROACH_POINT_TURN_MAZZER_ON = JointPoint(
