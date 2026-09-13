@@ -55,7 +55,7 @@ APPROACH_POINT_TURN_MAZZER_ON = JointPoint(
 APPROACH_POINT_DISPENSE_CUP = JointPoint(
     name="approach_point_mazzer_turn_on",
     description="Approach point for turning on the mazzer",
-    joints_deg=[-151.272652, -94.781137, -96.475051, -78.743812, 90.000000, -190.743652]
+    joints_deg=[-137.646271, -99.205402, 231.182644, 48.022758, 47.646271, 90.000000]
 )
 
 
