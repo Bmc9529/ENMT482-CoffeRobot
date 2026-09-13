@@ -108,6 +108,7 @@ class Pose:
 
     @classmethod
     def rotation_z_frame(cls, task_direction, axis_guess = (1,0,0)):
+        """Create a rotation matrix that aligns the z-axis with the given task direction."""
         task_direction = cls.unit_vector(task_direction)
 
         axis_guess = np.asarray(axis_guess, float)
@@ -118,24 +119,18 @@ class Pose:
         return np.column_stack((first_axis, np.cross(task_direction, first_axis), task_direction))
 
     @classmethod
-    def from_point(cls, local_points, global_points):
-        """"""
-
-        local_points = np.asarray(local_points, float)
-        global_points = np.asarray(global_points, float)
-
-        mean_local_points = local_points.mean(0)
-        mean_global_points = global_points.mean(0)
-        #step 1: subtract centroids of the mean, REMOVES OFFEST
-        #step2:rotations dont change lengths, so the only thing that a roation can change is how well a pair of vectos lines up the dot product wi * R
-        H = (global_points - mean_global_points).T @ (local_points - mean_local_points) #Add up all those dot-product terms and they collapse into a single 3×3 matrix:
-        ROTATION, STRETCH, ROTATION_T = np.linalg.svd(H) # Remove the non rotation part of the transform, tells you how good the fit is donyt need it
-
-        Diagonal = np.diag([1.0, 1.0, np.sign(np.linalg.det(ROTATION @ ROTATION_T))]) # idether identity or itenity eith bottom term -1 almost alwats +t so porbably could just use identity
-        rotation = ROTATION @ Diagonal @ ROTATION_T
-
-        return cls(rotation, mean_global_points -  rotation @ mean_local_points)
-
+    def find_frame_from_three_points(cls, local_points, global_points):
+        # Calculate the vectors between the three points
+        p0, p1, p2 = np.asarray(local_points)
+        g0, g1, g2 = np.asarray(global_points)
+        
+        local_basis  = cls.triad(p1 - p0, p2 - p0)   # basis built from the LOCAL geometry
+        global_basis = cls.triad(g1 - g0, g2 - g0)   # basis built from the GLOBAL geometry
+        R = global_basis @ local_basis.T  # rotation matrix from local to world frame
+        t = g0 - R @ p0  # translation vector from local to world frame
+        
+        return cls(R, t)
+    
     def inverse(self):
         rt = self.R.T
         return Pose(rt, -rt @ self.translation)
@@ -171,7 +166,7 @@ MAZZER_SCALE = Pose.from_2_points(
     local_origin=(0, 0, 5), # origin of the mazzerscale frame in the local frame
     local_point=(0, -38, 0),
 )
-MAZZER = Pose.from_point(
+MAZZER = Pose.find_frame_from_three_points(
     local_points=[(0, 0, 0), (-61.73, 0, 0), (0,290.83,0)], # key 21 22 23
     global_points=[(504.4, -419.7, 319.5), (558.4, -389.7, 319.5),(562.7,-524.6,579.2)] # 3 4 5
 )
