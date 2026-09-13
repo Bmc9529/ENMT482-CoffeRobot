@@ -9,8 +9,13 @@ from robodk.robolink import (
 
 from points import (
     INTERMEDIATE_WAYPOINT_HOME_TASKS_PREP_PUCK,
+    INTERMEDIATE_WAYPOINT_HOME_TASKS_COFFEE_MACHINE,
+    APPROACH_POINT_UNLOCK_SCALES,
+    APPROACH_POINT_TURN_MAZZER_ON,
+    APPROACH_POINT_DISPENSE_CUP,
     HOME
 )
+import time
 import tools
 
 
@@ -35,11 +40,33 @@ class CoffeeRobot:
         target = self.rdk.Item(target_name, ITEM_TYPE_TARGET)
         self.robot.MoveJ(target, blocking=True)
     
-    def unlock_mazzer_tool(self):
+    def unlock_scales(self):
         """
         Unlock the mazzer tool.
         """
 
         self.tools.mazzer_tool_attach_r_ati()
-        #self.robot.MoveJ(INTERMEDIATE_WAYPOINT_HOME_TASKS_PREP_PUCK.joints_deg, blocking=True)
-        
+        self.robot.MoveJ(INTERMEDIATE_WAYPOINT_HOME_TASKS_PREP_PUCK.joints_deg, blocking=True)
+        time.sleep(1)
+        self.robot.MoveJ(APPROACH_POINT_UNLOCK_SCALES.joints_deg, blocking=True)
+
+    def turn_mazzer_on(self):
+        """
+        Unlock the scales
+        """
+        self.tools.mazzer_tool_attach_r_ati()
+        self.robot.MoveJ(INTERMEDIATE_WAYPOINT_HOME_TASKS_PREP_PUCK.joints_deg, blocking=True)
+        time.sleep(1)
+        self.robot.MoveJ(APPROACH_POINT_TURN_MAZZER_ON.joints_deg, blocking=True)
+
+    def dispense_cup(self):
+        """
+        Dispense cup
+        """
+        self.tools.mazzer_tool_attach_l_ati()
+        self.robot.MoveJ(INTERMEDIATE_WAYPOINT_HOME_TASKS_COFFEE_MACHINE.joints_deg, blocking=True)
+        time.sleep(1)
+        self.robot.MoveJ(APPROACH_POINT_DISPENSE_CUP.joints_deg, blocking=True)
+
+
+    
