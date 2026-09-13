@@ -209,7 +209,9 @@ def convert_mazzer_scale_frame(point, offset=(0, 0, 0), standoff=0.0):
 
 def convert_mazzer_frame(point, offset=(0, 0, 0), standoff=0.0):
     """
-        
+        Builds a set of orthonormal axis on the button of the mazzer, 
+        with the z axis pointing in the direction of the button push,  
+        adjusting standoff parameter to tune, placng the reference frame interms of tcp
     """
     point = np.asarray(point, float) + np.asarray(offset, float)
     return (MAZZER
