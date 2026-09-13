@@ -34,7 +34,7 @@ INTERMEDIATE_WAYPOINT_HOME_TASKS_PREP_PUCK = JointPoint(
 INTERMEDIATE_WAYPOINT_HOME_TASKS_COFFEE_MACHINE = JointPoint(
     name="intermediate_waypoint",
     description="Refference home for all tasks including puck preparation",
-    joints_deg=[-126.745019, -78.269790, -150.610897, 48.880687, 93.257632, 0.000000]
+    joints_deg=[22.893772, -99.123871, 115.533043, -106.216924, -92.833892, -294.877961]
 
 )
 
@@ -55,7 +55,7 @@ APPROACH_POINT_TURN_MAZZER_ON = JointPoint(
 APPROACH_POINT_DISPENSE_CUP = JointPoint(
     name="approach_point_mazzer_turn_on",
     description="Approach point for turning on the mazzer",
-    joints_deg=[-137.646271, -99.205402, 231.182644, 48.022758, 47.646271, 90.000000]
+    joints_deg=[7.861302, -88.285456, 123.828591, -215.543134, -98.380943, -180.000000]
 )
 
 
