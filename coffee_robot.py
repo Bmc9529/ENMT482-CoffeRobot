@@ -10,9 +10,11 @@ from robodk.robolink import (
 from points import (
     INTERMEDIATE_WAYPOINT_HOME_TASKS_PREP_PUCK,
     INTERMEDIATE_WAYPOINT_HOME_TASKS_COFFEE_MACHINE,
+    INTERMEDIATE_WAYPOINT_PLACE_BASKET_ON_SCALE,
     APPROACH_POINT_UNLOCK_SCALES,
     APPROACH_POINT_TURN_MAZZER_ON,
     APPROACH_POINT_DISPENSE_CUP,
+    APPROACH_POINT_PLACE_BASKET_ON_SCALES,
     HOME
 )
 import time
@@ -63,10 +65,17 @@ class CoffeeRobot:
         """
         Dispense cup
         """
-        self.tools.mazzer_tool_attach_l_ati()
+        self.tools.mazzer_tool_attach_r_ati()
         self.robot.MoveJ(INTERMEDIATE_WAYPOINT_HOME_TASKS_COFFEE_MACHINE.joints_deg, blocking=True)
         time.sleep(1)
         self.robot.MoveJ(APPROACH_POINT_DISPENSE_CUP.joints_deg, blocking=True)
 
+    def place_basket_on_scales(self):
+        """
+        Drop the coffee gorunds cup thing on the scales
+        """
+        self.tools.rancilio_tool_attach_r_ati()
+        self.robot.MoveJ(INTERMEDIATE_WAYPOINT_PLACE_BASKET_ON_SCALE.joints_deg, blocking=True)
+        time.sleep(1)
+        self.robot.MoveJ(APPROACH_POINT_PLACE_BASKET_ON_SCALES.joints_deg, blocking=True)
 
-    

@@ -14,8 +14,9 @@ robot.reset()
 
 ######################## Different robot commands ############################
 # robot.unlock_scales()
+robot.place_basket_on_scales()
 # robot.turn_mazzer_on()
-robot.dispense_cup()
+# robot.dispense_cup()
 
 
 
