@@ -192,7 +192,7 @@ UNLOCK_MAZZER_SWITCH = -40
 #MAZZER
 TURN_ON_BUTTON_MAZZER = (91.1,	-189.1,	-144.2)
 MAZZER_PUSH_BUTTON = (-1, -1/2, -1) # look at tool tcp  z axis is the push frame
-TURN_ON_MAZZER =  -8
+TURN_ON_MAZZER_OFFSET =  -8
 ## converting coordinates
 def convert_mazzer_scale_frame(point, offset=(0, 0, 0), standoff=0.0):
     """
@@ -244,25 +244,23 @@ UNLOCK_RIGTH_MAZZER_SCALE = CartesianPoint(
     pose= convert_mazzer_scale_frame(LOCK_RIGHT, standoff=STANDOFF_SWITCH, offset = (UNLOCK_MAZZER_SWITCH,0,0))
 )
 
-APPROACH_POINT_TURN_MAZZER_ON = JointPoint(
-    name="approach_point_mazzer_turn_on",
-    description="Approach point for turning on the mazzer",
-    joints_deg=[-54.325441, -119.781432, -105.783372, -134.046191, -131.723403, -89.857612]
-)
+
 
 #################### Mazzer ####################
-APPROACH_POINT_MAZZER = CartesianPoint(
-    name="Mazzer scale switch right side",
-    description="point for robot 3 mazzer switch right side of the scale",
-    frame="mazzer scale",
+
+
+APPROACH_POINT_MAZZER_TURN_ON = CartesianPoint(
+    name="approach_point_mazzer_turn_on",
+    description="Approach point for turning on the mazzer",
+    frame="mazzer",
     pose= convert_mazzer_frame(TURN_ON_BUTTON_MAZZER, standoff=STANDOFF_APPROACH)
 )
 
 TURN_ON_MAZZER = CartesianPoint(
-    name="Mazzer scale switch right side",
-    description="point for robot 3 mazzer switch right side of the scale",
-    frame="mazzer scale",
-    pose= convert_mazzer_frame(TURN_ON_BUTTON_MAZZER, offset=(0,0,TURN_ON_MAZZER))
+    name="Mazzer_turn_on",
+    description="point for robot 3 to turn on the mazzer",
+    frame="mazzer",
+    pose= convert_mazzer_frame(TURN_ON_BUTTON_MAZZER, offset=(0,0,TURN_ON_MAZZER_OFFSET))
 )
 #################### Cup_despense ####################
 

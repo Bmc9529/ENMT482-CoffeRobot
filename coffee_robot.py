@@ -12,12 +12,11 @@ from points import (
     INTERMEDIATE_WAYPOINT_HOME_TASKS_COFFEE_MACHINE,
     INTERMEDIATE_WAYPOINT_PLACE_BASKET_ON_SCALE,
     APPROACH_POINT_UNLOCK_SCALES,
-    APPROACH_POINT_TURN_MAZZER_ON,
     APPROACH_POINT_DISPENSE_CUP,
     HOME,
     MAZZER_SWITCH_SCALE_ON_RIGHT_SIDE,
     UNLOCK_RIGTH_MAZZER_SCALE,
-    APPROACH_POINT_MAZZER,
+    APPROACH_POINT_MAZZER_TURN_ON,
     TURN_ON_MAZZER
     
 )
@@ -68,11 +67,11 @@ class CoffeeRobot:
         self.tools.mazzer_tool_attach_r_ati()
         self.robot.MoveJ(INTERMEDIATE_WAYPOINT_HOME_TASKS_PREP_PUCK.joints_deg, blocking=True)
         time.sleep(1)
-        self.robot.MoveJ(APPROACH_POINT_MAZZER.pose.mat, blocking=True)
+        self.robot.MoveJ(APPROACH_POINT_MAZZER_TURN_ON.pose.mat, blocking=True)
         time.sleep(1)
         self.robot.MoveL(TURN_ON_MAZZER.pose.mat, blocking=True)
         time.sleep(1)
-        self.robot.MoveJ(APPROACH_POINT_MAZZER.pose.mat, blocking=True)
+        self.robot.MoveJ(APPROACH_POINT_MAZZER_TURN_ON.pose.mat, blocking=True)
 
     def dispense_cup(self):
         """
