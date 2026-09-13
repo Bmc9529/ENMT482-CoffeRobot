@@ -178,7 +178,10 @@ MAZZER = Pose.find_frame_from_three_points(
 # WDT = 3
 # TOOL_CLEANER = 0
 
-## TASK POINTS
+#################################################################
+# TASK POINTS
+#################################################################
+
 ##MAZZER scales
 LOCK_LEFT  = (31.5,  21.53, -15)   # key 30
 LOCK_RIGHT = (31.5, -59.53, -15)   # 31
@@ -214,7 +217,9 @@ def convert_mazzer_frame(point, offset=(0, 0, 0), standoff=0.0):
             @ Pose(np.eye(3), (0, 0, -standoff))
             @ MAZZER_TIP.convertto_tcp())
 
-################################### Approach Points ##########################################################
+#################################################################
+# Approach Points 
+#################################################################
 
 ######### MAZZER SCALE #########
 #same as the unlock point justn standoff is 60mm
@@ -273,7 +278,9 @@ APPROACH_POINT_PLACE_BASKET_ON_SCALES = JointPoint(
     joints_deg=[19.305208, -93.713105, -140.101162, -128.981899, -12.000679, 145.798442]
 )
 
-
+#################################################################
+# Intermediate Waypoints
+#################################################################
 HOME = StationTarget(
     name="Home_R",
     description="Robot home position",
