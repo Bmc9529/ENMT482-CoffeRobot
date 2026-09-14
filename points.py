@@ -219,7 +219,7 @@ TURN_ON_BUTTON_MAZZER = (91.1,	-189.1,	-144.2)
 TURN_OFF_BUTTON_MAZZER = (93.3,	-183,	-159.5)
 
 MAZZER_PUSH_BUTTON_AXIS_APPROACH = (-1, -1/2, -1) # look at tool tcp  z axis is the push frame
-TURN_ON_MAZZER_OFFSET = (0, 0, -8)
+TURN_ON_MAZZER_OFFSET = (-10, 10, -14)
 TURN_OFF_MAZZER_OFFSET = (0,10,-14)
 
 #Cup pick up
@@ -229,7 +229,7 @@ CUP_OPEN_DISPENSER = (-10.2,	72, 	-71.8)
 #CUP_SHUT_DISPENSER_APPROACH_AXIS = (0, 0, 0)
 CUP_OPEN_DISPENSER_APPROACH_OFFSET = (0, 0, 0)
 CUP_SHUT_DISPENSER_APPROACH_OFFSET = (0, 0, 0)
-STANDOFF_CUP_DISPENSER = 0
+STANDOFF_CUP_DISPENSER = 20
 ROTATION_OFFSET_CUP_DISPENSER= 0
 
 ## converting coordinates
@@ -252,7 +252,9 @@ def convert_mazzer_frame_using_mazzer_tip(point, offset=(0, 0, 0), standoff=0.0,
     """
     point = np.asarray(point, float) + np.asarray(offset, float)
     return (MAZZER
-            @ Pose(Pose.rotation_z_frame(local_task_axis), point)
+
+            @ Pose(Pose.rotation_matrix(0,"y"), (0,0,0))
+
             @ Pose(Pose.rotation_matrix((ROTATION_OFFSET_MAZZER), "z"), (0, 0, 0)) # rotate 6th axis to stop me colliding with shit
             @ Pose(np.eye(3), (0, 0, -standoff))
             @ MAZZER_TIP.convertto_tcp())
@@ -262,7 +264,7 @@ def convert_cup_frame_using_mazzer_tip(point, offset=(0, 0, 0), standoff=0.0):
     return (
         CUP
             @ Pose(Pose.rotation_matrix((ROTATION_OFFSET_CUP_DISPENSER), "y"), point) # rotate 6th axis to stop me colliding with shit
-            @ Pose(np.eye(3), (0, -standoff, 0))
+            @ Pose(np.eye(3), (standoff, 0, 0))
             @ MAZZER_TIP.convertto_tcp())
 
 #################################################################
@@ -369,7 +371,7 @@ INTERMEDIATE_WAYPOINT_HOME_TASKS_PREP_PUCK = JointPoint(
 INTERMEDIATE_WAYPOINT_HOME_TASKS_COFFEE_MACHINE = JointPoint(
     name="intermediate_waypoint",
     description="Refference home for all tasks including puck preparation",
-    joints_deg=[22.893772, -99.123871, 115.533043, -106.216924, -92.833892, -294.877961]
+    joints_deg=[-112.589684, -64.297227, -134.965557, -161.069992, -22.670201, 90.224542]
 
 )
 

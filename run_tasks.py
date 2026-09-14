@@ -14,7 +14,7 @@ if __name__ == "__main__":
 
 
     ######################## Different robot commands ############################
-    robot.dispense_cup()
+    robot.turn_mazzer_on()
     #robot.dispense_cup()
     # robot.dispense_cup()
 
