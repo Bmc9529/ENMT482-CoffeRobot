@@ -198,7 +198,7 @@ TURN_ON_MAZZER_OFFSET =  -8
 TURN_OFF_MAZZER_OFFSET =  -8
 
 ## converting coordinates
-def convert_mazzer_scale_frame(point, offset=(0, 0, 0), standoff=0.0):
+def convert_mazzer_scale_frame_using_mazzer_tip(point, offset=(0, 0, 0), standoff=0.0):
     """
         plant a frame on the lever at -180 flipping the axis so its pointing down, 
         adjusting standoff parameter to tune, placng the reference frame interms of tcp
@@ -209,7 +209,7 @@ def convert_mazzer_scale_frame(point, offset=(0, 0, 0), standoff=0.0):
             @ Pose(np.eye(3), (0, 0, -standoff))
             @ MAZZER_TIP.convertto_tcp())
 
-def convert_mazzer_frame(point, offset=(0, 0, 0), standoff=0.0):
+def convert_mazzer_frame_using_mazzer_tip(point, offset=(0, 0, 0), standoff=0.0):
     """
         Builds a set of orthonormal axis on the button of the mazzer, 
         with the z axis pointing in the direction of the button push,  
@@ -232,20 +232,20 @@ MAZZER_SWITCH_SCALE_ON_RIGHT_SIDE = CartesianPoint(
     name="Mazzer scale switch right side",
     description="point for robot 3 mazzer switch right side of the scale",
     frame="mazzer scale",
-    pose= convert_mazzer_scale_frame(LOCK_RIGHT, standoff=STANDOFF_SWITCH)
+    pose= convert_mazzer_scale_frame_using_mazzer_tip(LOCK_RIGHT, standoff=STANDOFF_SWITCH)
 
 )
 APPROACH_POINT_UNLOCK_SCALES = CartesianPoint(
     name="Mazzer scale switch right side",
     description="point for robot 3 mazzer switch right side of the scale",
     frame="mazzer scale",
-    pose= convert_mazzer_scale_frame(LOCK_RIGHT, standoff=STANDOFF_APPROACH)
+    pose= convert_mazzer_scale_frame_using_mazzer_tip(LOCK_RIGHT, standoff=STANDOFF_APPROACH)
 )
 UNLOCK_RIGTH_MAZZER_SCALE = CartesianPoint(
     name="Mazzer scale switch right side",
     description="point for robot 3 mazzer switch right side of the scale",
     frame="mazzer scale",
-    pose= convert_mazzer_scale_frame(LOCK_RIGHT, standoff=STANDOFF_SWITCH, offset = (UNLOCK_MAZZER_SWITCH,0,0))
+    pose= convert_mazzer_scale_frame_using_mazzer_tip(LOCK_RIGHT, standoff=STANDOFF_SWITCH, offset = (UNLOCK_MAZZER_SWITCH,0,0))
 )
 
 
@@ -257,21 +257,21 @@ APPROACH_POINT_MAZZER_TURN_ON = CartesianPoint(
     name="approach_point_mazzer_turn_on",
     description="Approach point for turning on the mazzer",
     frame="mazzer",
-    pose= convert_mazzer_frame(TURN_ON_BUTTON_MAZZER, standoff=STANDOFF_APPROACH)
+    pose= convert_mazzer_frame_using_mazzer_tip(TURN_ON_BUTTON_MAZZER, standoff=STANDOFF_APPROACH)
 )
 
 TURN_ON_MAZZER = CartesianPoint(
     name="Mazzer_turn_on",
     description="point for robot 3 to turn on the mazzer",
     frame="mazzer",
-    pose= convert_mazzer_frame(TURN_ON_BUTTON_MAZZER, offset=(0,0,TURN_ON_MAZZER_OFFSET))
+    pose= convert_mazzer_frame_using_mazzer_tip(TURN_ON_BUTTON_MAZZER, offset=(0,0,TURN_ON_MAZZER_OFFSET))
 )
 
 TURN_OFF_MAZZER = CartesianPoint(
     name="Mazzer_turn_on",
     description="point for robot 3 to turn on the mazzer",
     frame="mazzer",
-    pose= convert_mazzer_frame(TURN_OFF_BUTTON_MAZZER, offset=(0,0,TURN_OFF_MAZZER_OFFSET))
+    pose= convert_mazzer_frame_using_mazzer_tip(TURN_OFF_BUTTON_MAZZER, offset=(0,0,TURN_OFF_MAZZER_OFFSET))
 )
 
 #################### Cup_despense ####################
@@ -282,11 +282,7 @@ APPROACH_POINT_DISPENSE_CUP = JointPoint(
     joints_deg=[7.861302, -88.285456, 123.828591, -215.543134, -98.380943, -180.000000]
 )
 
-APPROACH_POINT_PLACE_BASKET_ON_SCALES = JointPoint(
-    name="approach_point_mazzer_turn_on",
-    description="Approach point for turning on the mazzer",
-    joints_deg=[19.305208, -93.713105, -140.101162, -128.981899, -12.000679, 145.798442]
-)
+
 
 #################################################################
 # Intermediate Waypoints
@@ -294,6 +290,11 @@ APPROACH_POINT_PLACE_BASKET_ON_SCALES = JointPoint(
 HOME = StationTarget(
     name="Home_R",
     description="Robot home position",
+)
+APPROACH_POINT_PLACE_BASKET_ON_SCALES = JointPoint(
+    name="approach_point_mazzer_turn_on",
+    description="Approach point for turning on the mazzer",
+    joints_deg=[19.305208, -93.713105, -140.101162, -128.981899, -12.000679, 145.798442]
 )
 
 INTERMEDIATE_WAYPOINT_PLACE_BASKET_ON_SCALE = JointPoint(
