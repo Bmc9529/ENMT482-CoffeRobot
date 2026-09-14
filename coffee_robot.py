@@ -20,7 +20,7 @@ from points import (
     TURN_ON_MAZZER,
     TURN_OFF_MAZZER,
     INTERMEDIATE_WAYPOINT_PLACE_BASKET_ON_SCALE,
-    
+
 
     
 )
@@ -63,7 +63,6 @@ class CoffeeRobot:
         time.sleep(1)
         self.robot.MoveL(UNLOCK_RIGTH_MAZZER_SCALE.pose.mat, blocking=True)
         time.sleep(1)
-
     def turn_mazzer_on(self):
         """
         Unlock the scales
@@ -97,7 +96,19 @@ class CoffeeRobot:
         self.robot.MoveJ(INTERMEDIATE_WAYPOINT_HOME_TASKS_COFFEE_MACHINE.joints_deg, blocking=True)
         time.sleep(1)
         self.robot.MoveJ(APPROACH_POINT_DISPENSE_CUP.joints_deg, blocking=True)
-
+    def clean_basket(self):
+        pass
+    def tamping_coffee_pucq(self):
+        pass
+    def wdt_coffee_task(self):
+        pass
+    def put_basket_in_machine(self):
+        pass
+    def turn_coffee_machine_on(self):
+        pass
+    def despense_water_coffee_machine(self):
+        pass
+    
     def place_basket_on_scales(self):
         """
         Drop the coffee gorunds cup thing on the scales
