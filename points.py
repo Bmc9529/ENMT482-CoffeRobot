@@ -104,7 +104,7 @@ class Pose:
         local_origin =  np.asarray(local_origin, float)
         local_difference = local_point - local_origin
         
-        axis_index = {"x": 0, "y": 1, "z": 3}[axis] #gets numercial value for axis
+        axis_index = {"x": 0, "y": 1, "z": 2}[axis] #gets numercial value for axis
 
         numerator = (axis_index + 2) % 3
         denominator = (axis_index + 1) % 3
@@ -160,13 +160,13 @@ class Pose:
             return Pose(self.R @ other.R, #rotation matrix multiplication is the same as matrix multiplication
                         self.R @ other.translation + self.translation) # translation is the same as matrix multiplication and addition
     
-    # def convert_to_world(self, local_point):
-    #     """Convert a point from local coordinates to world coordinates."""
-    #     return self.R @ np.asarray(local_point, float) + self.translation
+    def convert_to_world(self, local_point):
+        """Convert a point from local coordinates to world coordinates."""
+        return self.R @ np.asarray(local_point, float) + self.translation
 
-    # def convert_world_to_local_point(self, world_point):
-    #     """Convert a point from world coordinates to local coordinates."""
-    #     return self.R.T @ (np.asarray(world_point, float) - self.translation) # taking the transpose is the same as taking the inverse
+    def convert_world_to_local_point(self, world_point):
+        """Convert a point from world coordinates to local coordinates."""
+        return self.R.T @ (np.asarray(world_point, float) - self.translation) # taking the transpose is the same as taking the inverse
     
     
 
@@ -254,7 +254,7 @@ def convert_mazzer_frame_using_mazzer_tip(point, offset=(0, 0, 0), standoff=0.0,
 def convert_cup_frame_using_mazzer_tip(point, offset=(0, 0, 0), standoff=0.0):
     point = np.asarray(point, float) + np.asarray(offset, float)
     return (CUP
-            @ Pose(Pose.rotation_matrix((ROTATION_OFFSET_CUP_DISPENSER), "y"), (0, 0, 0)) # rotate 6th axis to stop me colliding with shit
+            @ Pose(Pose.rotation_matrix((ROTATION_OFFSET_CUP_DISPENSER), "y"), point) # rotate 6th axis to stop me colliding with shit
             @ Pose(np.eye(3), (0, -standoff, 0))
             @ MAZZER_TIP.convertto_tcp())
 
