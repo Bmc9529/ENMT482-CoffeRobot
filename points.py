@@ -226,7 +226,7 @@ CUP_OPEN_DISPENSER = (-10.2,	72, 	-71.8)
 CUP_OPEN_DISPENSER_APPROACH_OFFSET = (0, 0, 0)
 CUP_SHUT_DISPENSER_APPROACH_OFFSET = (0, 0, 0)
 STANDOFF_CUP_DISPENSER = -10
-ROTATION_OFFSET_CUP_DISPENSER= -np.pi/2
+ROTATION_OFFSET_CUP_DISPENSER= 0
 
 ## converting coordinates
 def convert_mazzer_scale_frame_using_mazzer_tip(point, offset=(0, 0, 0), standoff=0.0):
