@@ -20,7 +20,10 @@ from points import (
     TURN_ON_MAZZER,
     TURN_OFF_MAZZER,
     INTERMEDIATE_WAYPOINT_PLACE_BASKET_ON_SCALE,
+    SHUT_POSITION_CUP_DISPENSER,
+    OPEN_POSITION_CUP_DISPENSER,
 
+    
     
 )
 import time
@@ -64,7 +67,6 @@ class CoffeeRobot:
         time.sleep(1)
         self.robot.MoveL(APPROACH_POINT_UNLOCK_SCALES.pose.mat, blocking=True)
         time.sleep(1)
-
     def lock_scales_mazzer(self):
         # Just reversed the order of the points for the unlock function
         self.tools.mazzer_tool_attach_r_ati()
@@ -78,7 +80,6 @@ class CoffeeRobot:
         time.sleep(1)
         self.robot.MoveL(APPROACH_POINT_UNLOCK_SCALES.pose.mat, blocking=True)
         time.sleep(1)
-
     def turn_mazzer_on(self):
         """
         Unlock the scales
@@ -88,10 +89,8 @@ class CoffeeRobot:
         time.sleep(1)
         self.robot.MoveJ(APPROACH_POINT_MAZZER_TURN_ON.pose.mat, blocking=True)
         time.sleep(1)
-
         self.robot.MoveL(TURN_ON_MAZZER.pose.mat, blocking=True)
         time.sleep(1)
-
         self.robot.MoveJ(APPROACH_POINT_MAZZER_TURN_ON.pose.mat, blocking=True)
     def turn_mazzer_off(self):
         """
@@ -105,7 +104,6 @@ class CoffeeRobot:
         self.robot.MoveL(TURN_OFF_MAZZER.pose.mat, blocking=True)
         time.sleep(1)
         self.robot.MoveJ(APPROACH_POINT_MAZZER_TURN_ON.pose.mat, blocking=True)
-
     def dispense_cup(self):
         """
         Dispense cup
@@ -113,7 +111,16 @@ class CoffeeRobot:
         self.tools.mazzer_tool_attach_r_ati()
         self.robot.MoveJ(INTERMEDIATE_WAYPOINT_HOME_TASKS_COFFEE_MACHINE.joints_deg, blocking=True)
         time.sleep(1)
+        self.robot.MoveJ(APPROACH_POINT_DISPENSE_CUP.pose.mat, blocking=True)
+        time.sleep(1)
+        self.robot.MoveJ(SHUT_POSITION_CUP_DISPENSER.pose.mat, blocking=True)
+        time.sleep(1)
+        self.robot.MoveJ(OPEN_POSITION_CUP_DISPENSER.pose.mat, blocking=True)
+        time.sleep(100)
+        self.robot.MoveJ(SHUT_POSITION_CUP_DISPENSER.pose.mat, blocking=True)
+        time.sleep(1)
         self.robot.MoveJ(APPROACH_POINT_DISPENSE_CUP.joints_deg, blocking=True)
+
     def clean_basket(self):
         pass
     def tamping_coffee_pucq(self):

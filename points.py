@@ -15,6 +15,7 @@ class StationTool:
     def convertto_tcp(self):
         tcp_adaptor = Pose(Pose.rotation_matrix(np.radians(50), 'z'), (0, 0, 0)) # TCP transform is the same for all three things only thing that changes is that the length is different
         return Pose(self.contact_rotation, self.contact_point).inverse() @ tcp_adaptor
+
 # need to determine the rotations for the ttols only the Mazzer is right
 IDENTITY = np.eye(3)
 MAZZER_TIP  = StationTool("mazzer_tip",  (0, 0, 102.82), IDENTITY)          # key 51, pushes along +z
@@ -91,8 +92,9 @@ class Pose:
         axis3 = np.cross(axis1, axis2)
 
         return np.column_stack((axis1, axis2, axis3))
+    
     @classmethod
-    def from_2_points(cls, world_origin, world_point, local_origin, local_point):
+    def from_2_points(cls, world_origin, world_point, local_origin, local_point, axis="z"):
         """Create a Pose from a local point and its corresponding world point."""
         world_origin = np.asarray(world_origin, float)
         world_point = np.asarray(world_point, float)
@@ -104,7 +106,7 @@ class Pose:
         
         # only woorks in z 
         angle = cls.wrap_to_pi(np.arctan2(world_difference[1], world_difference[0]) - np.arctan2(local_difference[1], local_difference[0]))
-        rotation_matrix = cls.rotation_matrix(angle, 'z')
+        rotation_matrix = cls.rotation_matrix(angle, axis)
 
         return cls(rotation_matrix, world_origin - rotation_matrix @ local_origin)
 
@@ -174,6 +176,13 @@ MAZZER = Pose.find_frame_from_three_points(
     global_points=[(504.4, -419.7, 319.5), (558.4, -389.7, 319.5),(562.7,-524.6,579.2)] # 3 4 5
 )
 
+CUP = Pose.from_2_points(
+    world_origin = (-589.3,	-221.8,	212.9),
+    world_point=(-680.4,	-80.6,	213.2),
+    local_origin=(0, 0, 0),
+    local_point = (0,	142,	90),
+    axis = 'y'
+)
 # RANCILIO_SCALE = 0.5
 
 # RANCILIO = 1
@@ -197,10 +206,18 @@ ROTATION_OFFSET_MAZZER = -np.pi/2
 TURN_ON_BUTTON_MAZZER = (91.1,	-189.1,	-144.2)
 TURN_OFF_BUTTON_MAZZER = (93.3,	-183,	-159.5)
 
-MAZZER_PUSH_BUTTON = (-1, -1/2, -1) # look at tool tcp  z axis is the push frame
+MAZZER_PUSH_BUTTON_AXIS_APPROACH = (-1, -1/2, -1) # look at tool tcp  z axis is the push frame
 TURN_ON_MAZZER_OFFSET = (0, 0, -8)
+TURN_OFF_MAZZER_OFFSET = (0,10,-14)
 
-TURN_OFF_MAZZER_OFFSET_ = (0,10,-14)
+#Cup pick up
+CUP_SHUT_DISPENSER = (-10.2,	71.7,	-36.8)
+CUP_OPEN_DISPENSER = (-10.2,	72, 	-71.8)
+CUP_SHUT_DISPENSER_APPROACH_AXIS = (0, 0, 0)
+CUP_OPEN_DISPENSER_APPROACH_OFFSET = (0, 0, 0)
+CUP_SHUT_DISPENSER_APPROACH_OFFSET = (0, 0, 0)
+STANDOFF_CUP_DISPENSER = -10
+ROTATION_OFFSET_CUP_DISPENSER= np.pi/2
 
 ## converting coordinates
 def convert_mazzer_scale_frame_using_mazzer_tip(point, offset=(0, 0, 0), standoff=0.0):
@@ -213,7 +230,6 @@ def convert_mazzer_scale_frame_using_mazzer_tip(point, offset=(0, 0, 0), standof
             @ Pose(Pose.rotation_matrix(np.pi, 'x'), point)
             @ Pose(np.eye(3), (0, 0, -standoff))
             @ MAZZER_TIP.convertto_tcp())
-
 def convert_mazzer_frame_using_mazzer_tip(point, offset=(0, 0, 0), standoff=0.0, local_task_axis = (0,0,0)):
     """
         Builds a set of orthonormal axis on the button of the mazzer, 
@@ -226,6 +242,13 @@ def convert_mazzer_frame_using_mazzer_tip(point, offset=(0, 0, 0), standoff=0.0,
             @ Pose(Pose.rotation_matrix((ROTATION_OFFSET_MAZZER), "z"), (0, 0, 0)) # rotate 6th axis to stop me colliding with shit
             @ Pose(np.eye(3), (0, 0, -standoff))
             @ MAZZER_TIP.convertto_tcp())
+def convert_cup_frame_using_mazzer_tip(point, offset=(0, 0, 0), standoff=0.0, local_task_axis = (0,0,0)):
+    point = np.asarray(point, float) + np.asarray(offset, float)
+    return (CUP
+            @ Pose(Pose.rotation_z_frame(local_task_axis), point)
+            @ Pose(Pose.rotation_matrix((ROTATION_OFFSET_CUP_DISPENSER), "y"), (0, 0, 0)) # rotate 6th axis to stop me colliding with shit
+            @ Pose(np.eye(3), (0, -standoff, 0))
+            @ MAZZER_TIP.convertto_tcp())
 
 #################################################################
 # Approach Points 
@@ -233,7 +256,6 @@ def convert_mazzer_frame_using_mazzer_tip(point, offset=(0, 0, 0), standoff=0.0,
 
 ######### MAZZER SCALE #########
 #same as the unlock point justn standoff is 60mm
-
 MAZZER_SWITCH_SCALE_ON_RIGHT_SIDE = CartesianPoint(
     name="Mazzer scale switch right side",
     description="point for robot 3 mazzer switch right side of the scale",
@@ -254,40 +276,61 @@ UNLOCK_RIGTH_MAZZER_SCALE = CartesianPoint(
     pose= convert_mazzer_scale_frame_using_mazzer_tip(LOCK_RIGHT, standoff=STANDOFF_SWITCH, offset = (UNLOCK_MAZZER_SWITCH,0,0))
 )
 
-
-
 #################### Mazzer ####################
 
 APPROACH_POINT_MAZZER_TURN_ON = CartesianPoint(
     name="approach_point_mazzer_turn_on",
     description="Approach point for turning on the mazzer",
     frame="mazzer",
-    pose= convert_mazzer_frame_using_mazzer_tip(TURN_ON_BUTTON_MAZZER, standoff=STANDOFF_APPROACH, local_task_axis=MAZZER_PUSH_BUTTON)
+    pose= convert_mazzer_frame_using_mazzer_tip(TURN_ON_BUTTON_MAZZER, standoff=STANDOFF_APPROACH, local_task_axis=MAZZER_PUSH_BUTTON_AXIS_APPROACH)
 )
-
 TURN_ON_MAZZER = CartesianPoint(
     name="Mazzer_turn_on",
     description="point for robot 3 to turn on the mazzer",
     frame="mazzer",
-    pose= convert_mazzer_frame_using_mazzer_tip(TURN_ON_BUTTON_MAZZER, offset=TURN_ON_MAZZER_OFFSET, local_task_axis=MAZZER_PUSH_BUTTON)
+    pose= convert_mazzer_frame_using_mazzer_tip(TURN_ON_BUTTON_MAZZER, offset=TURN_ON_MAZZER_OFFSET, local_task_axis=MAZZER_PUSH_BUTTON_AXIS_APPROACH)
 )
-
 TURN_OFF_MAZZER = CartesianPoint(
     name="Mazzer_turn_on",
     description="point for robot 3 to turn on the mazzer",
     frame="mazzer",
-    pose= convert_mazzer_frame_using_mazzer_tip(TURN_OFF_BUTTON_MAZZER, offset=TURN_OFF_MAZZER_OFFSET_, local_task_axis=MAZZER_PUSH_BUTTON)
+    pose= convert_mazzer_frame_using_mazzer_tip(TURN_OFF_BUTTON_MAZZER, offset=TURN_OFF_MAZZER_OFFSET, local_task_axis=MAZZER_PUSH_BUTTON_AXIS_APPROACH)
 )
 
 #################### Cup_despense ####################
 
-APPROACH_POINT_DISPENSE_CUP = JointPoint(
-    name="approach_point_mazzer_turn_on",
-    description="Approach point for turning on the mazzer",
-    joints_deg=[7.861302, -88.285456, 123.828591, -215.543134, -98.380943, -180.000000]
+
+APPROACH_POINT_DISPENSE_CUP = CartesianPoint(
+    name="Mazzer_turn_on",
+    description="point for robot 3 to turn on the mazzer",
+    frame="mazzer",
+    pose = convert_cup_frame_using_mazzer_tip(
+        point=CUP_SHUT_DISPENSER, 
+        offset=CUP_SHUT_DISPENSER_APPROACH_OFFSET, 
+        local_task_axis=CUP_SHUT_DISPENSER_APPROACH_AXIS,
+        standoff=STANDOFF_CUP_DISPENSER
+        )
 )
-
-
+SHUT_POSITION_CUP_DISPENSER = CartesianPoint(
+    name="Mazzer_turn_on",
+    description="point for robot 3 to turn on the mazzer",
+    frame="mazzer",
+    pose = convert_cup_frame_using_mazzer_tip(
+        point=CUP_SHUT_DISPENSER, 
+        offset=CUP_SHUT_DISPENSER_APPROACH_OFFSET, 
+        local_task_axis=CUP_SHUT_DISPENSER_APPROACH_AXIS
+        )
+)
+OPEN_POSITION_CUP_DISPENSER = CartesianPoint(
+    name="Mazzer_turn_on",
+    description="point for robot 3 to turn on the mazzer",
+    frame="mazzer",
+    pose = convert_cup_frame_using_mazzer_tip(
+        point=CUP_OPEN_DISPENSER, 
+        offset=CUP_OPEN_DISPENSER_APPROACH_OFFSET, 
+        local_task_axis=CUP_SHUT_DISPENSER_APPROACH_AXIS
+        )
+)
 
 #################################################################
 # Intermediate Waypoints
@@ -301,19 +344,16 @@ APPROACH_POINT_PLACE_BASKET_ON_SCALES = JointPoint(
     description="Approach point for turning on the mazzer",
     joints_deg=[19.305208, -93.713105, -140.101162, -128.981899, -12.000679, 145.798442]
 )
-
 INTERMEDIATE_WAYPOINT_PLACE_BASKET_ON_SCALE = JointPoint(
     name="intermediate_waypoint",
     description="Refference home for all tasks including puck preparation",
     joints_deg=[-20.780005, -76.967439, -142.321225, -142.856450, -53.616051, 102.053336]
 )
-
 INTERMEDIATE_WAYPOINT_HOME_TASKS_PREP_PUCK = JointPoint(
     name="intermediate_waypoint",
     description="Refference home for all tasks including puck preparation",
     joints_deg=[-2.456160, -64.231169, -137.782253, -68.068356, 90.469892, 17.744838]
 )
-
 INTERMEDIATE_WAYPOINT_HOME_TASKS_COFFEE_MACHINE = JointPoint(
     name="intermediate_waypoint",
     description="Refference home for all tasks including puck preparation",
