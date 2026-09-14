@@ -273,6 +273,7 @@ TURN_OFF_MAZZER = CartesianPoint(
     frame="mazzer",
     pose= convert_mazzer_frame(TURN_OFF_BUTTON_MAZZER, offset=(0,0,TURN_OFF_MAZZER_OFFSET))
 )
+
 #################### Cup_despense ####################
 
 APPROACH_POINT_DISPENSE_CUP = JointPoint(
@@ -293,6 +294,12 @@ APPROACH_POINT_PLACE_BASKET_ON_SCALES = JointPoint(
 HOME = StationTarget(
     name="Home_R",
     description="Robot home position",
+)
+
+INTERMEDIATE_WAYPOINT_PLACE_BASKET_ON_SCALE = JointPoint(
+    name="intermediate_waypoint",
+    description="Refference home for all tasks including puck preparation",
+    joints_deg=[-20.780005, -76.967439, -142.321225, -142.856450, -53.616051, 102.053336]
 )
 
 INTERMEDIATE_WAYPOINT_HOME_TASKS_PREP_PUCK = JointPoint(
