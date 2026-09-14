@@ -92,32 +92,32 @@ class Pose:
         axis3 = np.cross(axis1, axis2)
 
         return np.column_stack((axis1, axis2, axis3))
-    
+
+
     @classmethod
-    def from_2_points(cls, world_origin, world_point, local_origin, local_point, axis="z"):
+    def from_2_points(cls, world_origin, world_point, local_point, known_angle, known_axis, axis="z",local_origin =(0, 0, 0)):
         """Create a Pose from a local point and its corresponding world point."""
         world_origin = np.asarray(world_origin, float)
         world_point = np.asarray(world_point, float)
         world_difference = world_point - world_origin
-
+        local_origin = np.asarray(local_origin, float)
         local_point = np.asarray(local_point, float)
-        local_origin =  np.asarray(local_origin, float)
-        local_difference = local_point - local_origin
-        
-        axis_index = {"x": 0, "y": 1, "z": 2}[axis] #gets numercial value for axis
 
+        known_rotation = cls.rotation_matrix(known_angle, known_axis)
+        intermediate_local_point = known_rotation @ (local_point - local_origin)  
+
+        axis_index = {"x": 0, "y": 1, "z": 2}[axis] #gets numercial value for axis
         numerator = (axis_index + 2) % 3
         denominator = (axis_index + 1) % 3
-        # trying to solve the axis miss match problem ie had it for z correct so arctan(y,x), but also in y arctan2(x,z), and in x is arctan2(z,y)
-        angle = cls.wrap_to_pi(np.arctan2(world_difference[numerator], 
-                                          world_difference[denominator]) 
+        
+        angle = cls.wrap_to_pi(np.arctan2(world_difference[numerator], world_difference[denominator]) - np.arctan2(intermediate_local_point[numerator], intermediate_local_point[denominator]))
 
-                                          - np.arctan2(local_difference[numerator], 
-                                            local_difference[denominator])
-                                                )
-        rotation_matrix = cls.rotation_matrix(angle, axis)
+        residual_rotation = cls.rotation_matrix(angle, axis)
+        final_rotation_matrix = residual_rotation @ known_rotation
+        
+        
 
-        return cls(rotation_matrix, world_origin - rotation_matrix @ local_origin)
+        return cls(final_rotation_matrix, world_origin)
 
     @classmethod
     def rotation_z_frame(cls, task_direction, axis_guess = (1,0,0)):
@@ -179,6 +179,8 @@ MAZZER_SCALE = Pose.from_2_points(
     world_point=(408.7, -292.4, 41.8), # refference point ie bolt on the mazzer scale in the global frame
     local_origin=(0, 0, 5), # origin of the mazzerscale frame in the local frame
     local_point=(0, -38, 0),
+    known_axis='z',
+    known_angle=np.radians(0) # no rotatation about the z axis, correctly aligned with the global frame
 )
 MAZZER = Pose.find_frame_from_three_points(
     local_points=[(0, 0, 0), (-61.73, 0, 0), (0,290.83,0)], # key 21 22 23
@@ -188,10 +190,11 @@ MAZZER = Pose.find_frame_from_three_points(
 CUP = Pose.from_2_points(
     world_origin = (-589.3,	-221.8,	212.9),
     world_point=(-680.4,	-80.6,	213.2),
-    local_origin=(0, 0, 0),
     local_point = (0,	142,	90),
-    axis = 'y'
+    known_axis = 'y',
+    known_angle = np.radians(-90) # flipped clockwise about the y axis 
 )
+
 # RANCILIO_SCALE = 0.5
 
 # RANCILIO = 1
@@ -221,11 +224,12 @@ TURN_OFF_MAZZER_OFFSET = (0,10,-14)
 
 #Cup pick up
 CUP_SHUT_DISPENSER = (-10.2,	71.7,	-36.8)
+
 CUP_OPEN_DISPENSER = (-10.2,	72, 	-71.8)
 #CUP_SHUT_DISPENSER_APPROACH_AXIS = (0, 0, 0)
 CUP_OPEN_DISPENSER_APPROACH_OFFSET = (0, 0, 0)
 CUP_SHUT_DISPENSER_APPROACH_OFFSET = (0, 0, 0)
-STANDOFF_CUP_DISPENSER = -10
+STANDOFF_CUP_DISPENSER = 0
 ROTATION_OFFSET_CUP_DISPENSER= 0
 
 ## converting coordinates
@@ -236,9 +240,10 @@ def convert_mazzer_scale_frame_using_mazzer_tip(point, offset=(0, 0, 0), standof
     """
     point = np.asarray(point, float) + np.asarray(offset, float)
     return (MAZZER_SCALE
-            @ Pose(Pose.rotation_matrix(np.pi, 'x'), point)
+            @ Pose(Pose.rotation_matrix(np.pi, 'x'), point) # rotate z axis to point downwards so that the lever has a coordinate frame that is aligned with the robot
             @ Pose(np.eye(3), (0, 0, -standoff))
             @ MAZZER_TIP.convertto_tcp())
+    
 def convert_mazzer_frame_using_mazzer_tip(point, offset=(0, 0, 0), standoff=0.0, local_task_axis = (0,0,0)):
     """
         Builds a set of orthonormal axis on the button of the mazzer, 
@@ -251,9 +256,11 @@ def convert_mazzer_frame_using_mazzer_tip(point, offset=(0, 0, 0), standoff=0.0,
             @ Pose(Pose.rotation_matrix((ROTATION_OFFSET_MAZZER), "z"), (0, 0, 0)) # rotate 6th axis to stop me colliding with shit
             @ Pose(np.eye(3), (0, 0, -standoff))
             @ MAZZER_TIP.convertto_tcp())
+    
 def convert_cup_frame_using_mazzer_tip(point, offset=(0, 0, 0), standoff=0.0):
     point = np.asarray(point, float) + np.asarray(offset, float)
-    return (CUP
+    return (
+        CUP
             @ Pose(Pose.rotation_matrix((ROTATION_OFFSET_CUP_DISPENSER), "y"), point) # rotate 6th axis to stop me colliding with shit
             @ Pose(np.eye(3), (0, -standoff, 0))
             @ MAZZER_TIP.convertto_tcp())

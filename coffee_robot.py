@@ -108,7 +108,7 @@ class CoffeeRobot:
         """
         Dispense cup
         """
-        self.tools.mazzer_tool_attach_r_ati()
+        self.tools.mazzer_tool_attach_l_ati()
         self.robot.MoveJ(INTERMEDIATE_WAYPOINT_HOME_TASKS_COFFEE_MACHINE.joints_deg, blocking=True)
         time.sleep(1)
         self.robot.MoveJ(APPROACH_POINT_DISPENSE_CUP.pose.mat, blocking=True)
