@@ -49,7 +49,7 @@ class CoffeeRobot:
         target = self.rdk.Item(target_name, ITEM_TYPE_TARGET)
         self.robot.MoveJ(target, blocking=True)
     
-    def unlock_scales(self):
+    def unlock_scales_mazzer(self):
         """
         Unlock the mazzer tool.
         """
@@ -63,6 +63,23 @@ class CoffeeRobot:
         time.sleep(1)
         self.robot.MoveL(UNLOCK_RIGTH_MAZZER_SCALE.pose.mat, blocking=True)
         time.sleep(1)
+        self.robot.MoveL(APPROACH_POINT_UNLOCK_SCALES.pose.mat, blocking=True)
+        time.sleep(1)
+
+    def lock_scales_mazzer(self):
+        # Just reversed the order of the points for the unlock function
+        self.tools.mazzer_tool_attach_r_ati()
+        self.robot.MoveJ(INTERMEDIATE_WAYPOINT_HOME_TASKS_PREP_PUCK.joints_deg, blocking=True)
+        time.sleep(1)
+        self.robot.MoveL(APPROACH_POINT_UNLOCK_SCALES.pose.mat, blocking=True)
+        time.sleep(1)
+        self.robot.MoveL(UNLOCK_RIGTH_MAZZER_SCALE.pose.mat, blocking=True)
+        time.sleep(1)
+        self.robot.MoveL(MAZZER_SWITCH_SCALE_ON_RIGHT_SIDE.pose.mat, blocking=True)
+        time.sleep(1)
+        self.robot.MoveL(APPROACH_POINT_UNLOCK_SCALES.pose.mat, blocking=True)
+        time.sleep(1)
+
     def turn_mazzer_on(self):
         """
         Unlock the scales
@@ -108,7 +125,7 @@ class CoffeeRobot:
         pass
     def despense_water_coffee_machine(self):
         pass
-    
+
     def place_basket_on_scales(self):
         """
         Drop the coffee gorunds cup thing on the scales
