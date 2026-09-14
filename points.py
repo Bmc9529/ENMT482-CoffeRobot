@@ -104,8 +104,17 @@ class Pose:
         local_origin =  np.asarray(local_origin, float)
         local_difference = local_point - local_origin
         
-        # only woorks in z 
-        angle = cls.wrap_to_pi(np.arctan2(world_difference[1], world_difference[0]) - np.arctan2(local_difference[1], local_difference[0]))
+        axis_index = {"x": 0, "y": 1, "z": 3}[axis] #gets numercial value for axis
+
+        numerator = (axis_index + 2) % 3
+        denominator = (axis_index + 1) % 3
+        # trying to solve the axis miss match problem ie had it for z correct so arctan(y,x), but also in y arctan2(x,z), and in x is arctan2(z,y)
+        angle = cls.wrap_to_pi(np.arctan2(world_difference[numerator], 
+                                          world_difference[denominator]) 
+
+                                          - np.arctan2(local_difference[numerator], 
+                                            local_difference[denominator])
+                                                )
         rotation_matrix = cls.rotation_matrix(angle, axis)
 
         return cls(rotation_matrix, world_origin - rotation_matrix @ local_origin)
@@ -213,11 +222,11 @@ TURN_OFF_MAZZER_OFFSET = (0,10,-14)
 #Cup pick up
 CUP_SHUT_DISPENSER = (-10.2,	71.7,	-36.8)
 CUP_OPEN_DISPENSER = (-10.2,	72, 	-71.8)
-CUP_SHUT_DISPENSER_APPROACH_AXIS = (0, 0, 0)
+#CUP_SHUT_DISPENSER_APPROACH_AXIS = (0, 0, 0)
 CUP_OPEN_DISPENSER_APPROACH_OFFSET = (0, 0, 0)
 CUP_SHUT_DISPENSER_APPROACH_OFFSET = (0, 0, 0)
 STANDOFF_CUP_DISPENSER = -10
-ROTATION_OFFSET_CUP_DISPENSER= np.pi/2
+ROTATION_OFFSET_CUP_DISPENSER= -np.pi/2
 
 ## converting coordinates
 def convert_mazzer_scale_frame_using_mazzer_tip(point, offset=(0, 0, 0), standoff=0.0):
@@ -242,10 +251,9 @@ def convert_mazzer_frame_using_mazzer_tip(point, offset=(0, 0, 0), standoff=0.0,
             @ Pose(Pose.rotation_matrix((ROTATION_OFFSET_MAZZER), "z"), (0, 0, 0)) # rotate 6th axis to stop me colliding with shit
             @ Pose(np.eye(3), (0, 0, -standoff))
             @ MAZZER_TIP.convertto_tcp())
-def convert_cup_frame_using_mazzer_tip(point, offset=(0, 0, 0), standoff=0.0, local_task_axis = (0,0,0)):
+def convert_cup_frame_using_mazzer_tip(point, offset=(0, 0, 0), standoff=0.0):
     point = np.asarray(point, float) + np.asarray(offset, float)
     return (CUP
-            @ Pose(Pose.rotation_z_frame(local_task_axis), point)
             @ Pose(Pose.rotation_matrix((ROTATION_OFFSET_CUP_DISPENSER), "y"), (0, 0, 0)) # rotate 6th axis to stop me colliding with shit
             @ Pose(np.eye(3), (0, -standoff, 0))
             @ MAZZER_TIP.convertto_tcp())
@@ -307,7 +315,6 @@ APPROACH_POINT_DISPENSE_CUP = CartesianPoint(
     pose = convert_cup_frame_using_mazzer_tip(
         point=CUP_SHUT_DISPENSER, 
         offset=CUP_SHUT_DISPENSER_APPROACH_OFFSET, 
-        local_task_axis=CUP_SHUT_DISPENSER_APPROACH_AXIS,
         standoff=STANDOFF_CUP_DISPENSER
         )
 )
@@ -318,7 +325,6 @@ SHUT_POSITION_CUP_DISPENSER = CartesianPoint(
     pose = convert_cup_frame_using_mazzer_tip(
         point=CUP_SHUT_DISPENSER, 
         offset=CUP_SHUT_DISPENSER_APPROACH_OFFSET, 
-        local_task_axis=CUP_SHUT_DISPENSER_APPROACH_AXIS
         )
 )
 OPEN_POSITION_CUP_DISPENSER = CartesianPoint(
@@ -328,7 +334,6 @@ OPEN_POSITION_CUP_DISPENSER = CartesianPoint(
     pose = convert_cup_frame_using_mazzer_tip(
         point=CUP_OPEN_DISPENSER, 
         offset=CUP_OPEN_DISPENSER_APPROACH_OFFSET, 
-        local_task_axis=CUP_SHUT_DISPENSER_APPROACH_AXIS
         )
 )
 
