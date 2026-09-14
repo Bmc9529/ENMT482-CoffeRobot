@@ -15,7 +15,7 @@ class StationTool:
     def convertto_tcp(self):
         tcp_adaptor = Pose(Pose.rotation_matrix(np.radians(50), 'z'), (0, 0, 0)) # TCP transform is the same for all three things only thing that changes is that the length is different
         return Pose(self.contact_rotation, self.contact_point).inverse() @ tcp_adaptor
-
+# need to determine the rotations for the ttols only the Mazzer is right
 IDENTITY = np.eye(3)
 MAZZER_TIP  = StationTool("mazzer_tip",  (0, 0, 102.82), IDENTITY)          # key 51, pushes along +z
 MAZZER_BAR  = StationTool("mazzer_dose_bar",  (-50, 0, 67.06), IDENTITY)         # key 52, dose lever
@@ -191,8 +191,12 @@ UNLOCK_MAZZER_SWITCH = -40
 
 #MAZZER
 TURN_ON_BUTTON_MAZZER = (91.1,	-189.1,	-144.2)
+TURN_OFF_BUTTON_MAZZER = (93.3,	-183,	-159.5)
+
 MAZZER_PUSH_BUTTON = (-1, -1/2, -1) # look at tool tcp  z axis is the push frame
 TURN_ON_MAZZER_OFFSET =  -8
+TURN_OFF_MAZZER_OFFSET =  -8
+
 ## converting coordinates
 def convert_mazzer_scale_frame(point, offset=(0, 0, 0), standoff=0.0):
     """
@@ -261,6 +265,13 @@ TURN_ON_MAZZER = CartesianPoint(
     description="point for robot 3 to turn on the mazzer",
     frame="mazzer",
     pose= convert_mazzer_frame(TURN_ON_BUTTON_MAZZER, offset=(0,0,TURN_ON_MAZZER_OFFSET))
+)
+
+TURN_OFF_MAZZER = CartesianPoint(
+    name="Mazzer_turn_on",
+    description="point for robot 3 to turn on the mazzer",
+    frame="mazzer",
+    pose= convert_mazzer_frame(TURN_OFF_BUTTON_MAZZER, offset=(0,0,TURN_OFF_MAZZER_OFFSET))
 )
 #################### Cup_despense ####################
 

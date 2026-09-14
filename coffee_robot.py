@@ -10,14 +10,16 @@ from robodk.robolink import (
 from points import (
     INTERMEDIATE_WAYPOINT_HOME_TASKS_PREP_PUCK,
     INTERMEDIATE_WAYPOINT_HOME_TASKS_COFFEE_MACHINE,
-    INTERMEDIATE_WAYPOINT_PLACE_BASKET_ON_SCALE,
+    
     APPROACH_POINT_UNLOCK_SCALES,
     APPROACH_POINT_DISPENSE_CUP,
     HOME,
     MAZZER_SWITCH_SCALE_ON_RIGHT_SIDE,
     UNLOCK_RIGTH_MAZZER_SCALE,
     APPROACH_POINT_MAZZER_TURN_ON,
-    TURN_ON_MAZZER
+    TURN_ON_MAZZER,
+    TURN_OFF_MAZZER,
+
     
 )
 import time
@@ -70,6 +72,18 @@ class CoffeeRobot:
         self.robot.MoveJ(APPROACH_POINT_MAZZER_TURN_ON.pose.mat, blocking=True)
         time.sleep(1)
         self.robot.MoveL(TURN_ON_MAZZER.pose.mat, blocking=True)
+        time.sleep(1)
+        self.robot.MoveJ(APPROACH_POINT_MAZZER_TURN_ON.pose.mat, blocking=True)
+    def turn_mazzer_off(self):
+        """
+        Unlock the scales
+        """
+        self.tools.mazzer_tool_attach_r_ati()
+        self.robot.MoveJ(INTERMEDIATE_WAYPOINT_HOME_TASKS_PREP_PUCK.joints_deg, blocking=True)
+        time.sleep(1)
+        self.robot.MoveJ(APPROACH_POINT_MAZZER_TURN_ON.pose.mat, blocking=True)
+        time.sleep(1)
+        self.robot.MoveL(TURN_OFF_MAZZER.pose.mat, blocking=True)
         time.sleep(1)
         self.robot.MoveJ(APPROACH_POINT_MAZZER_TURN_ON.pose.mat, blocking=True)
 
