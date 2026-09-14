@@ -9,12 +9,13 @@ import robodk.robomath as rm
 
 robot = CoffeeRobot(run_mode=RUNMODE_SIMULATE)
 if __name__ == "__main__":
+    #remove tool and reset the postion of the robot
     robot.reset()
 
 
     ######################## Different robot commands ############################
-    #robot.unlock_scales()
-    robot.dispense_cup()
+    robot.move_home()
+    #robot.dispense_cup()
     # robot.dispense_cup()
 
 
