@@ -21,7 +21,6 @@ from points import (
     TURN_OFF_MAZZER,
     INTERMEDIATE_WAYPOINT_PLACE_BASKET_ON_SCALE,
 
-
     
 )
 import time
@@ -89,8 +88,10 @@ class CoffeeRobot:
         time.sleep(1)
         self.robot.MoveJ(APPROACH_POINT_MAZZER_TURN_ON.pose.mat, blocking=True)
         time.sleep(1)
+
         self.robot.MoveL(TURN_ON_MAZZER.pose.mat, blocking=True)
         time.sleep(1)
+
         self.robot.MoveJ(APPROACH_POINT_MAZZER_TURN_ON.pose.mat, blocking=True)
     def turn_mazzer_off(self):
         """

@@ -18,6 +18,7 @@ class StationTool:
 # need to determine the rotations for the ttols only the Mazzer is right
 IDENTITY = np.eye(3)
 MAZZER_TIP  = StationTool("mazzer_tip",  (0, 0, 102.82), IDENTITY)          # key 51, pushes along +z
+
 MAZZER_BAR  = StationTool("mazzer_dose_bar",  (-50, 0, 67.06), IDENTITY)         # key 52, dose lever
 CUP_OPEN    = StationTool("cup_open",    (-104.5, 0, 186.62), IDENTITY)     # key 48
 CUP_SHUT    = StationTool("cup_shut",    (-53.5, 0, 186.62), IDENTITY)      # key 49
@@ -192,12 +193,14 @@ STANDOFF_APPROACH = 50
 UNLOCK_MAZZER_SWITCH = -40
 
 #MAZZER
+ROTATION_OFFSET_MAZZER = -np.pi/2
 TURN_ON_BUTTON_MAZZER = (91.1,	-189.1,	-144.2)
 TURN_OFF_BUTTON_MAZZER = (93.3,	-183,	-159.5)
 
 MAZZER_PUSH_BUTTON = (-1, -1/2, -1) # look at tool tcp  z axis is the push frame
-TURN_ON_MAZZER_OFFSET =  -8
-TURN_OFF_MAZZER_OFFSET =  -8
+TURN_ON_MAZZER_OFFSET = (0, 0, -8)
+
+TURN_OFF_MAZZER_OFFSET_ = (0,10,-14)
 
 ## converting coordinates
 def convert_mazzer_scale_frame_using_mazzer_tip(point, offset=(0, 0, 0), standoff=0.0):
@@ -211,7 +214,7 @@ def convert_mazzer_scale_frame_using_mazzer_tip(point, offset=(0, 0, 0), standof
             @ Pose(np.eye(3), (0, 0, -standoff))
             @ MAZZER_TIP.convertto_tcp())
 
-def convert_mazzer_frame_using_mazzer_tip(point, offset=(0, 0, 0), standoff=0.0):
+def convert_mazzer_frame_using_mazzer_tip(point, offset=(0, 0, 0), standoff=0.0, local_task_axis = (0,0,0)):
     """
         Builds a set of orthonormal axis on the button of the mazzer, 
         with the z axis pointing in the direction of the button push,  
@@ -219,7 +222,8 @@ def convert_mazzer_frame_using_mazzer_tip(point, offset=(0, 0, 0), standoff=0.0)
     """
     point = np.asarray(point, float) + np.asarray(offset, float)
     return (MAZZER
-            @ Pose(Pose.rotation_z_frame(MAZZER_PUSH_BUTTON), point)
+            @ Pose(Pose.rotation_z_frame(local_task_axis), point)
+            @ Pose(Pose.rotation_matrix((ROTATION_OFFSET_MAZZER), "z"), (0, 0, 0)) # rotate 6th axis to stop me colliding with shit
             @ Pose(np.eye(3), (0, 0, -standoff))
             @ MAZZER_TIP.convertto_tcp())
 
@@ -258,21 +262,21 @@ APPROACH_POINT_MAZZER_TURN_ON = CartesianPoint(
     name="approach_point_mazzer_turn_on",
     description="Approach point for turning on the mazzer",
     frame="mazzer",
-    pose= convert_mazzer_frame_using_mazzer_tip(TURN_ON_BUTTON_MAZZER, standoff=STANDOFF_APPROACH)
+    pose= convert_mazzer_frame_using_mazzer_tip(TURN_ON_BUTTON_MAZZER, standoff=STANDOFF_APPROACH, local_task_axis=MAZZER_PUSH_BUTTON)
 )
 
 TURN_ON_MAZZER = CartesianPoint(
     name="Mazzer_turn_on",
     description="point for robot 3 to turn on the mazzer",
     frame="mazzer",
-    pose= convert_mazzer_frame_using_mazzer_tip(TURN_ON_BUTTON_MAZZER, offset=(0,0,TURN_ON_MAZZER_OFFSET))
+    pose= convert_mazzer_frame_using_mazzer_tip(TURN_ON_BUTTON_MAZZER, offset=TURN_ON_MAZZER_OFFSET, local_task_axis=MAZZER_PUSH_BUTTON)
 )
 
 TURN_OFF_MAZZER = CartesianPoint(
     name="Mazzer_turn_on",
     description="point for robot 3 to turn on the mazzer",
     frame="mazzer",
-    pose= convert_mazzer_frame_using_mazzer_tip(TURN_OFF_BUTTON_MAZZER, offset=(0,0,TURN_OFF_MAZZER_OFFSET))
+    pose= convert_mazzer_frame_using_mazzer_tip(TURN_OFF_BUTTON_MAZZER, offset=TURN_OFF_MAZZER_OFFSET_, local_task_axis=MAZZER_PUSH_BUTTON)
 )
 
 #################### Cup_despense ####################
