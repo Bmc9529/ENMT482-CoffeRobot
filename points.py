@@ -215,12 +215,11 @@ UNLOCK_MAZZER_SWITCH = -40
 
 #MAZZER
 ROTATION_OFFSET_MAZZER = -np.pi/4
-TURN_ON_BUTTON_MAZZER = (91.1,	-189.1,	-144.2)
-TURN_OFF_BUTTON_MAZZER = (93.3,	-183,	-159.5)
+TURN_ON_BUTTON_MAZZER = (89.6,	-189.5,	-143)   # key 26 (robot 3)
+TURN_OFF_BUTTON_MAZZER = (93.3,	-183,	-159.5)   # key 25 (robot 3)
 MAZZER_LEVER = (78.3,	-134.5,	-80.9)
 
-TURN_ON_MAZZER_OFFSET = (0, 0, -8)
-TURN_OFF_MAZZER_OFFSET = (0, 0, -8)
+MAZZER_BUTTON_PRESS_DEPTH = 8  # mm pushed in along the button normal (negative standoff)
 
 #Cup pick up
 CUP_SHUT_DISPENSER = (-10.2,	71.7,	-36.8)
@@ -255,7 +254,7 @@ def convert_mazzer_frame_using_mazzer_tip(point, offset=(0, 0, 0), standoff=0.0,
 
             @ Pose(Pose.rotation_z_frame(local_task_axis), point)
 
-            @ Pose(Pose.rotation_matrix((ROTATION_OFFSET_MAZZER), "x"), (0, 0, 0)) # rotate 6th axis to stop me colliding with shit
+            @ Pose(Pose.rotation_matrix((ROTATION_OFFSET_MAZZER), "z"), (0, 0, 0)) # spin about the push axis (6th axis) to avoid collisions; must be z so the push direction is unchanged
             @ Pose(np.eye(3), (0, 0, -standoff))
             @ MAZZER_TIP.convertto_tcp())
     
@@ -299,14 +298,14 @@ UNLOCK_RIGTH_MAZZER_SCALE = CartesianPoint(
 
 
 
-key25_world = MAZZER.convert_to_world(np.array(TURN_ON_BUTTON_MAZZER))
-key26_world = MAZZER.convert_to_world(np.array(TURN_OFF_BUTTON_MAZZER))
+key26_world = MAZZER.convert_to_world(np.array(TURN_ON_BUTTON_MAZZER))   # key 26 = on button
+key25_world = MAZZER.convert_to_world(np.array(TURN_OFF_BUTTON_MAZZER))  # key 25 = off button
 
 t = 100
-key_synthetic_world = key25_world + np.array([0, 0, t])
+key_synthetic_world = key26_world + np.array([0, 0, t])
 
-button_axis_world = Pose.unit_vector(key26_world - key25_world)
-up_axis_world     = Pose.unit_vector(key_synthetic_world - key25_world)
+button_axis_world = Pose.unit_vector(key25_world - key26_world)  # on -> off
+up_axis_world     = Pose.unit_vector(key_synthetic_world - key26_world)
 push_z_world       = Pose.unit_vector(np.cross(button_axis_world, up_axis_world))
 
 
@@ -329,13 +328,13 @@ TURN_ON_MAZZER = CartesianPoint(
     name="Mazzer_turn_on",
     description="point for robot 3 to turn on the mazzer",
     frame="mazzer",
-    pose= convert_mazzer_frame_using_mazzer_tip(TURN_ON_BUTTON_MAZZER, offset=TURN_ON_MAZZER_OFFSET, local_task_axis=MAZZER_PUSH_BUTTON_AXIS_APPROACH)
+    pose= convert_mazzer_frame_using_mazzer_tip(TURN_ON_BUTTON_MAZZER, standoff=-MAZZER_BUTTON_PRESS_DEPTH, local_task_axis=MAZZER_PUSH_BUTTON_AXIS_APPROACH)
 )
 TURN_OFF_MAZZER = CartesianPoint(
     name="Mazzer_turn_off",
     description="point for robot 3 to turn off the mazzer",
     frame="mazzer",
-    pose= convert_mazzer_frame_using_mazzer_tip(TURN_OFF_BUTTON_MAZZER, offset=TURN_OFF_MAZZER_OFFSET, local_task_axis=MAZZER_PUSH_BUTTON_AXIS_APPROACH)
+    pose= convert_mazzer_frame_using_mazzer_tip(TURN_OFF_BUTTON_MAZZER, standoff=-MAZZER_BUTTON_PRESS_DEPTH, local_task_axis=MAZZER_PUSH_BUTTON_AXIS_APPROACH)
 )
 
 #################### Cup_despense ####################
