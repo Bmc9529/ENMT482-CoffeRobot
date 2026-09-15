@@ -253,7 +253,7 @@ def convert_mazzer_frame_using_mazzer_tip(point, offset=(0, 0, 0), standoff=0.0,
     point = np.asarray(point, float) + np.asarray(offset, float)
     return (MAZZER
 
-            @ Pose(Pose.rotation_matrix(0,"y"), (0,0,0))
+            @ Pose(np.eye(3), point)
 
             @ Pose(Pose.rotation_matrix((ROTATION_OFFSET_MAZZER), "z"), (0, 0, 0)) # rotate 6th axis to stop me colliding with shit
             @ Pose(np.eye(3), (0, 0, -standoff))
@@ -294,6 +294,10 @@ UNLOCK_RIGTH_MAZZER_SCALE = CartesianPoint(
 )
 
 #################### Mazzer ####################
+
+
+
+
 
 APPROACH_POINT_MAZZER_TURN_ON = CartesianPoint(
     name="approach_point_mazzer_turn_on",
