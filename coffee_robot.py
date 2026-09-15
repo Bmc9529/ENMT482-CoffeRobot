@@ -9,7 +9,7 @@ from robodk.robolink import (
 
 from points import (
     INTERMEDIATE_WAYPOINT_HOME_TASKS_PREP_PUCK,
-    INTERMEDIATE_WAYPOINT_HOME_TASKS_COFFEE_MACHINE,
+    CUP_APPROACH,
     APPROACH_POINT_UNLOCK_SCALES,
     APPROACH_POINT_DISPENSE_CUP,
     HOME,
@@ -22,6 +22,7 @@ from points import (
     INTERMEDIATE_WAYPOINT_PLACE_BASKET_ON_SCALE,
     SHUT_POSITION_CUP_DISPENSER,
     OPEN_POSITION_CUP_DISPENSER,
+    TURN_ON_MAZZER_SCALE_PRESS_DOWN,
 
     
     
@@ -65,6 +66,8 @@ class CoffeeRobot:
         time.sleep(1)
         self.robot.MoveL(UNLOCK_RIGTH_MAZZER_SCALE.pose.mat, blocking=True)
         time.sleep(1)
+        self.robot.MoveL(TURN_ON_MAZZER_SCALE_PRESS_DOWN.pose.mat, blocking=True)
+        time.sleep(1)
         self.robot.MoveL(APPROACH_POINT_UNLOCK_SCALES.pose.mat, blocking=True)
         time.sleep(1)
     def lock_scales_mazzer(self):
@@ -77,6 +80,8 @@ class CoffeeRobot:
         self.robot.MoveL(UNLOCK_RIGTH_MAZZER_SCALE.pose.mat, blocking=True)
         time.sleep(1)
         self.robot.MoveL(MAZZER_SWITCH_SCALE_ON_RIGHT_SIDE.pose.mat, blocking=True)
+        time.sleep(1)
+        self.robot.MoveL(TURN_ON_MAZZER_SCALE_PRESS_DOWN.pose.mat, blocking=True)
         time.sleep(1)
         self.robot.MoveL(APPROACH_POINT_UNLOCK_SCALES.pose.mat, blocking=True)
         time.sleep(1)
@@ -111,7 +116,7 @@ class CoffeeRobot:
         
         self.tools.mazzer_tool_attach_r_ati()
         time.sleep(1)
-        self.robot.MoveJ(INTERMEDIATE_WAYPOINT_HOME_TASKS_COFFEE_MACHINE.joints_deg, blocking=True)
+        self.robot.MoveJ(CUP_APPROACH.pose.mat, blocking=True)
         time.sleep(1)
         self.robot.MoveJ(APPROACH_POINT_DISPENSE_CUP.pose.mat, blocking=True)
         time.sleep(1)
