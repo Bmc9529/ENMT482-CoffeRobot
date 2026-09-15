@@ -21,6 +21,8 @@ IDENTITY = np.eye(3)
 MAZZER_TIP  = StationTool("mazzer_tip",  (0, 0, 102.82), IDENTITY)          # key 51, pushes along +z
 
 MAZZER_BAR  = StationTool("mazzer_dose_bar",  (-50, 0, 67.06), IDENTITY)         # key 52, dose lever
+RANCILIO_ADDAPTER_BEARING   = StationTool("rancilio_adaptor",    (-32,	0,	28.07), IDENTITY)        # key 55, VST basket rim
+
 CUP_OPEN    = StationTool("cup_open",    (-104.5, 0, 186.62), IDENTITY)     # key 48
 CUP_SHUT    = StationTool("cup_shut",    (-53.5, 0, 186.62), IDENTITY)      # key 49
 RANCILIO    = StationTool("rancilio",    (28.7, 0, 146.3), IDENTITY)        # key 55, VST basket rim
@@ -211,10 +213,16 @@ CUP = Pose.from_2_points(
 LOCK_LEFT  = (31.5,  21.53, -15)   # key 30
 LOCK_RIGHT = (31.5, -59.53, -15)   # 31
 STANDOFF_SWITCH = 1
-STANDOFF_PRESS_DOWN = -13
+STANDOFF_PRESS_DOWN = -15
 STANDOFF_APPROACH = 50
-UNLOCK_MAZZER_SWITCH = -20
+UNLOCK_MAZZER_SWITCH = -28
+LOCK_MAZZER_SWITCH = 15
+LOCK_SCALES_PRESSDOWN = ()
 
+# mazzer scale place basket
+ADDAPTER_BEARING_LOCATION = (-12.2,	-18.8,	15)
+STANDOFF_APPROACH_BASKET = 5
+OFFSET_BASKET = (50, 0, -50)
 #MAZZER
 ROTATION_OFFSET_MAZZER = -np.pi/4
 TURN_ON_BUTTON_MAZZER = (89.6,	-189.5,	-143)   # key 26 (robot 3)
@@ -247,6 +255,25 @@ def convert_mazzer_scale_frame_using_mazzer_tip(point, offset=(0, 0, 0), standof
             @ Pose(Pose.rotation_matrix(np.pi, 'x'), point) # rotate z axis to point downwards so that the lever has a coordinate frame that is aligned with the robot
             @ Pose(np.eye(3), (0, 0, -standoff))
             @ MAZZER_TIP.convertto_tcp())
+
+def convert_mazzer_scale_frame_using_rancilio_adapter_bearing(point, offset=(0, 0, 0), standoff=0.0):
+    """
+        plant a frame on the lever at -180 flipping the axis so its pointing down, 
+        adjusting standoff parameter to tune, placng the reference frame interms of tcp
+    """
+    point = np.asarray(point, float) + np.asarray(offset, float)
+    # Combine the required rotations into a single rotation matrix, then
+    # create a Pose that places `point` as the translation in that rotated
+    # frame (consistent with convert_mazzer_scale_frame_using_mazzer_tip).
+    R_combined = Pose.rotation_matrix(np.pi/2, 'y') @ Pose.rotation_matrix(np.pi, 'z')
+    return (
+        MAZZER_SCALE
+        @ Pose(np.eye(3), point)
+        @ Pose(R_combined, (0,0,0))
+        
+        @ Pose(np.eye(3), (-standoff, 0, 0))
+        @ RANCILIO_ADDAPTER_BEARING.convertto_tcp()
+    )
     
 def convert_mazzer_frame_using_mazzer_tip(point, offset=(0, 0, 0), standoff=0.0, local_task_axis = (0,0,0)):
     """
@@ -290,13 +317,37 @@ APPROACH_POINT_UNLOCK_SCALES = CartesianPoint(
     frame="mazzer scale",
     pose= convert_mazzer_scale_frame_using_mazzer_tip(LOCK_RIGHT, standoff=STANDOFF_APPROACH)
 )
-APPROACH_POINTNLOCK_SCALES = CartesianPoint(
-    name="Mazzer scale switch right side",
-    description="point for robot 3 mazzer switch right side of the scale",
-    frame="mazzer scale",
-    pose= convert_mazzer_scale_frame_using_mazzer_tip(LOCK_RIGHT, standoff=STANDOFF_APPROACH)
-)
 
+APPROACH_POINT_LOCK_SCALES = CartesianPoint(
+    name="Mazzer scale switch right side",
+        description="point for robot 3 mazzer switch right side of the scale",
+        frame="mazzer scale",
+        pose= convert_mazzer_scale_frame_using_mazzer_tip(LOCK_RIGHT, standoff=STANDOFF_APPROACH, offset = (UNLOCK_MAZZER_SWITCH,0,0))
+    )
+LOCK_SCALE_MAZZER_START = CartesianPoint(
+    name="Mazzer scale switch right side",
+        description="point for robot 3 mazzer switch right side of the scale",
+        frame="mazzer scale",
+        pose= convert_mazzer_scale_frame_using_mazzer_tip(LOCK_RIGHT, standoff=STANDOFF_SWITCH, offset = (UNLOCK_MAZZER_SWITCH,0,0))
+)
+LOCK_SCALE_MAZZER = CartesianPoint(
+    name="Mazzer scale switch right side",
+        description="point for robot 3 mazzer switch right side of the scale",
+        frame="mazzer scale",
+        pose= convert_mazzer_scale_frame_using_mazzer_tip(LOCK_RIGHT, standoff=STANDOFF_SWITCH, offset = (LOCK_MAZZER_SWITCH,0,0))
+    )
+TURN_OFF_MAZZER_SCALE_PRESS_DOWN = CartesianPoint(
+    name="Mazzer_turn_on",
+    description="point for robot 3 to turn on the mazzer",
+    frame="mazzer",
+    pose= convert_mazzer_scale_frame_using_mazzer_tip(LOCK_RIGHT, standoff=STANDOFF_PRESS_DOWN, offset = (LOCK_MAZZER_SWITCH,0,0))
+)
+APPROACH_POINT_LOCK_SCALES_FINISHED = CartesianPoint(
+    name="Mazzer scale switch right side",
+        description="point for robot 3 mazzer switch right side of the scale",
+        frame="mazzer scale",
+        pose= convert_mazzer_scale_frame_using_mazzer_tip(LOCK_RIGHT, standoff=STANDOFF_APPROACH, offset = (LOCK_MAZZER_SWITCH,0,0))
+    )
 UNLOCK_RIGTH_MAZZER_SCALE = CartesianPoint(
     name="Mazzer scale switch right side",
     description="point for robot 3 mazzer switch right side of the scale",
@@ -308,6 +359,36 @@ TURN_ON_MAZZER_SCALE_PRESS_DOWN = CartesianPoint(
     description="point for robot 3 to turn on the mazzer",
     frame="mazzer",
     pose= convert_mazzer_scale_frame_using_mazzer_tip(LOCK_RIGHT, standoff=STANDOFF_PRESS_DOWN, offset = (UNLOCK_MAZZER_SWITCH,0,0))
+)
+TURN_ON_MAZZER_SCALE_FINSIH = CartesianPoint(
+    name="Mazzer_turn_on",
+    description="point for robot 3 to turn on the mazzer",
+    frame="mazzer",
+    pose= convert_mazzer_scale_frame_using_mazzer_tip(LOCK_RIGHT, standoff=STANDOFF_APPROACH, offset = (UNLOCK_MAZZER_SWITCH,0,0))
+)
+
+#################### MAZZER SCALE PLACE BASKET #################### 
+
+INTERMEDIATE_APPROACH_POINT_PLACE_BASKET_ON_SCALES = CartesianPoint(
+    name="Approach point for placing basket on scales",
+    description="point for robot 3 to approach the scales with the basket",
+    frame="mazzer scale",
+    pose= convert_mazzer_scale_frame_using_rancilio_adapter_bearing(ADDAPTER_BEARING_LOCATION, standoff=0, offset=OFFSET_BASKET)
+)
+
+
+APPROACH_POINT_PLACE_BASKET_ON_SCALES = CartesianPoint(
+    name="Approach point for placing basket on scales",
+    description="point for robot 3 to approach the scales with the basket",
+    frame="mazzer scale",
+    pose= convert_mazzer_scale_frame_using_rancilio_adapter_bearing(ADDAPTER_BEARING_LOCATION, standoff=0)
+)
+
+PLACE_BASKET_ON_SCALES = CartesianPoint(
+    name="Approach point for placing basket on scales",
+    description="point for robot 3 to approach the scales with the basket",
+    frame="mazzer scale",
+    pose= convert_mazzer_scale_frame_using_rancilio_adapter_bearing(ADDAPTER_BEARING_LOCATION, standoff=STANDOFF_APPROACH_BASKET)
 )
 
 #################### Mazzer ####################
@@ -404,16 +485,12 @@ HOME = StationTarget(
     name="Home_R",
     description="Robot home position",
 )
-APPROACH_POINT_PLACE_BASKET_ON_SCALES = JointPoint(
-    name="approach_point_mazzer_turn_on",
-    description="Approach point for turning on the mazzer",
-    joints_deg=[19.305208, -93.713105, -140.101162, -128.981899, -12.000679, 145.798442]
-)
-INTERMEDIATE_WAYPOINT_PLACE_BASKET_ON_SCALE = JointPoint(
-    name="intermediate_waypoint",
-    description="Refference home for all tasks including puck preparation",
-    joints_deg=[-20.780005, -76.967439, -142.321225, -142.856450, -53.616051, 102.053336]
-)
+# APPROACH_POINT_PLACE_BASKET_ON_SCALES = JointPoint(
+#     name="approach_point_mazzer_turn_on",
+#     description="Approach point for turning on the mazzer",
+#     joints_deg=[19.305208, -93.713105, -140.101162, -128.981899, -12.000679, 145.798442]
+# )
+
 INTERMEDIATE_WAYPOINT_HOME_TASKS_PREP_PUCK = JointPoint(
     name="intermediate_waypoint",
     description="Refference home for all tasks including puck preparation",
