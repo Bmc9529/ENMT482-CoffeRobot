@@ -101,7 +101,7 @@ class CoffeeRobot:
         self.tools.mazzer_tool_attach_r_ati()
         self.robot.MoveJ(INTERMEDIATE_WAYPOINT_HOME_TASKS_PREP_PUCK.joints_deg, blocking=True)
         time.sleep(1)
-        self.robot.MoveJ(APPROACH_POINT_MAZZER_TURN_ON.pose.mat, blocking=True)
+        self.robot.MoveL(APPROACH_POINT_MAZZER_TURN_ON.pose.mat, blocking=True)
         time.sleep(1)
         self.robot.MoveL(TURN_ON_MAZZER.pose.mat, blocking=True)
         time.sleep(1)
@@ -136,7 +136,6 @@ class CoffeeRobot:
         self.robot.MoveJ(SHUT_POSITION_CUP_DISPENSER.pose.mat, blocking=True)
         time.sleep(1)
         self.robot.MoveJ(APPROACH_POINT_DISPENSE_CUP.pose.mat, blocking=True)
-
     def clean_basket(self):
         pass
     def tamping_coffee_pucq(self):
@@ -155,9 +154,19 @@ class CoffeeRobot:
         Drop the coffee gorunds cup thing on the scales
         """
         self.tools.rancilio_tool_attach_r_ati()
+        
+        
+        
         self.robot.MoveJ(INTERMEDIATE_WAYPOINT_HOME_TASKS_PREP_PUCK.joints_deg, blocking=True)
         time.sleep(1)
-    
         self.robot.MoveJ(APPROACH_POINT_PLACE_BASKET_ON_SCALES.pose.mat, blocking=True)
         time.sleep(1)
+        self.robot.MoveJ(INTERMEDIATE_APPROACH_POINT_PLACE_BASKET_ON_SCALES.pose.mat, blocking=True)
+        time.sleep(1)
         self.robot.MoveJ(PLACE_BASKET_ON_SCALES.pose.mat, blocking=True)
+        time.sleep(1)
+        self.tools.student_tool_detach()
+        time.sleep(1)
+        self.robot.MoveJ(INTERMEDIATE_APPROACH_POINT_PLACE_BASKET_ON_SCALES.pose.mat, blocking=True)
+        time.sleep(1)
+        self.robot.MoveJ(APPROACH_POINT_PLACE_BASKET_ON_SCALES.pose.mat, blocking=True)
