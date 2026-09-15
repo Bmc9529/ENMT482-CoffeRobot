@@ -214,14 +214,13 @@ STANDOFF_APPROACH = 50
 UNLOCK_MAZZER_SWITCH = -40
 
 #MAZZER
-ROTATION_OFFSET_MAZZER = -np.pi/2
+ROTATION_OFFSET_MAZZER = -np.pi/4
 TURN_ON_BUTTON_MAZZER = (91.1,	-189.1,	-144.2)
 TURN_OFF_BUTTON_MAZZER = (93.3,	-183,	-159.5)
 MAZZER_LEVER = (78.3,	-134.5,	-80.9)
 
-MAZZER_PUSH_BUTTON_AXIS_APPROACH = (-1, -1/2, -1) # look at tool tcp  z axis is the push frame
-TURN_ON_MAZZER_OFFSET = (-10, 10, -14)
-TURN_OFF_MAZZER_OFFSET = (0,10,-14)
+TURN_ON_MAZZER_OFFSET = (0, 0, -8)
+TURN_OFF_MAZZER_OFFSET = (0, 0, -8)
 
 #Cup pick up
 CUP_SHUT_DISPENSER = (-10.2,	71.7,	-36.8)
@@ -256,7 +255,7 @@ def convert_mazzer_frame_using_mazzer_tip(point, offset=(0, 0, 0), standoff=0.0,
 
             @ Pose(Pose.rotation_z_frame(local_task_axis), point)
 
-            @ Pose(Pose.rotation_matrix((ROTATION_OFFSET_MAZZER), "z"), (0, 0, 0)) # rotate 6th axis to stop me colliding with shit
+            @ Pose(Pose.rotation_matrix((ROTATION_OFFSET_MAZZER), "x"), (0, 0, 0)) # rotate 6th axis to stop me colliding with shit
             @ Pose(np.eye(3), (0, 0, -standoff))
             @ MAZZER_TIP.convertto_tcp())
     
@@ -318,7 +317,7 @@ push_z_local = (MAZZER.convert_world_to_local_point(origin_world + push_z_world)
 button_axis_local = Pose.unit_vector(np.array(TURN_OFF_BUTTON_MAZZER) - np.array(TURN_ON_BUTTON_MAZZER))  # already local, no conversion needed
 
 
-MAZZER_PUSH_BUTTON_AXIS_APPROACH = tuple(push_z_local)
+MAZZER_PUSH_BUTTON_AXIS_APPROACH = tuple(-push_z_local)
 
 APPROACH_POINT_MAZZER_TURN_ON = CartesianPoint(
     name="approach_point_mazzer_turn_on",
