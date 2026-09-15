@@ -217,6 +217,7 @@ UNLOCK_MAZZER_SWITCH = -40
 ROTATION_OFFSET_MAZZER = -np.pi/2
 TURN_ON_BUTTON_MAZZER = (91.1,	-189.1,	-144.2)
 TURN_OFF_BUTTON_MAZZER = (93.3,	-183,	-159.5)
+MAZZER_LEVER = (78.3,	-134.5,	-80.9)
 
 MAZZER_PUSH_BUTTON_AXIS_APPROACH = (-1, -1/2, -1) # look at tool tcp  z axis is the push frame
 TURN_ON_MAZZER_OFFSET = (-10, 10, -14)
@@ -253,7 +254,7 @@ def convert_mazzer_frame_using_mazzer_tip(point, offset=(0, 0, 0), standoff=0.0,
     point = np.asarray(point, float) + np.asarray(offset, float)
     return (MAZZER
 
-            @ Pose(np.eye(3), point)
+            @ Pose(Pose.rotation_z_frame(local_task_axis), point)
 
             @ Pose(Pose.rotation_matrix((ROTATION_OFFSET_MAZZER), "z"), (0, 0, 0)) # rotate 6th axis to stop me colliding with shit
             @ Pose(np.eye(3), (0, 0, -standoff))
@@ -299,6 +300,26 @@ UNLOCK_RIGTH_MAZZER_SCALE = CartesianPoint(
 
 
 
+key25_world = MAZZER.convert_to_world(np.array(TURN_ON_BUTTON_MAZZER))
+key26_world = MAZZER.convert_to_world(np.array(TURN_OFF_BUTTON_MAZZER))
+
+t = 100
+key_synthetic_world = key25_world + np.array([0, 0, t])
+
+button_axis_world = Pose.unit_vector(key26_world - key25_world)
+up_axis_world     = Pose.unit_vector(key_synthetic_world - key25_world)
+push_z_world       = Pose.unit_vector(np.cross(button_axis_world, up_axis_world))
+
+
+origin_world = MAZZER.convert_to_world(np.array([0.0, 0.0, 0.0]))
+push_z_local = (MAZZER.convert_world_to_local_point(origin_world + push_z_world)
+                - MAZZER.convert_world_to_local_point(origin_world))
+
+button_axis_local = Pose.unit_vector(np.array(TURN_OFF_BUTTON_MAZZER) - np.array(TURN_ON_BUTTON_MAZZER))  # already local, no conversion needed
+
+
+MAZZER_PUSH_BUTTON_AXIS_APPROACH = tuple(push_z_local)
+
 APPROACH_POINT_MAZZER_TURN_ON = CartesianPoint(
     name="approach_point_mazzer_turn_on",
     description="Approach point for turning on the mazzer",
@@ -312,8 +333,8 @@ TURN_ON_MAZZER = CartesianPoint(
     pose= convert_mazzer_frame_using_mazzer_tip(TURN_ON_BUTTON_MAZZER, offset=TURN_ON_MAZZER_OFFSET, local_task_axis=MAZZER_PUSH_BUTTON_AXIS_APPROACH)
 )
 TURN_OFF_MAZZER = CartesianPoint(
-    name="Mazzer_turn_on",
-    description="point for robot 3 to turn on the mazzer",
+    name="Mazzer_turn_off",
+    description="point for robot 3 to turn off the mazzer",
     frame="mazzer",
     pose= convert_mazzer_frame_using_mazzer_tip(TURN_OFF_BUTTON_MAZZER, offset=TURN_OFF_MAZZER_OFFSET, local_task_axis=MAZZER_PUSH_BUTTON_AXIS_APPROACH)
 )
