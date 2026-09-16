@@ -130,7 +130,9 @@ class CoffeeRobot:
         """
         Assumes collect cup is ran beforehand
         """
-        self.robot.MoveJ()
+        self.robot.MoveJ(APPROACH_POINT_PLACE_CUP_AT_MACHINE, blocking=True)
+
+
         
     def clean_basket(self):
         pass
