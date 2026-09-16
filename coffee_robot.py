@@ -7,33 +7,7 @@ from robodk.robolink import (
     RUNMODE_SIMULATE,
 )
 
-from points import (
-    INTERMEDIATE_WAYPOINT_HOME_TASKS_PREP_PUCK,
-    CUP_APPROACH,
-    APPROACH_POINT_UNLOCK_SCALES,
-    APPROACH_POINT_DISPENSE_CUP,
-    HOME,
-    APPROACH_POINT_PLACE_BASKET_ON_SCALES,
-    MAZZER_SWITCH_SCALE_ON_RIGHT_SIDE,
-    UNLOCK_RIGTH_MAZZER_SCALE,
-    APPROACH_POINT_MAZZER_TURN_ON,
-    TURN_ON_MAZZER,
-    TURN_OFF_MAZZER,
-    SHUT_POSITION_CUP_DISPENSER,
-    OPEN_POSITION_CUP_DISPENSER,
-    TURN_ON_MAZZER_SCALE_PRESS_DOWN,
-    TURN_OFF_MAZZER_SCALE_PRESS_DOWN,
-    TURN_ON_MAZZER_SCALE_FINSIH,
-    LOCK_SCALE_MAZZER_START,
-    APPROACH_POINT_LOCK_SCALES,
-    LOCK_SCALE_MAZZER,
-    APPROACH_POINT_LOCK_SCALES_FINISHED,
-    APPROACH_POINT_PLACE_BASKET_ON_SCALES,
-    PLACE_BASKET_ON_SCALES,
-    INTERMEDIATE_APPROACH_POINT_PLACE_BASKET_ON_SCALES
-    
-    
-)
+from points import *
 import time
 import tools
 
@@ -50,15 +24,12 @@ class CoffeeRobot:
         program = self.rdk.Item("Reset_Simulation_R", ITEM_TYPE_PROGRAM)
         program.RunCode()
         program.WaitFinished()
-
     def move_home(self):
         home = self.rdk.Item("Home_R", ITEM_TYPE_TARGET)
         self.robot.MoveJ(home, blocking=True)
-
     def move_to(self, target_name):
         target = self.rdk.Item(target_name, ITEM_TYPE_TARGET)
         self.robot.MoveJ(target, blocking=True)
-    
     def unlock_scales_mazzer(self):
         """
         Unlock the mazzer tool.
@@ -123,9 +94,9 @@ class CoffeeRobot:
         Dispense cup
         """
         
-        self.tools.mazzer_tool_attach_r_ati()
+        self.tools.mazzer_tool_attach_l_ati()
         time.sleep(1)
-        self.robot.MoveJ(CUP_APPROACH.pose.mat, blocking=True)
+        self.robot.MoveJ(PICK_UP_CUP_OFFSET.pose.mat, blocking=True)
         time.sleep(1)
         self.robot.MoveJ(APPROACH_POINT_DISPENSE_CUP.pose.mat, blocking=True)
         time.sleep(1)
@@ -136,6 +107,25 @@ class CoffeeRobot:
         self.robot.MoveJ(SHUT_POSITION_CUP_DISPENSER.pose.mat, blocking=True)
         time.sleep(1)
         self.robot.MoveJ(APPROACH_POINT_DISPENSE_CUP.pose.mat, blocking=True)
+        self.tools.mazzer_tool_detach_l_ati()
+    def collect_cup(self):
+        """
+        Collect the cup
+        """
+        self.tools.cup_tool_attach_l_ati()
+        self.robot.MoveJ(PICK_UP_CUP_OFFSET.pose.mat, blocking=True)
+        self.tools.cup_tool_open_ur5()
+        time.sleep(1)
+        self.robot.MoveJ(APPRAOCH_POINT_PICK_UP_CUP.pose.mat, blocking=True)
+        time.sleep(1)
+        self.robot.MoveJ(COLLECT_CUP.pose.mat, blocking=True)
+        self.tools.cup_tool_shut_ur5()
+        time.sleep(1)
+        self.robot.MoveJ(REMOVE_CUP.pose.mat, blocking=True)
+        time.sleep(1)
+        self.robot.MoveJ(APPRAOCH_POINT_REMOVE_CUP.pose.mat, blocking=True)
+        time.sleep(1)
+        
     def clean_basket(self):
         pass
     def tamping_coffee_pucq(self):

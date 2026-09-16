@@ -197,8 +197,16 @@ CUP = Pose.from_2_points(
     known_axis = 'y',
     known_angle = np.radians(-90) # flipped clockwise about the y axis 
 )
+COFFEE_MACHINE = Pose.from_2_points(
+    world_origin = (-411.3,	-480.2,	348),
+    world_point = (-600.5,	-370.8,	348),
+    local_origin = (0, 0, 0),
+    local_point = (0, 220.42, 0),
+    known_axis = 'z',
+    known_angle = np.radians(0)
+)
 
-# RANCILIO_SCALE = 0.5
+
 
 # RANCILIO = 1
 # PUQ = 2
@@ -213,10 +221,10 @@ CUP = Pose.from_2_points(
 LOCK_LEFT  = (31.5,  21.53, -15)   # key 30
 LOCK_RIGHT = (31.5, -59.53, -15)   # 31
 STANDOFF_SWITCH = 1
-STANDOFF_PRESS_DOWN = -15
-STANDOFF_APPROACH = 50
-UNLOCK_MAZZER_SWITCH = -28
-LOCK_MAZZER_SWITCH = 15
+STANDOFF_PRESS_DOWN = -15 # AMMOUNT PRESS DOWN ON THE LEVER TO LOCK THE SCALES
+STANDOFF_APPROACH = 50 # 
+UNLOCK_MAZZER_SWITCH = -28 #MOVE THIS FAR TO UNLOCK THE MAZZER SCALE, THIS IS THE AMMOUNT OF MOVEMENT NEEDED TO UNLOCK THE SCALE
+LOCK_MAZZER_SWITCH = 15 # MOVE THIS FAR TO LOCK THE MAZZER SCALE, THIS IS THE AMMOUNT OF MOVEMENT NEEDED TO LOCK THE SCALE
 LOCK_SCALES_PRESSDOWN = ()
 
 # mazzer scale place basket
@@ -236,16 +244,40 @@ MAZZER_BUTTON_PRESS_DEPTH = 0  # mm pushed in along the button normal (negative 
 CUP_SHUT_DISPENSER = (-10.2,	71.7,	-36.8)
 
 CUP_OPEN_DISPENSER = (-10.2,	72, 	-71.8)
-#CUP_SHUT_DISPENSER_APPROACH_AXIS = (0, 0, 0)
 
 CUP_SHUT_DISPENSER_APPROACH_OFFSET_LARGE = (40, 0, -40)
 CUP_SHUT_DISPENSER_APPROACH_OFFSET = (20, 0, 0)
 CUP_SHUT_DISPENSER_OFFSET = (0, 0, -4)
 CUP_OPEN_DISPENSER_OFFSET = (0, 0, -4)
-
 ROTATION_OFFSET_CUP_DISPENSER= 0
 
+# PICK UP TOOL 
+CUP_PICK_UP_OFFSET = (200, -100, -200) # offset from the cup dispenser to the pick up point for the cup
+CENTER_CUP_OFFSET = (-5, 0, -100) # offset from the cup dispenser to the center of the cup for the pick up point for the cup
+COLLECT_CUP_OFFSET = (-10, 0, 0) # offset from the cup dispenser to the center of the cup for the pick up point for the cup
+REMOVE_CUP_OFFSET = (10, 0, 0) # offset from the cup dispenser to the center of the cup for the pick up point for the cup
+REMOVE_CUP_FINISHED = (10, 0, -100) # offset from the cup dispenser to the center of the cup for the pick up point for the cup
+CENTER_OF_RIM_LOCATION = (-148.7,	71.1,	31.5)
+
+# place cup on machine
+CENTER_CUP_ON_MACHINE = (0, 0, 0) # offset from the cup dispenser to the center of the cup for the pick up point for the cup
+
 ## converting coordinates
+def convert_mazzer_frame_using_mazzer_tip(point, offset=(0, 0, 0),  local_task_axis = (0,0,0)):
+    """
+        Builds a set of orthonormal axis on the button of the mazzer, 
+        with the z axis pointing in the direction of the button push,  
+        adjusting standoff parameter to tune, placng the reference frame interms of tcp
+    """
+    point = np.asarray(point, float)
+    return (MAZZER
+            @ Pose(np.eye(3), point) # rotate 6th axis to stop me colliding with shit
+
+            @ Pose(Pose.rotation_matrix((ROTATION_OFFSET_MAZZER), "x"), (0, 0, 0))
+            @ Pose(Pose.rotation_z_frame(local_task_axis),(0, 0, 0)) 
+
+            @ Pose(np.eye(3), offset)
+            @ MAZZER_TIP.convertto_tcp())
 def convert_mazzer_scale_frame_using_mazzer_tip(point, offset=(0, 0, 0), standoff=0.0):
     """
         plant a frame on the lever at -180 flipping the axis so its pointing down, 
@@ -257,7 +289,6 @@ def convert_mazzer_scale_frame_using_mazzer_tip(point, offset=(0, 0, 0), standof
             @ Pose(Pose.rotation_matrix(np.pi, 'x'), (0, 0, 0)) # rotate z axis to point downwards so that the lever has a coordinate frame that is aligned with the robot
             @ Pose(np.eye(3), (0, 0, -standoff))
             @ MAZZER_TIP.convertto_tcp())
-
 def convert_mazzer_scale_frame_using_rancilio_adapter_bearing(point, offset=(0, 0, 0)):
     """
         plant a frame on the lever at -180 flipping the axis so its pointing down, 
@@ -275,22 +306,6 @@ def convert_mazzer_scale_frame_using_rancilio_adapter_bearing(point, offset=(0, 
         @ Pose(np.eye(3), offset)
         @ RANCILIO_ADDAPTER_BEARING.convertto_tcp()
     )  
-def convert_mazzer_frame_using_mazzer_tip(point, offset=(0, 0, 0),  local_task_axis = (0,0,0)):
-    """
-        Builds a set of orthonormal axis on the button of the mazzer, 
-        with the z axis pointing in the direction of the button push,  
-        adjusting standoff parameter to tune, placng the reference frame interms of tcp
-    """
-    point = np.asarray(point, float)
-    return (MAZZER
-            @ Pose(np.eye(3), point) # rotate 6th axis to stop me colliding with shit
-
-            @ Pose(Pose.rotation_matrix((ROTATION_OFFSET_MAZZER), "x"), (0, 0, 0))
-            @ Pose(Pose.rotation_z_frame(local_task_axis),(0, 0, 0)) 
-
-            @ Pose(np.eye(3), offset)
-            @ MAZZER_TIP.convertto_tcp())
-    
 def convert_cup_frame_using_mazzer_tip(point, offset=(0, 0, 0), standoff=0.0):
     point = np.asarray(point, float) + np.asarray(offset, float)
     return (
@@ -298,24 +313,42 @@ def convert_cup_frame_using_mazzer_tip(point, offset=(0, 0, 0), standoff=0.0):
             @ Pose(np.eye(3), point)
             @ Pose(Pose.rotation_matrix((ROTATION_OFFSET_CUP_DISPENSER), "y"), (0, 0, 0)) # rotate 6th axis to stop me colliding with shit
             @ Pose(np.eye(3), (0, standoff, 0))
-            @ MAZZER_TIP.convertto_tcp())
-def convert_cup_frame_using_cup_tool_open(point, offset=(0, 0, 0), standoff=0.0):
-    point = np.asarray(point, float) + np.asarray(offset, float)
+            @ MAZZER_TIP.convertto_tcp())   
+def convert_cup_frame_using_cup_tool_open(point, offset=(0, 0, 0)):
+    point = np.asarray(point, float)
     return (
         CUP
             @ Pose(np.eye(3), point)
-            @ Pose(Pose.rotation_matrix((ROTATION_OFFSET_CUP_DISPENSER), "y"), (0, 0, 0)) # rotate 6th axis to stop me colliding with shit
-            @ Pose(np.eye(3), (0, standoff, 0))
+            @ Pose(Pose.rotation_matrix((ROTATION_OFFSET_CUP_DISPENSER), "y"), (0, 0, 0)) 
+            @ Pose(np.eye(3), offset)
             @ CUP_TOOL_OPEN.convertto_tcp())
-def convert_cup_frame_using_cup_tool_closed(point, offset=(0, 0, 0), standoff=0.0):
-    point = np.asarray(point, float) + np.asarray(offset, float)
+def convert_cup_frame_using_cup_tool_closed(point, offset=(0, 0, 0)):
+    point = np.asarray(point, float) 
     return (
         CUP
             @ Pose(np.eye(3), point)
-            @ Pose(Pose.rotation_matrix((ROTATION_OFFSET_CUP_DISPENSER), "y"), (0, 0, 0)) # rotate 6th axis to stop me colliding with shit
-            @ Pose(np.eye(3), (0, standoff, 0))
+            @ Pose(Pose.rotation_matrix((ROTATION_OFFSET_CUP_DISPENSER), "y"), (0, 0, 0)) 
+            @ Pose(np.eye(3), offset)
             @ CUP_TOOL_CLOSED.convertto_tcp())
 
+def convert_coffee_machine_frame_using_cup_tool_closed(point, offset=(0, 0, 0)):
+    point = np.asarray(point, float) 
+    return (
+        COFFEE_MACHINE
+            @ Pose(np.eye(3), point)
+            @ Pose(Pose.rotation_matrix((ROTATION_OFFSET_CUP_DISPENSER), "y"), (0, 0, 0)) 
+            @ Pose(np.eye(3), offset)
+            @ CUP_TOOL_CLOSED.convertto_tcp())
+    
+def convert_coffee_machine_frame_using_cup_tool_open(point, offset=(0, 0, 0)):
+    point = np.asarray(point, float) 
+    return (
+        COFFEE_MACHINE
+            @ Pose(np.eye(3), point)
+            @ Pose(Pose.rotation_matrix((ROTATION_OFFSET_CUP_DISPENSER), "y"), (0, 0, 0)) 
+            @ Pose(np.eye(3), offset)
+            @ CUP_TOOL_OPEN.convertto_tcp())
+    
 #################################################################
 # Approach Points 
 #################################################################
@@ -441,7 +474,7 @@ TURN_OFF_MAZZER = CartesianPoint(
     name="Mazzer_turn_off",
     description="point for robot 3 to turn off the mazzer",
     frame="mazzer",
-    pose= convert_mazzer_frame_using_mazzer_tip(TURN_OFF_BUTTON_MAZZER, standoff=-MAZZER_BUTTON_PRESS_DEPTH, local_task_axis=MAZZER_PUSH_BUTTON_AXIS_APPROACH)
+    pose= convert_mazzer_frame_using_mazzer_tip(TURN_OFF_BUTTON_MAZZER, local_task_axis=MAZZER_PUSH_BUTTON_AXIS_APPROACH)
 )
 
 #################### Cup_despense ####################
@@ -483,6 +516,54 @@ OPEN_POSITION_CUP_DISPENSER = CartesianPoint(
         offset=CUP_OPEN_DISPENSER_OFFSET, 
         )
 )
+## collect cup
+PICK_UP_CUP_OFFSET = CartesianPoint(
+    name="Mazzer_turn_on",
+    description="point for robot 3 to turn on the mazzer",
+    frame="CUP",
+    pose = convert_cup_frame_using_cup_tool_open(
+        point=CENTER_OF_RIM_LOCATION, 
+        offset=CUP_PICK_UP_OFFSET, 
+        )
+)
+
+APPRAOCH_POINT_PICK_UP_CUP = CartesianPoint(
+    name="Mazzer_turn_on",
+    description="point for robot 3 to turn on the mazzer",
+    frame="CUP",
+    pose = convert_cup_frame_using_cup_tool_open(
+        point=CENTER_OF_RIM_LOCATION, 
+        offset=CENTER_CUP_OFFSET, 
+        )
+)
+COLLECT_CUP = CartesianPoint(
+    name="Mazzer_turn_on",
+    description="point for robot 3 to turn on the mazzer",
+    frame="CUP",
+    pose = convert_cup_frame_using_cup_tool_open(
+        point=CENTER_OF_RIM_LOCATION, 
+        offset=COLLECT_CUP_OFFSET, 
+        ))
+
+REMOVE_CUP = CartesianPoint(
+    name="Mazzer_turn_on",
+    description="point for robot 3 to turn on the mazzer",
+    frame="CUP",
+    pose = convert_cup_frame_using_cup_tool_open(
+        point=CENTER_OF_RIM_LOCATION, 
+        offset=REMOVE_CUP_OFFSET, 
+        ))
+APPRAOCH_POINT_REMOVE_CUP = CartesianPoint(
+    name="Mazzer_turn_on",
+    description="point for robot 3 to turn on the mazzer",
+    frame="CUP",
+    pose = convert_cup_frame_using_cup_tool_open(
+        point=CENTER_OF_RIM_LOCATION, 
+        offset=REMOVE_CUP_FINISHED, 
+        )
+)
+#place cup on machine
+
 #################################################################
 # Intermediate Waypoints
 #################################################################
