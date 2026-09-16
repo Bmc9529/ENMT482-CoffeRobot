@@ -331,16 +331,16 @@ def convert_cup_frame_using_cup_tool_closed(point, offset=(0, 0, 0)):
             @ Pose(np.eye(3), offset)
             @ CUP_TOOL_CLOSED.convertto_tcp())
 
-def convert_coffee_machine_frame_using_cup_tool_closed(point, offset=(0, 0, 0)):
+def convert_coffee_machine_frame_using_mazzer_tip(point, offset=(0, 0, 0)):
     point = np.asarray(point, float) 
     return (
         COFFEE_MACHINE
             @ Pose(np.eye(3), point)
             @ Pose(Pose.rotation_matrix((ROTATION_OFFSET_CUP_DISPENSER), "y"), (0, 0, 0)) 
             @ Pose(np.eye(3), offset)
-            @ CUP_TOOL_CLOSED.convertto_tcp())
+            @ MAZZER_TIP.convertto_tcp())
     
-def convert_coffee_machine_frame_using_cup_tool_open(point, offset=(0, 0, 0)):
+def convert_coffee_machine_scale_frame_using_cup_tool_open(point, offset=(0, 0, 0)):
     point = np.asarray(point, float) 
     return (
         COFFEE_MACHINE
@@ -348,7 +348,14 @@ def convert_coffee_machine_frame_using_cup_tool_open(point, offset=(0, 0, 0)):
             @ Pose(Pose.rotation_matrix((ROTATION_OFFSET_CUP_DISPENSER), "y"), (0, 0, 0)) 
             @ Pose(np.eye(3), offset)
             @ CUP_TOOL_OPEN.convertto_tcp())
-    
+def convert_coffee_machine_scale_frame_using_cup_tool_open(point, offset=(0, 0, 0)):
+    point = np.asarray(point, float) 
+    return (
+    COFFEE_MACHINE
+        @ Pose(np.eye(3), point)
+        @ Pose(Pose.rotation_matrix((ROTATION_OFFSET_CUP_DISPENSER), "y"), (0, 0, 0)) 
+        @ Pose(np.eye(3), offset)
+        @ CUP_TOOL_OPEN.convertto_tcp())
 #################################################################
 # Approach Points 
 #################################################################
