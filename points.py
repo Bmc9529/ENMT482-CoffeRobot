@@ -206,6 +206,15 @@ COFFEE_MACHINE = Pose.from_2_points(
     known_angle = np.radians(0)
 )
 
+COFFEE_MACHINE_SCALE = Pose.from_2_points(
+    world_origin= (-385.6,	-330.5,	42.5),
+    world_point=(-418.5,	-311.4, 	42.6),
+    local_origin=(0, 0, 0), # origin of the mazzerscale frame in the local frame
+    local_point=(0, -38, 0),
+    known_axis='z',
+    known_angle=np.radians(0) # no rotatation about the z axis, correctly aligned with the global frame
+)
+
 
 
 # RANCILIO = 1
@@ -343,19 +352,20 @@ def convert_coffee_machine_frame_using_mazzer_tip(point, offset=(0, 0, 0)):
 def convert_coffee_machine_scale_frame_using_cup_tool_open(point, offset=(0, 0, 0)):
     point = np.asarray(point, float) 
     return (
-        COFFEE_MACHINE
+        COFFEE_MACHINE_SCALE
             @ Pose(np.eye(3), point)
             @ Pose(Pose.rotation_matrix((ROTATION_OFFSET_CUP_DISPENSER), "y"), (0, 0, 0)) 
             @ Pose(np.eye(3), offset)
             @ CUP_TOOL_OPEN.convertto_tcp())
-def convert_coffee_machine_scale_frame_using_cup_tool_open(point, offset=(0, 0, 0)):
+
+def convert_coffee_machine_scale_frame_using_cup_tool_close(point, offset=(0, 0, 0)):
     point = np.asarray(point, float) 
     return (
-    COFFEE_MACHINE
+    COFFEE_MACHINE_SCALE
         @ Pose(np.eye(3), point)
         @ Pose(Pose.rotation_matrix((ROTATION_OFFSET_CUP_DISPENSER), "y"), (0, 0, 0)) 
         @ Pose(np.eye(3), offset)
-        @ CUP_TOOL_OPEN.convertto_tcp())
+        @ CUP_TOOL_CLOSED.convertto_tcp())
 #################################################################
 # Approach Points 
 #################################################################
@@ -570,7 +580,16 @@ APPRAOCH_POINT_REMOVE_CUP = CartesianPoint(
         )
 )
 #place cup on machine
-
+###########################################################################################################################
+APPROACH_POINT_PLACE_CUP_AT_MACHINE = CartesianPoint(
+  name="Mazzer_turn_on",
+    description="point for robot 3 to turn on the mazzer",
+    frame="CUP",
+    pose = convert_cup_frame_using_cup_tool_open(
+        point=CENTER_OF_RIM_LOCATION, 
+        offset=REMOVE_CUP_FINISHED, 
+        )
+)
 #################################################################
 # Intermediate Waypoints
 #################################################################

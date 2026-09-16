@@ -125,6 +125,12 @@ class CoffeeRobot:
         time.sleep(1)
         self.robot.MoveJ(APPRAOCH_POINT_REMOVE_CUP.pose.mat, blocking=True)
         time.sleep(1)
+
+    def place_cup(self):
+        """
+        Assumes collect cup is ran beforehand
+        """
+        self.robot.MoveJ()
         
     def clean_basket(self):
         pass
