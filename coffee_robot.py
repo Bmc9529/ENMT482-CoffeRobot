@@ -130,7 +130,9 @@ class CoffeeRobot:
         """
         Assumes collect cup is ran beforehand
         """
-        self.robot.MoveJ(APPROACH_POINT_PLACE_CUP_AT_MACHINE, blocking=True)
+        self.robot.MoveJ(APPRAOCH_POINT_REMOVE_CUP.pose.mat, blocking=True)
+        time.sleep(1)
+        self.robot.MoveJ(APPROACH_POINT_PLACE_CUP_AT_MACHINE.pose.mat, blocking=True)
 
 
         

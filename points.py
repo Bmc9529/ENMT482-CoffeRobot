@@ -207,8 +207,8 @@ COFFEE_MACHINE = Pose.from_2_points(
 )
 
 COFFEE_MACHINE_SCALE = Pose.from_2_points(
-    world_origin= (-385.6,	-330.5,	42.5),
-    world_point=(-418.5,	-311.4, 	42.6),
+    world_origin= (-385.,	-330.2,	41.7),
+    world_point=(-418.2,	-311.2,	41.5),
     local_origin=(0, 0, 0), # origin of the mazzerscale frame in the local frame
     local_point=(0, -38, 0),
     known_axis='z',
@@ -270,6 +270,9 @@ CENTER_OF_RIM_LOCATION = (-148.7,	71.1,	31.5)
 
 # place cup on machine
 CENTER_CUP_ON_MACHINE = (0, 0, 0) # offset from the cup dispenser to the center of the cup for the pick up point for the cup
+
+
+PLACE_CUP_OFFSET_lARGE = (100,0 ,50)
 
 ## converting coordinates
 def convert_mazzer_frame_using_mazzer_tip(point, offset=(0, 0, 0),  local_task_axis = (0,0,0)):
@@ -351,10 +354,11 @@ def convert_coffee_machine_frame_using_mazzer_tip(point, offset=(0, 0, 0)):
     
 def convert_coffee_machine_scale_frame_using_cup_tool_open(point, offset=(0, 0, 0)):
     point = np.asarray(point, float) 
+    R_combined = Pose.rotation_matrix(np.pi/2, 'y') @ Pose.rotation_matrix(np.pi, 'z') 
     return (
         COFFEE_MACHINE_SCALE
             @ Pose(np.eye(3), point)
-            @ Pose(Pose.rotation_matrix((ROTATION_OFFSET_CUP_DISPENSER), "y"), (0, 0, 0)) 
+            @ Pose(R_combined, (0,0,0))
             @ Pose(np.eye(3), offset)
             @ CUP_TOOL_OPEN.convertto_tcp())
 
@@ -585,9 +589,9 @@ APPROACH_POINT_PLACE_CUP_AT_MACHINE = CartesianPoint(
   name="Mazzer_turn_on",
     description="point for robot 3 to turn on the mazzer",
     frame="CUP",
-    pose = convert_cup_frame_using_cup_tool_open(
-        point=CENTER_OF_RIM_LOCATION, 
-        offset=REMOVE_CUP_FINISHED, 
+    pose = convert_coffee_machine_scale_frame_using_cup_tool_open(
+        point=(157.52,	-19,	24.24), 
+        offset=PLACE_CUP_OFFSET_lARGE, 
         )
 )
 #################################################################
