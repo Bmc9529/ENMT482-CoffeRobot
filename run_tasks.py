@@ -16,8 +16,11 @@ if __name__ == "__main__":
     #remove tool and reset the postion of the robot
     print("starting tasks...")
     robot.reset()
+
+
     ######################## Different robot commands ############################
-    robot.unlock_scales_mazzer()
+    # robot.tools.cup_tool_attach_l_ati()
+    # robot.unlock_scales_mazzer()
     #robot.turn_mazzer_off()
     # robot.lock_scales_mazzer()
     # robot.dispense_cup()
