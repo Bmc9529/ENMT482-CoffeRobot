@@ -34,7 +34,7 @@ class CoffeeRobot:
 
     def move_to_joint_position_verbose(self, target_name, **kwargs):
         print(f"Moving to: {target_name.description}")
-        self.move_to_joint_position(target_name, kwargs["sleep"])
+        self.move_to_joint_position(target_name, **kwargs)
 
         
     def linear_move(self, target_name, sleep = 1):
@@ -43,7 +43,7 @@ class CoffeeRobot:
 
     def linear_move_verbose(self, target_name, **kwargs):
         print(f"Moving to: {target_name.description}")
-        self.linear_move(target_name, kwargs["sleep"])
+        self.linear_move(target_name, **kwargs)
 
 
     ##### END Robot Functions ##########
