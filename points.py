@@ -255,7 +255,7 @@ ROTATION_OFFSET_CUP_DISPENSER= 0
 CUP_PICK_UP_OFFSET = (200, -100, -200) # offset from the cup dispenser to the pick up point for the cup
 CENTER_CUP_OFFSET = (-5, 0, -100) # offset from the cup dispenser to the center of the cup for the pick up point for the cup
 COLLECT_CUP_OFFSET = (-10, 0, 0) # offset from the cup dispenser to the center of the cup for the pick up point for the cup
-REMOVE_CUP_OFFSET = (10, 0, 0) # offset from the cup dispenser to the center of the cup for the pick up point for the cup
+REMOVE_CUP_OFFSET = (0, 0, 0) # offset from the cup dispenser to the center of the cup for the pick up point for the cup
 REMOVE_CUP_FINISHED = (10, 0, -100) # offset from the cup dispenser to the center of the cup for the pick up point for the cup
 CENTER_OF_RIM_LOCATION = (-148.7,	71.1,	31.5)
 
