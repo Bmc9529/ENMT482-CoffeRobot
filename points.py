@@ -239,7 +239,7 @@ LOCK_SCALES_PRESSDOWN = ()
 # mazzer scale place basket
 ADDAPTER_BEARING_LOCATION = (-12.2,	-18.8,	15)
 
-OFFSET_BASKET_APPROACH = (50, 0, -80)
+OFFSET_BASKET_APPROACH = (20, 0, 0)
 OFFSET_BASKET_PLACE = (-5, 0, 0)
 #MAZZER
 ROTATION_OFFSET_MAZZER = -np.pi/4
@@ -435,11 +435,10 @@ TURN_ON_MAZZER_SCALE_FINSIH = CartesianPoint(
 
 #################### MAZZER SCALE PLACE BASKET #################### 
 
-INTERMEDIATE_APPROACH_POINT_PLACE_BASKET_ON_SCALES = CartesianPoint(
-    name="Approach point for placing basket on scales",
+INTERMEDIATE_APPROACH_POINT_PLACE_BASKET_ON_SCALES = JointPoint(
+    name="Intermediate approach point for placing basket on scales",
     description="point for robot 3 to approach the scales with the basket",
-    frame="mazzer scale",
-    pose= convert_mazzer_scale_frame_using_rancilio_adapter_bearing(ADDAPTER_BEARING_LOCATION)
+    joints_deg=[2.582071, -88.533560, -135.911331, -136.051725, -27.037551, 140.599130]
 )
 APPROACH_POINT_PLACE_BASKET_ON_SCALES = CartesianPoint(
     name="Approach point for placing basket on scales",
