@@ -268,11 +268,19 @@ REMOVE_CUP_OFFSET = (-5, 0, 0) # offset from the cup dispenser to the center of 
 REMOVE_CUP_FINISHED = (10, 0, -100) # offset from the cup dispenser to the center of the cup for the pick up point for the cup
 CENTER_OF_RIM_LOCATION = (-148.7,	71.1,	31.5)
 
-# place cup on machine
+# place cup on machine (elliot wants to know what this is)
 CENTER_CUP_ON_MACHINE = (0, 0, 0) # offset from the cup dispenser to the center of the cup for the pick up point for the cup
 
 
-PLACE_CUP_OFFSET_lARGE = (100,0 ,50)
+# PLACE CUP ON MACHINE
+CUP_ON_MACHINE_LOCATION = (157.52,	-19,	24.24)
+
+PLACE_CUP_ON_MACHINE = (10,6 ,0)
+PLACE_CUP_ON_MACHINE_FINISHED = (10,6,-130)
+
+RANCILIO_SCALE_LOCATION = (31.5,	-59.53,	-15)
+
+
 
 ## converting coordinates
 def convert_mazzer_frame_using_mazzer_tip(point, offset=(0, 0, 0),  local_task_axis = (0,0,0)):
@@ -363,13 +371,35 @@ def convert_coffee_machine_scale_frame_using_cup_tool_open(point, offset=(0, 0, 
             @ CUP_TOOL_OPEN.convertto_tcp())
 
 def convert_coffee_machine_scale_frame_using_cup_tool_close(point, offset=(0, 0, 0)):
+        point = np.asarray(point, float) 
+        R_combined = Pose.rotation_matrix(np.pi/2, 'y') @ Pose.rotation_matrix(np.pi, 'z') 
+        return (
+            COFFEE_MACHINE_SCALE
+                @ Pose(np.eye(3), point)
+                @ Pose(R_combined, (0,0,0))
+                @ Pose(np.eye(3), offset)
+                @ CUP_TOOL_OPEN.convertto_tcp())
+
+def convert_coffee_machine_scale_frame_using_mazzer_tip(point, offset=(0, 0, 0), standoff=0.0):
+    # point = np.asarray(point, float) + np.asarray(offset, float)
+    # return (
+    #     CUP
+    #         @ Pose(np.eye(3), point)
+    #         @ Pose(Pose.rotation_matrix((ROTATION_OFFSET_CUP_DISPENSER), "y"), (0, 0, 0)) # rotate 6th axis to stop me colliding with shit
+    #         @ Pose(np.eye(3), (0, standoff, 0))
+    #         @ MAZZER_TIP.convertto_tcp())   
+    # point, offset=(0,0,0):
     point = np.asarray(point, float) 
+    R_combined = Pose.rotation_matrix(np.pi/2, 'y') @ Pose.rotation_matrix(np.pi, 'z') 
     return (
-    COFFEE_MACHINE_SCALE
-        @ Pose(np.eye(3), point)
-        @ Pose(Pose.rotation_matrix((ROTATION_OFFSET_CUP_DISPENSER), "y"), (0, 0, 0)) 
-        @ Pose(np.eye(3), offset)
-        @ CUP_TOOL_CLOSED.convertto_tcp())
+        COFFEE_MACHINE_SCALE
+            @ Pose(np.eye(3), point)
+            @ Pose(R_combined, (0,0,0))
+            @ Pose(np.eye(3), offset)
+            @ CUP_TOOL_OPEN.convertto_tcp())
+
+    
+
 #################################################################
 # Approach Points 
 #################################################################
@@ -589,11 +619,86 @@ APPROACH_POINT_PLACE_CUP_AT_MACHINE = CartesianPoint(
   name="Mazzer_turn_on",
     description="point for robot 3 to turn on the mazzer",
     frame="CUP",
-    pose = convert_coffee_machine_scale_frame_using_cup_tool_open(
-        point=(157.52,	-19,	24.24), 
-        offset=PLACE_CUP_OFFSET_lARGE, 
+    pose = convert_coffee_machine_scale_frame_using_cup_tool_close(
+        point=CUP_ON_MACHINE_LOCATION, 
+        offset=PLACE_CUP_ON_MACHINE, 
         )
 )
+
+FINAL_POINT_PLACE_CUP_AT_MACHINE = CartesianPoint(
+  name="Mazzer_turn_on",
+    description="point for robot 3 to turn on the mazzer",
+    frame="CUP",
+    pose = convert_coffee_machine_scale_frame_using_cup_tool_open(
+        point=CUP_ON_MACHINE_LOCATION, 
+        offset=PLACE_CUP_ON_MACHINE_FINISHED, 
+        )
+)
+
+
+# Unlock rancilio scales
+APPROACH_POINT_PLACE_CUP_AT_MACHINE = CartesianPoint(
+  name="Mazzer_turn_on",
+    description="point for robot 3 to turn on the mazzer",
+    frame="CUP",
+    pose = convert_coffee_machine_scale_frame_using_cup_tool_close(
+        point=CUP_ON_MACHINE_LOCATION, 
+        offset=PLACE_CUP_ON_MACHINE, 
+        )
+)
+
+
+
+APPROACH_POINT_UNLOCK_RANCILIO_SCALES = CartesianPoint(
+    name="Mazzer scale switch right side",
+    description="point for robot 3 mazzer switch right side of the scale",
+    frame="mazzer scale",
+    pose= convert_coffee_machine_scale_frame_using_mazzer_tip(
+        point=RANCILIO_SCALE_LOCATION, 
+        offset=PLACE_CUP_ON_MACHINE, 
+        )
+)
+
+RANCILIO_SWITCH_SCALE_ON_RIGHT_SIDE = CartesianPoint(
+    name="Mazzer scale switch right side",
+    description="point for robot 3 mazzer switch right side of the scale",
+    frame="mazzer scale",
+    pose= convert_coffee_machine_scale_frame_using_mazzer_tip(        
+        point=RANCILIO_SCALE_LOCATION, 
+        offset=PLACE_CUP_ON_MACHINE, 
+        )
+)
+UNLOCK_RIGTH_RANCILIO_SCALE = CartesianPoint(
+    name="Mazzer scale switch right side",
+    description="point for robot 3 mazzer switch right side of the scale",
+    frame="mazzer scale",
+    pose= convert_coffee_machine_scale_frame_using_mazzer_tip(
+        point=RANCILIO_SCALE_LOCATION, 
+        offset=PLACE_CUP_ON_MACHINE, 
+        )
+)
+
+TURN_ON_RANCILIO_SCALE_PRESS_DOWN = CartesianPoint(
+    name="Mazzer_turn_on",
+    description="point for robot 3 to turn on the mazzer",
+    frame="mazzer",
+    pose= convert_coffee_machine_scale_frame_using_mazzer_tip(
+        point=RANCILIO_SCALE_LOCATION, 
+        offset=PLACE_CUP_ON_MACHINE, 
+        )
+)
+
+TURN_ON_RANCILIO_SCALE_FINISH = CartesianPoint(
+    name="Mazzer_turn_on",
+    description="point for robot 3 to turn on the mazzer",
+    frame="mazzer",
+    pose= convert_coffee_machine_scale_frame_using_mazzer_tip(
+        point=RANCILIO_SCALE_LOCATION, 
+        offset=PLACE_CUP_ON_MACHINE, 
+        )
+)
+
+
 #################################################################
 # Intermediate Waypoints
 #################################################################

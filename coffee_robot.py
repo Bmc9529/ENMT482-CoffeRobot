@@ -112,7 +112,7 @@ class CoffeeRobot:
         """
         Collect the cup
         """
-        self.tools.cup_tool_attach_l_ati()
+        # self.tools.cup_tool_attach_l_ati()
         self.robot.MoveJ(PICK_UP_CUP_OFFSET.pose.mat, blocking=True)
         self.tools.cup_tool_open_ur5()
         time.sleep(1)
@@ -130,12 +130,35 @@ class CoffeeRobot:
         """
         Assumes collect cup is ran beforehand
         """
-        self.robot.MoveJ(APPRAOCH_POINT_REMOVE_CUP.pose.mat, blocking=True)
+        # self.robot.MoveJ(APPRAOCH_POINT_REMOVE_CUP.pose.mat, blocking=True)
         time.sleep(1)
         self.robot.MoveJ(APPROACH_POINT_PLACE_CUP_AT_MACHINE.pose.mat, blocking=True)
+        time.sleep(1)
+        self.tools.cup_tool_open_ur5()
+        time.sleep(1)
+        self.robot.MoveJ(FINAL_POINT_PLACE_CUP_AT_MACHINE.pose.mat, blocking=True)
 
+    def unlock_scales_rancilio(self):
+        """
+        Unlock the mazzer tool.
+        """
 
-        
+        self.robot.MoveJ(FINAL_POINT_PLACE_CUP_AT_MACHINE.pose.mat, blocking=True) #Starting point after finishing placing the cup
+        # self.tools.mazzer_tool_attach_r_ati()
+
+        # self.robot.MoveJ(INTERMEDIATE_WAYPOINT_HOME_TASKS_PREP_PUCK.joints_deg, blocking=True)
+        time.sleep(1)
+        self.robot.MoveL(APPROACH_POINT_UNLOCK_RANCILIO_SCALES.pose.mat, blocking=True)
+        time.sleep(1)
+        self.robot.MoveL(RANCILIO_SWITCH_SCALE_ON_RIGHT_SIDE.pose.mat, blocking=True)
+        time.sleep(1)
+        self.robot.MoveL(UNLOCK_RIGTH_RANCILIO_SCALE.pose.mat, blocking=True)
+        time.sleep(1)
+        self.robot.MoveL(TURN_ON_RANCILIO_SCALE_PRESS_DOWN.pose.mat, blocking=True)
+        time.sleep(1)
+        self.robot.MoveL(TURN_ON_RANCILIO_SCALE_FINISH.pose.mat, blocking=True)
+        time.sleep(1)
+        # self.robot.MoveJ(INTERMEDIATE_WAYPOINT_HOME_TASKS_PREP_PUCK.joints_deg, blocking=True)
     def clean_basket(self):
         pass
     def tamping_coffee_pucq(self):
