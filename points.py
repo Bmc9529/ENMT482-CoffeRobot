@@ -372,7 +372,7 @@ def convert_coffee_machine_scale_frame_using_cup_tool_open(point, offset=(0, 0, 
 
 def convert_coffee_machine_scale_frame_using_cup_tool_close(point, offset=(0, 0, 0)):
         point = np.asarray(point, float) 
-        R_combined = Pose.rotation_matrix(np.pi/2, 'y') @ Pose.rotation_matrix(np.pi, 'z') 
+        R_combined = Pose.rotation_matrix(np.pi/2, 'y') @ Pose.rotation_matrix(np.pi, 'z')
         return (
             COFFEE_MACHINE_SCALE
                 @ Pose(np.eye(3), point)
@@ -381,22 +381,25 @@ def convert_coffee_machine_scale_frame_using_cup_tool_close(point, offset=(0, 0,
                 @ CUP_TOOL_OPEN.convertto_tcp())
 
 def convert_coffee_machine_scale_frame_using_mazzer_tip(point, offset=(0, 0, 0), standoff=0.0):
-    # point = np.asarray(point, float) + np.asarray(offset, float)
-    # return (
-    #     CUP
-    #         @ Pose(np.eye(3), point)
-    #         @ Pose(Pose.rotation_matrix((ROTATION_OFFSET_CUP_DISPENSER), "y"), (0, 0, 0)) # rotate 6th axis to stop me colliding with shit
-    #         @ Pose(np.eye(3), (0, standoff, 0))
-    #         @ MAZZER_TIP.convertto_tcp())   
-    # point, offset=(0,0,0):
-    point = np.asarray(point, float) 
-    R_combined = Pose.rotation_matrix(np.pi/2, 'y') @ Pose.rotation_matrix(np.pi, 'z') 
+    """
+        Rancilio scale equivalent of convert_mazzer_scale_frame_using_mazzer_tip.
+        The rancilio scale sits tucked under the espresso machine body, so the tool
+        can't drop straight down like it does on the freestanding mazzer scale -
+        R_combined (pi/2 about y, then pi about z) reorients the approach instead
+        of the simple pi-about-x flip used for the mazzer scale. That rotation also
+        swaps which local axis is "vertical": after R_combined, local +x maps to
+        the original frame's +z, so standoff (the approach/press distance) has to
+        be applied along x here, not z, to match the up/down convention used
+        everywhere else (positive standoff = approach/above, negative = pressed in).
+    """
+    point = np.asarray(point, float) + np.asarray(offset, float)
+    R_combined = Pose.rotation_matrix(-np.pi/2, 'y') @ Pose.rotation_matrix(np.pi, 'z')
     return (
         COFFEE_MACHINE_SCALE
             @ Pose(np.eye(3), point)
-            @ Pose(R_combined, (0,0,0))
-            @ Pose(np.eye(3), offset)
-            @ CUP_TOOL_OPEN.convertto_tcp())
+            @ Pose(R_combined, (0, 0, 0))
+            @ Pose(np.eye(3), (standoff, 0, 0))
+            @ MAZZER_TIP.convertto_tcp())
 
     
 
@@ -649,51 +652,54 @@ APPROACH_POINT_PLACE_CUP_AT_MACHINE = CartesianPoint(
 
 
 APPROACH_POINT_UNLOCK_RANCILIO_SCALES = CartesianPoint(
-    name="Mazzer scale switch right side",
-    description="point for robot 3 mazzer switch right side of the scale",
-    frame="mazzer scale",
+    name="Rancilio scale switch right side approach",
+    description="point for robot 3 to approach the rancilio scale switch right side",
+    frame="coffee machine scale",
     pose= convert_coffee_machine_scale_frame_using_mazzer_tip(
-        point=RANCILIO_SCALE_LOCATION, 
-        offset=PLACE_CUP_ON_MACHINE, 
+        point=RANCILIO_SCALE_LOCATION,
+        standoff=STANDOFF_APPROACH,
         )
 )
 
 RANCILIO_SWITCH_SCALE_ON_RIGHT_SIDE = CartesianPoint(
-    name="Mazzer scale switch right side",
-    description="point for robot 3 mazzer switch right side of the scale",
-    frame="mazzer scale",
-    pose= convert_coffee_machine_scale_frame_using_mazzer_tip(        
-        point=RANCILIO_SCALE_LOCATION, 
-        offset=PLACE_CUP_ON_MACHINE, 
+    name="Rancilio scale switch right side",
+    description="point for robot 3 rancilio switch right side of the scale",
+    frame="coffee machine scale",
+    pose= convert_coffee_machine_scale_frame_using_mazzer_tip(
+        point=RANCILIO_SCALE_LOCATION,
+        standoff=0,
         )
 )
 UNLOCK_RIGTH_RANCILIO_SCALE = CartesianPoint(
-    name="Mazzer scale switch right side",
-    description="point for robot 3 mazzer switch right side of the scale",
-    frame="mazzer scale",
+    name="Rancilio scale unlock right side",
+    description="point for robot 3 rancilio switch right side of the scale, unlocked",
+    frame="coffee machine scale",
     pose= convert_coffee_machine_scale_frame_using_mazzer_tip(
-        point=RANCILIO_SCALE_LOCATION, 
-        offset=PLACE_CUP_ON_MACHINE, 
+        point=RANCILIO_SCALE_LOCATION,
+        standoff=STANDOFF_SWITCH,
+        offset=(UNLOCK_MAZZER_SWITCH, 0, 0),
         )
 )
 
 TURN_ON_RANCILIO_SCALE_PRESS_DOWN = CartesianPoint(
-    name="Mazzer_turn_on",
-    description="point for robot 3 to turn on the mazzer",
-    frame="mazzer",
+    name="Rancilio_turn_on_press_down",
+    description="point for robot 3 to press down and turn on the rancilio scale",
+    frame="coffee machine scale",
     pose= convert_coffee_machine_scale_frame_using_mazzer_tip(
-        point=RANCILIO_SCALE_LOCATION, 
-        offset=PLACE_CUP_ON_MACHINE, 
+        point=RANCILIO_SCALE_LOCATION,
+        standoff=STANDOFF_PRESS_DOWN,
+        offset=(UNLOCK_MAZZER_SWITCH, 0, 0),
         )
 )
 
 TURN_ON_RANCILIO_SCALE_FINISH = CartesianPoint(
-    name="Mazzer_turn_on",
-    description="point for robot 3 to turn on the mazzer",
-    frame="mazzer",
+    name="Rancilio_turn_on_finish",
+    description="point for robot 3 to retract after turning on the rancilio scale",
+    frame="coffee machine scale",
     pose= convert_coffee_machine_scale_frame_using_mazzer_tip(
-        point=RANCILIO_SCALE_LOCATION, 
-        offset=PLACE_CUP_ON_MACHINE, 
+        point=RANCILIO_SCALE_LOCATION,
+        standoff=STANDOFF_APPROACH,
+        offset=(UNLOCK_MAZZER_SWITCH, 0, 0),
         )
 )
 

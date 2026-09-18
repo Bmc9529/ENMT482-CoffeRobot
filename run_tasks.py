@@ -15,12 +15,12 @@ if __name__ == "__main__":
 
 
     ######################## Different robot commands ############################
-    robot.place_basket_on_scales()
+    # robot.place_basket_on_scales()
     # robot.turn_mazzer_on()
     #robot.dispense_cup()
     # robot.collect_cup()
     # robot.place_cup()
-    robot.tools.mazzer_tool_attach_l_ati() #for unlocking the rancilio scales
+    robot.tools.mazzer_tool_attach_r_ati() #for unlocking the rancilio scales
     robot.unlock_scales_rancilio()
 
 
