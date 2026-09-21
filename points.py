@@ -19,14 +19,18 @@ class StationTool:
 
 # need to determine the rotations for the ttols only the Mazzer is right
 IDENTITY = np.eye(3)
+
+# Mazzer (Poking) Tool - Local points
 MAZZER_TIP  = StationTool("mazzer_tip",  (0, 0, 102.82), IDENTITY)          # key 51, pushes along +z
+MAZZER_BAR  = StationTool("mazzer_dose_bar",  (-50, 0, 67.06), IDENTITY)    # key 52, dose lever
 
-MAZZER_BAR                  = StationTool("mazzer_dose_bar",  (-50, 0, 67.06), IDENTITY)         # key 52, dose lever
+# Rancilio (Coffee Ground Holder) Tool - Local points
 RANCILIO_ADDAPTER_BEARING   = StationTool("rancilio_adaptor",    (-32,	0,	28.07), IDENTITY)        # key 55, VST basket rim
+RANCILIO            = StationTool("rancilio",   (28.7, 0, 146.3), IDENTITY)        # key 55, VST basket rim
 
-CUP_TOOL_OPEN       = StationTool("cup_open",    (-104.5, 0, 186.62), IDENTITY)     # key 48
-CUP_TOOL_CLOSED     = StationTool("cup_shut",  (-53.5, 0, 186.62), IDENTITY)      # key 49
-RANCILIO            = StationTool("rancilio",    (28.7, 0, 146.3), IDENTITY)        # key 55, VST basket rim
+# Cup Tool - Local points
+CUP_TOOL_OPEN       = StationTool("cup_open",   (-104.5, 0, 186.62), IDENTITY)     # key 48
+CUP_TOOL_CLOSED     = StationTool("cup_shut",   (-53.5, 0, 186.62), IDENTITY)      # key 49
 
 @dataclass(frozen=True)
 class JointPoint:
@@ -100,17 +104,18 @@ class Pose:
 
 
     @classmethod
-    def from_2_points(cls, world_origin, world_point, local_point, known_angle, known_axis, axis="z",local_origin =(0, 0, 0)):
+    def from_2_points(cls, world_origin, world_point, local_point, known_axis_angle, known_axis, axis="z",local_origin =(0, 0, 0)):
         """Create a Pose from a local point and its corresponding world point."""
         world_origin = np.asarray(world_origin, float)
         world_point = np.asarray(world_point, float)
-
         world_difference = world_point - world_origin
+                
         local_origin = np.asarray(local_origin, float)
         local_point = np.asarray(local_point, float)
-
-        known_rotation = cls.rotation_matrix(known_angle, known_axis)
-        intermediate_local_point = known_rotation @ (local_point - local_origin)  
+        local_difference = local_point - local_origin
+        
+        known_rotation = cls.rotation_matrix(known_axis_angle, known_axis)
+        intermediate_local_point = known_rotation @ (local_difference)  
 
         axis_index = {"x": 0, "y": 1, "z": 2}[axis] #gets numercial value for axis
         numerator = (axis_index + 2) % 3
