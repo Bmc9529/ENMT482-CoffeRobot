@@ -429,59 +429,59 @@ def convert_coffee_machine_scale_frame_using_mazzer_tip(point, offset=(0, 0, 0))
 #same as the unlock point justn standoff is 60mm
 MAZZER_SWITCH_SCALE_ON_RIGHT_SIDE = CartesianPoint(
     name="Mazzer scale switch right side",
-    description="point for robot 3 mazzer switch right side of the scale",
+    description="Cartesian point at the right side of the Mazzer scale switch",
     frame="mazzer scale",
     pose= convert_mazzer_scale_frame_using_mazzer_tip(LOCK_RIGHT, offset=STANDOFF_SWITCH)
 )
 APPROACH_POINT_UNLOCK_SCALES = JointPoint(
-    name="Mazzer scale Approach point",
-    description="approach point for robot 3 mazzer switch right side of the scale",
+    name="Mazzer scale unlock approach",
+    description="Joint approach point for unlocking the Mazzer scale",
     joints_deg=[-36.273088, -99.918518, -109.183012, -60.979603, 90.404860, -16.009035]
 )
 
 MAZZER_SWITCH_SCALE_SAFE_START = CartesianPoint(
-    name="Mazzer scale start point before unlocking",
-    description="point for robot 3 mazzer switch right side just before unlocking the scale, safe position",
+    name="Mazzer scale unlock safe start",
+    description="Safe Cartesian start point before moving to unlock the Mazzer scale",
     frame="mazzer scale",
     pose= convert_mazzer_scale_frame_using_mazzer_tip(LOCK_RIGHT, offset=SAFE_STANDOFF)
 )
 
 
 MOVE_UNLOCK_POINT_SCALES = CartesianPoint(
-    name="Mazzer scale switch right side",
-        description="point for robot 3 mazzer switch right side of the scale",
+        name="Mazzer scale unlock position",
+        description="Cartesian position aligned with the Mazzer scale switch before pressing",
         frame="mazzer scale",
         pose= convert_mazzer_scale_frame_using_mazzer_tip(LOCK_RIGHT, offset=UNLOCK_MAZZER_SWITCH)
     )
 PRESS_DOWN_MAZZER_SCALE = CartesianPoint(
-    name="Mazzer scale switch right side",
-        description="point for robot 3 mazzer switch right side of the scale",
+        name="Mazzer scale unlock press",
+        description="Cartesian press-down position used to unlock the Mazzer scale",
         frame="mazzer scale",
         pose= convert_mazzer_scale_frame_using_mazzer_tip(LOCK_RIGHT, offset=STANDOFF_PRESS_DOWN)
     )
 LOCK_SCALE_MAZZER_START = CartesianPoint(
-    name="Mazzer scale switch right side",
-        description="point for robot 3 mazzer switch right side of the scale",
+    name="Mazzer scale lock start",
+        description="Cartesian start position for locking the Mazzer scale",
         frame="mazzer scale",
         pose= convert_mazzer_scale_frame_using_mazzer_tip(LOCK_RIGHT, offset=UNLOCK_MAZZER_SWITCH)
 )
 LOCK_SCALE_MAZZER = CartesianPoint(
-    name="Mazzer scale switch right side",
-        description="point for robot 3 mazzer switch right side of the scale",
+    name="Mazzer scale lock position",
+        description="Cartesian position used to move the Mazzer scale switch into the locked state",
         frame="mazzer scale",
         pose= convert_mazzer_scale_frame_using_mazzer_tip(LOCK_RIGHT, offset=LOCK_MAZZER_SWITCH)
     )
 TURN_OFF_MAZZER_SCALE_PRESS_DOWN = CartesianPoint(
-    name="Mazzer_turn_on",
-    description="point for robot 3 to turn on the mazzer",
+    name="Mazzer scale lock press",
+    description="Cartesian press-down position used while locking the Mazzer scale",
     frame="mazzer",
     pose= convert_mazzer_scale_frame_using_mazzer_tip(LOCK_RIGHT, offset=STANDOFF_PRESS_DOWN)
 )
 
 
 PRESS_DOWN_MAZZER_SCALE_LOCK = CartesianPoint(
-    name="Mazzer scale switch right side",
-        description="point for robot 3 mazzer switch right side of the scale",
+        name="Mazzer scale lock press offset",
+        description="Cartesian press-down position for the final Mazzer scale locking motion",
         frame="mazzer scale",
         pose= convert_mazzer_scale_frame_using_mazzer_tip(LOCK_RIGHT, offset=STANDOFF_PRESS_DOWN_LOCK)
     )
@@ -489,51 +489,51 @@ PRESS_DOWN_MAZZER_SCALE_LOCK = CartesianPoint(
 #################### MAZZER SCALE PLACE BASKET #################### 
 
 INTERMEDIATE_APPROACH_POINT_PLACE_BASKET_ON_SCALES = JointPoint(
-    name="Intermediate approach point for placing basket on scales",
-    description="point for robot 3 to approach the scales with the basket",
+    name="Basket scales intermediate approach",
+    description="Joint waypoint for approaching the Mazzer scales with the basket",
     joints_deg=[2.582071, -88.533560, -135.911331, -136.051725, -27.037551, 140.599130]
 )
 
 APPROACH_POINT_PLACE_BASKET_ON_SCALES = CartesianPoint(
-    name="Approach point for placing basket on scales",
-    description="point for robot 3 to approach the scales with the basket",
+    name="Basket scales approach",
+    description="Cartesian approach point for placing the basket on the Mazzer scales",
     frame="mazzer scale",
     pose= convert_mazzer_scale_frame_using_rancilio_adapter_bearing(ADDAPTER_BEARING_LOCATION, offset=OFFSET_BASKET_APPROACH)
 )
 
 PLACE_BASKET_ON_SCALES = CartesianPoint(
-    name="Approach point for placing basket on scales",
-    description="point for robot 3 to approach the scales with the basket",
+    name="Basket scales placement",
+    description="Cartesian placement point where the basket is set on the Mazzer scales",
     frame="mazzer scale",
     pose= convert_mazzer_scale_frame_using_rancilio_adapter_bearing(ADDAPTER_BEARING_LOCATION, offset=OFFSET_BASKET_PLACE))
 
 #################### Mazzer ####################
 
 APPROACH_POINT_MAZZER_TURN_ON = CartesianPoint(
-    name="approach_point_mazzer_turn_on",
-    description="Approach point for turning on the mazzer",
+    name="Mazzer turn-on approach",
+    description="Cartesian approach point before pressing the Mazzer power button",
     frame="mazzer",
     
     pose= convert_mazzer_frame_using_mazzer_tip(TURN_ON_BUTTON_MAZZER)
 )
 TURN_ON_MAZZER = CartesianPoint(
-    name="Mazzer_turn_on",
-    description="point for robot 3 to turn on the mazzer",
+    name="Mazzer turn-on button",
+    description="Cartesian point at the Mazzer power button",
     frame="mazzer",
     pose= convert_mazzer_frame_using_mazzer_tip(TURN_ON_BUTTON_MAZZER)
 )
 TURN_OFF_MAZZER = CartesianPoint(
-    name="Mazzer_turn_off",
-    description="point for robot 3 to turn off the mazzer",
+    name="Mazzer turn-off button",
+    description="Cartesian point at the Mazzer power button used to turn it off",
     frame="mazzer",
     pose= convert_mazzer_frame_using_mazzer_tip(TURN_OFF_BUTTON_MAZZER)
 )
 
 #################### Cup_despense ####################
 CUP_APPROACH = CartesianPoint(
-    name="Mazzer_turn_on",
-    description="point for robot 3 to turn on the mazzer",
-    frame="mazzer",
+    name="Cup dispenser approach",
+    description="Wide Cartesian approach point for the cup dispenser",
+    frame="CUP",
     pose = convert_cup_frame_using_mazzer_tip(
         point=CUP_SHUT_DISPENSER, 
         offset=CUP_SHUT_DISPENSER_APPROACH_OFFSET_LARGE, 
@@ -541,9 +541,9 @@ CUP_APPROACH = CartesianPoint(
         )
 )
 APPROACH_POINT_DISPENSE_CUP = CartesianPoint(
-    name="Mazzer_turn_on",
-    description="point for robot 3 to turn on the mazzer",
-    frame="mazzer",
+    name="Cup dispenser close approach",
+    description="Cartesian approach point before operating the cup dispenser",
+    frame="CUP",
     pose = convert_cup_frame_using_mazzer_tip(
         point=CUP_SHUT_DISPENSER, 
         offset=CUP_SHUT_DISPENSER_APPROACH_OFFSET, 
@@ -551,18 +551,18 @@ APPROACH_POINT_DISPENSE_CUP = CartesianPoint(
         )
 )
 SHUT_POSITION_CUP_DISPENSER = CartesianPoint(
-    name="Mazzer_turn_on",
-    description="point for robot 3 to turn on the mazzer",
-    frame="mazzer",
+    name="Cup dispenser closed position",
+    description="Cartesian point where the cup dispenser is closed",
+    frame="CUP",
     pose = convert_cup_frame_using_mazzer_tip(
         point=CUP_SHUT_DISPENSER, 
         offset=CUP_SHUT_DISPENSER_OFFSET, 
         )
 )
 OPEN_POSITION_CUP_DISPENSER = CartesianPoint(
-    name="Mazzer_turn_on",
-    description="point for robot 3 to turn on the mazzer",
-    frame="mazzer",
+    name="Cup dispenser open position",
+    description="Cartesian point where the cup dispenser is open",
+    frame="CUP",
     pose = convert_cup_frame_using_mazzer_tip(
         point=CUP_OPEN_DISPENSER, 
         offset=CUP_OPEN_DISPENSER_OFFSET, 
@@ -570,8 +570,8 @@ OPEN_POSITION_CUP_DISPENSER = CartesianPoint(
 )
 ## collect cup
 PICK_UP_CUP_OFFSET = CartesianPoint(
-    name="Mazzer_turn_on",
-    description="point for robot 3 to turn on the mazzer",
+    name="Cup pickup tool approach",
+    description="Cartesian approach point for opening the cup tool above the cup",
     frame="CUP",
     pose = convert_cup_frame_using_cup_tool_open(
         point=CENTER_OF_RIM_LOCATION, 
@@ -580,8 +580,8 @@ PICK_UP_CUP_OFFSET = CartesianPoint(
 )
 
 APPRAOCH_POINT_PICK_UP_CUP = CartesianPoint(
-    name="Mazzer_turn_on",
-    description="point for robot 3 to turn on the mazzer",
+    name="Cup pickup approach",
+    description="Cartesian point for aligning the open cup tool with the cup",
     frame="CUP",
     pose = convert_cup_frame_using_cup_tool_open(
         point=CENTER_OF_RIM_LOCATION, 
@@ -589,8 +589,8 @@ APPRAOCH_POINT_PICK_UP_CUP = CartesianPoint(
         )
 )
 COLLECT_CUP = CartesianPoint(
-    name="Mazzer_turn_on",
-    description="point for robot 3 to turn on the mazzer",
+    name="Cup collection position",
+    description="Cartesian point where the cup tool closes around the cup",
     frame="CUP",
     pose = convert_cup_frame_using_cup_tool_open(
         point=CENTER_OF_RIM_LOCATION, 
@@ -598,16 +598,16 @@ COLLECT_CUP = CartesianPoint(
         ))
 
 REMOVE_CUP = CartesianPoint(
-    name="Mazzer_turn_on",
-    description="point for robot 3 to turn on the mazzer",
+    name="Cup removal position",
+    description="Cartesian point used to remove the collected cup from the dispenser",
     frame="CUP",
     pose = convert_cup_frame_using_cup_tool_open(
         point=CENTER_OF_RIM_LOCATION, 
         offset=REMOVE_CUP_OFFSET, 
         ))
 APPRAOCH_POINT_REMOVE_CUP = CartesianPoint(
-    name="Mazzer_turn_on",
-    description="point for robot 3 to turn on the mazzer",
+    name="Cup removal retreat",
+    description="Cartesian retreat point after collecting the cup",
     frame="CUP",
     pose = convert_cup_frame_using_cup_tool_open(
         point=CENTER_OF_RIM_LOCATION, 
@@ -617,8 +617,8 @@ APPRAOCH_POINT_REMOVE_CUP = CartesianPoint(
 #place cup on machine
 ###########################################################################################################################
 APPROACH_POINT_PLACE_CUP_AT_MACHINE = CartesianPoint(
-  name="Mazzer_turn_on",
-    description="point for robot 3 to turn on the mazzer",
+    name="Coffee machine cup approach",
+        description="Cartesian approach point for placing the cup at the coffee machine",
     frame="CUP",
     pose = convert_coffee_machine_scale_frame_using_cup_tool_close(
         point=CUP_ON_MACHINE_LOCATION, 
@@ -627,8 +627,8 @@ APPROACH_POINT_PLACE_CUP_AT_MACHINE = CartesianPoint(
 )
 
 FINAL_POINT_PLACE_CUP_AT_MACHINE = CartesianPoint(
-  name="Mazzer_turn_on",
-    description="point for robot 3 to turn on the mazzer",
+    name="Coffee machine cup placement",
+        description="Cartesian final point where the cup is placed at the coffee machine",
     frame="CUP",
     pose = convert_coffee_machine_scale_frame_using_cup_tool_open(
         point=CUP_ON_MACHINE_LOCATION, 
@@ -639,8 +639,8 @@ FINAL_POINT_PLACE_CUP_AT_MACHINE = CartesianPoint(
 
 # Unlock rancilio scales
 APPROACH_POINT_PLACE_CUP_AT_MACHINE = CartesianPoint(
-  name="Mazzer_turn_on",
-    description="point for robot 3 to turn on the mazzer",
+    name="Rancilio scale approach placeholder",
+        description="Cartesian approach point reserved for the Rancilio scale workflow",
     frame="CUP",
     pose = convert_coffee_machine_scale_frame_using_cup_tool_close(
         point=CUP_ON_MACHINE_LOCATION, 
@@ -711,20 +711,20 @@ HOME = StationTarget(
     description="Robot home position",
 )
 FIRST_APPROACH_POINT_PLACE_BASKET_ON_SCALES = JointPoint(
-    name="approach_point_mazzer_turn_on",
-    description="Approach point for turning on the mazzer",
+    name="Basket scales first approach",
+    description="Joint first approach point for placing the basket on the scales",
     joints_deg=[19.305208, -93.713105, -140.101162, -128.981899, -12.000679, 145.798442]
 )
 
 INTERMEDIATE_WAYPOINT_HOME_TASKS_PREP_PUCK = JointPoint(
-    name="intermediate_waypoint",
-    description="Refference home for all tasks including puck preparation",
+    name="Puck preparation intermediate waypoint",
+    description="Joint intermediate waypoint used before puck preparation tasks",
     joints_deg=[-2.456160, -64.231169, -137.782253, -68.068356, 90.469892, 17.744838]
 )
 
 INTERMEDIATE_WAYPOINT_CUP_TASKS= JointPoint(
-    name="intermediate_waypoint",
-    description="Reference for the cup workstation",
+    name="Cup workstation intermediate waypoint",
+    description="Joint intermediate waypoint for cup workstation tasks",
     joints_deg=[6.911193, -66.851663, 131.360934, -244.873534, -97.418990, -39.830216]
 )
 
