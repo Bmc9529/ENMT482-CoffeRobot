@@ -126,17 +126,16 @@ class CoffeeRobot:
         
         self.tools.mazzer_tool_attach_l_ati()
         time.sleep(1)
-        self.robot.MoveJ(PICK_UP_CUP_OFFSET.pose.mat, blocking=True)
+        self.robot.MoveJ(INTERMEDIATE_WAYPOINT_CUP_TASKS.joints_deg, blocking=True)
+
         time.sleep(1)
-        self.robot.MoveJ(APPROACH_POINT_DISPENSE_CUP.pose.mat, blocking=True)
+        self.robot.MoveL(SHUT_POSITION_CUP_DISPENSER.pose.mat, blocking=True)
         time.sleep(1)
-        self.robot.MoveJ(SHUT_POSITION_CUP_DISPENSER.pose.mat, blocking=True)
+        self.robot.MoveL(OPEN_POSITION_CUP_DISPENSER.pose.mat, blocking=True)
         time.sleep(1)
-        self.robot.MoveJ(OPEN_POSITION_CUP_DISPENSER.pose.mat, blocking=True)
+        self.robot.MoveL(SHUT_POSITION_CUP_DISPENSER.pose.mat, blocking=True)
         time.sleep(1)
-        self.robot.MoveJ(SHUT_POSITION_CUP_DISPENSER.pose.mat, blocking=True)
-        time.sleep(1)
-        self.robot.MoveJ(APPROACH_POINT_DISPENSE_CUP.pose.mat, blocking=True)
+        self.robot.MoveL(APPROACH_POINT_DISPENSE_CUP.pose.mat, blocking=True)
         self.tools.mazzer_tool_detach_l_ati()
         
     def collect_cup(self):
