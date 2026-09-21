@@ -16,6 +16,7 @@ if __name__ == "__main__":
     #remove tool and reset the postion of the robot
     print("starting tasks...")
     robot.reset()
+    # robot.tools.cup_tool_attach_l_ati()
 
 
     ######################## Different robot commands ############################
