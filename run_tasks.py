@@ -11,15 +11,17 @@ robot = CoffeeRobot(run_mode=RUNMODE_SIMULATE)
 if __name__ == "__main__":
     #remove tool and reset the postion of the robot
     robot.reset()
+    # robot.tools.cup_tool_attach_l_ati()
 
 
     ######################## Different robot commands ############################
-    robot.turn_mazzer_on()
+    # robot.place_basket_on_scales()
     # robot.turn_mazzer_on()
-    # robot.dispense_cup()
+    #robot.dispense_cup()
     # robot.collect_cup()
-
-
+    # robot.place_cup()
+    robot.tools.mazzer_tool_attach_r_ati() #for unlocking the rancilio scales
+    robot.unlock_scales_rancilio()
 
 
 
