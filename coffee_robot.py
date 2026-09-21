@@ -29,7 +29,7 @@ class CoffeeRobot:
     
 
     def move_to_joint_position(self, target_name, sleep = 1):
-        self.robot.MoveJ(target_name, blocking=True)
+        self.robot.MoveJ(target_name.joints_deg, blocking=True)
         time.sleep(sleep)
 
     def move_to_joint_position_verbose(self, target_name, **kwargs):
@@ -54,44 +54,22 @@ class CoffeeRobot:
         """
         Unlock the mazzer tool.
         """
-        # self.move_to_joint_position(INTERMEDIATE_WAYPOINT_HOME_TASKS_PREP_PUCK.joints_deg)
-        # time.sleep(1)
-        self.linear_move_verbose(APPROACH_POINT_UNLOCK_SCALES)
+        self.move_to_joint_position_verbose(APPROACH_POINT_UNLOCK_SCALES)
+        self.linear_move_verbose(MAZZER_SWITCH_SCALE_SAFE_START)
         self.linear_move_verbose(MAZZER_SWITCH_SCALE_ON_RIGHT_SIDE)
-        self.linear_move_verbose(UNLOCK_RIGTH_MAZZER_SCALE)
-        self.linear_move_verbose(TURN_ON_MAZZER_SCALE_PRESS_DOWN)
-        self.linear_move_verbose(TURN_ON_MAZZER_SCALE_FINSIH)
-        # self.move_to_joint_position_verbose(INTERMEDIATE_WAYPOINT_HOME_TASKS_PREP_PUCK.joints_deg)
-
-
-        # self.robot.MoveL(APPROACH_POINT_UNLOCK_SCALES.pose.mat, blocking=True)
-        # time.sleep(1)
-        # self.robot.MoveL(MAZZER_SWITCH_SCALE_ON_RIGHT_SIDE.pose.mat, blocking=True)
-        # time.sleep(1)
-        # self.robot.MoveL(UNLOCK_RIGTH_MAZZER_SCALE.pose.mat, blocking=True)
-        # time.sleep(1)
-        # self.robot.MoveL(TURN_ON_MAZZER_SCALE_PRESS_DOWN.pose.mat, blocking=True)
-        # time.sleep(1)
-        # self.robot.MoveL(TURN_ON_MAZZER_SCALE_FINSIH.pose.mat, blocking=True)
-        # time.sleep(1)
+        self.linear_move_verbose(MOVE_UNLOCK_POINT_SCALES)
+        self.linear_move_verbose(PRESS_DOWN_MAZZER_SCALE)        
+        self.linear_move_verbose(MOVE_UNLOCK_POINT_SCALES)
+        self.move_to_joint_position_verbose(APPROACH_POINT_UNLOCK_SCALES)
 
 
     def lock_scales_mazzer(self):
-        # Just reversed the order of the points for the unlock function
-        self.tools.mazzer_tool_attach_r_ati()
-        self.robot.MoveJ(INTERMEDIATE_WAYPOINT_HOME_TASKS_PREP_PUCK.joints_deg, blocking=True)
-        time.sleep(1)
-        self.robot.MoveL(APPROACH_POINT_LOCK_SCALES.pose.mat, blocking=True) #REUSED CAUSE IM LAZU 
-        time.sleep(1)
-        self.robot.MoveL(LOCK_SCALE_MAZZER_START.pose.mat, blocking=True)
-        time.sleep(1)
-        self.robot.MoveL(LOCK_SCALE_MAZZER.pose.mat, blocking=True)
-        time.sleep(1)
-        self.robot.MoveL(TURN_OFF_MAZZER_SCALE_PRESS_DOWN.pose.mat, blocking=True)
-        time.sleep(1)
-        self.robot.MoveL(APPROACH_POINT_LOCK_SCALES_FINISHED.pose.mat, blocking=True)
-        time.sleep(1)
-        self.robot.MoveJ(INTERMEDIATE_WAYPOINT_HOME_TASKS_PREP_PUCK.joints_deg, blocking=True)
+        self.move_to_joint_position_verbose(APPROACH_POINT_UNLOCK_SCALES)
+        self.linear_move_verbose(MOVE_UNLOCK_POINT_SCALES)
+        self.linear_move_verbose(LOCK_SCALE_MAZZER)
+        self.linear_move_verbose(PRESS_DOWN_MAZZER_SCALE_LOCK)   
+        self.linear_move_verbose(LOCK_SCALE_MAZZER)
+        self.move_to_joint_position_verbose(APPROACH_POINT_UNLOCK_SCALES)
         
     def turn_mazzer_on(self):
         """
