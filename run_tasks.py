@@ -20,10 +20,15 @@ if __name__ == "__main__":
     #robot.dispense_cup()
     # robot.collect_cup()
     # robot.place_cup()
-    robot.tools.mazzer_tool_attach_r_ati() #for unlocking the rancilio scales
+    # robot.tools.mazzer_tool_attach_r_ati() #for unlocking the rancilio scales
     # robot.unlock_scales_mazzer()
 
-    robot.unlock_scales_rancilio()
+    # robot.unlock_scales_rancilio()
+    # robot.lock_scales_rancilio()
+
+    robot.tools.rancilio_tool_attach_r_ati()
+    robot.tools.wdt_open()
+    robot.place_rancilio_in_WDT()
 
 
 

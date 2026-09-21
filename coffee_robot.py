@@ -140,13 +140,8 @@ class CoffeeRobot:
 
     def unlock_scales_rancilio(self):
         """
-        Unlock the mazzer tool.
+        Unlock the scales on the coffee machine.
         """
-
-        # self.robot.MoveJ(FINAL_POINT_PLACE_CUP_AT_MACHINE.pose.mat, blocking=True) #Starting point after finishing placing the cup
-        # self.tools.mazzer_tool_attach_r_ati()
-
-        # self.robot.MoveJ(INTERMEDIATE_WAYPOINT_HOME_TASKS_PREP_PUCK.joints_deg, blocking=True)
         self.robot.MoveJ(INTERMEDIATE_WAYPOINT_COFFEE_MACHINE.joints_deg, blocking=True)
         time.sleep(1)
         self.robot.MoveJ(APPROACH_POINT_COFFEE_MACHINE.joints_deg, blocking=True)
@@ -162,9 +157,42 @@ class CoffeeRobot:
         self.robot.MoveL(TURN_ON_RANCILIO_SCALE_FINISH.pose.mat, blocking=True)
         time.sleep(1)
 
+    def lock_scales_rancilio(self):
+        """
+        Lock the scales on the coffee machine.
+        """
+        self.robot.MoveJ(INTERMEDIATE_WAYPOINT_COFFEE_MACHINE.joints_deg, blocking=True)
+        time.sleep(1)
+        self.robot.MoveJ(APPROACH_POINT_COFFEE_MACHINE.joints_deg, blocking=True)
+        time.sleep(1)
+        self.robot.MoveL(APPROACH_POINT_LOCK_RANCILIO_SCALES.pose.mat, blocking=True)
+        time.sleep(1)
+        self.robot.MoveL(LOCK_SCALE_RANCILIO_START.pose.mat, blocking=True)
+        time.sleep(1)
+        self.robot.MoveL(LOCK_SCALE_RANCILIO.pose.mat, blocking=True)
+        time.sleep(1)
+        self.robot.MoveL(TURN_OFF_RANCILIO_SCALE_PRESS_DOWN.pose.mat, blocking=True)
+        time.sleep(1)
+        self.robot.MoveL(APPROACH_POINT_LOCK_RANCILIO_SCALES_FINISHED.pose.mat, blocking=True)
+        time.sleep(1)
+
+    def place_rancilio_in_WDT(self):
+
+        ############# got to the endpoint of the rancilio t
+
+        self.robot.MoveJ(INTERMEDIATE_APPROACH_POINT_PLACE_BASKET_ON_SCALES.joints_deg, blocking=True)
+        time.sleep(1)
+        self.robot.MoveJ(APPROACH_POINT_WDT.joints_deg, blocking=True)
+        time.sleep(1)
+
+
+    def pull_coffee_grounds_out_of_mazzer(self):
+        pass
+    def pickup_rancilio_tool_from_scales(self):
+        pass
     def clean_basket(self):
         pass
-    def tamping_coffee_pucq(self):
+    def tamping_coffee_puck(self):
         pass
     def wdt_coffee_task(self):
         pass
