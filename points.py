@@ -278,6 +278,7 @@ CUP_ON_MACHINE_LOCATION = (157.52,	-19,	24.24)
 PLACE_CUP_ON_MACHINE = (10,6 ,0)
 PLACE_CUP_ON_MACHINE_FINISHED = (10,6,-130)
 
+
 RANCILIO_SCALE_LOCATION = (31.5,	-59.53,	-15)
 
 
@@ -381,25 +382,14 @@ def convert_coffee_machine_scale_frame_using_cup_tool_close(point, offset=(0, 0,
                 @ CUP_TOOL_OPEN.convertto_tcp())
 
 def convert_coffee_machine_scale_frame_using_mazzer_tip(point, offset=(0, 0, 0), standoff=0.0):
-    """
-        Rancilio scale equivalent of convert_mazzer_scale_frame_using_mazzer_tip.
-        The rancilio scale sits tucked under the espresso machine body, so the tool
-        can't drop straight down like it does on the freestanding mazzer scale -
-        R_combined (pi/2 about y, then pi about z) reorients the approach instead
-        of the simple pi-about-x flip used for the mazzer scale. That rotation also
-        swaps which local axis is "vertical": after R_combined, local +x maps to
-        the original frame's +z, so standoff (the approach/press distance) has to
-        be applied along x here, not z, to match the up/down convention used
-        everywhere else (positive standoff = approach/above, negative = pressed in).
-    """
-    point = np.asarray(point, float) + np.asarray(offset, float)
-    R_combined = Pose.rotation_matrix(-np.pi/2, 'y') @ Pose.rotation_matrix(np.pi, 'z')
+    point = np.asarray(point, float) 
+    R_combined = Pose.rotation_matrix(np.pi/2, 'y') @ Pose.rotation_matrix(np.pi, 'z')
     return (
-        COFFEE_MACHINE_SCALE
-            @ Pose(np.eye(3), point)
-            @ Pose(R_combined, (0, 0, 0))
-            @ Pose(np.eye(3), (standoff, 0, 0))
-            @ MAZZER_TIP.convertto_tcp())
+            COFFEE_MACHINE_SCALE
+                @ Pose(np.eye(3), point)
+                @ Pose(R_combined, (0,0,0))
+                @ Pose(np.eye(3), offset)
+                @ CUP_TOOL_OPEN.convertto_tcp())
 
     
 
@@ -643,7 +633,7 @@ APPROACH_POINT_PLACE_CUP_AT_MACHINE = CartesianPoint(
   name="Mazzer_turn_on",
     description="point for robot 3 to turn on the mazzer",
     frame="CUP",
-    pose = convert_coffee_machine_scale_frame_using_cup_tool_close(
+    pose = convert_coffee_machine_scale_frame_using_mazzer_tip(
         point=CUP_ON_MACHINE_LOCATION, 
         offset=PLACE_CUP_ON_MACHINE, 
         )
