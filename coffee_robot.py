@@ -165,10 +165,10 @@ class CoffeeRobot:
         Drop the coffee gorunds cup thing on the scales
         """
         self.move_to_joint_position_verbose(INTERMEDIATE_APPROACH_POINT_PLACE_BASKET_ON_SCALES)
-        self.linear_move_verbose(PLACE_BASKET_ON_SCALES)
         self.linear_move_verbose(APPROACH_POINT_PLACE_BASKET_ON_SCALES)
         self.linear_move_verbose(PLACE_BASKET_ON_SCALES)
         self.tools.student_tool_detach()
+        time.sleep(1)
         self.linear_move_verbose(APPROACH_POINT_PLACE_BASKET_ON_SCALES)
         self.move_to_joint_position_verbose(INTERMEDIATE_APPROACH_POINT_PLACE_BASKET_ON_SCALES)
 
