@@ -2,6 +2,7 @@ from dataclasses import dataclass
 
 import numpy as np
 from robodk.robomath import Mat
+# from transformations import *
 
 ################################################################
 # DATA CLASSES
@@ -13,19 +14,19 @@ class StationTool:
     contact_rotation: np.ndarray # need to find our selfs i guess
 
     def convertto_tcp(self):
-        tcp_adaptor = Pose(Pose.rotation_matrix(np.radians(50), 'z'), (0, 0, 0)) # TCP transform is the same for all three things only thing that changes is that the length is different
+        tcp_adaptor = Pose(Pose.rotation_matrix(np.deg2rad(50), 'z'), (0, 0, 0)) # TCP transform is the same for all three things only thing that changes is that the length is different
         return Pose(self.contact_rotation, self.contact_point).inverse() @ tcp_adaptor
 
 # need to determine the rotations for the ttols only the Mazzer is right
 IDENTITY = np.eye(3)
 MAZZER_TIP  = StationTool("mazzer_tip",  (0, 0, 102.82), IDENTITY)          # key 51, pushes along +z
 
-MAZZER_BAR  = StationTool("mazzer_dose_bar",  (-50, 0, 67.06), IDENTITY)         # key 52, dose lever
+MAZZER_BAR                  = StationTool("mazzer_dose_bar",  (-50, 0, 67.06), IDENTITY)         # key 52, dose lever
 RANCILIO_ADDAPTER_BEARING   = StationTool("rancilio_adaptor",    (-32,	0,	28.07), IDENTITY)        # key 55, VST basket rim
 
-CUP_TOOL_OPEN    = StationTool("cup_open",    (-104.5, 0, 186.62), IDENTITY)     # key 48
-CUP_TOOL_CLOSED    = StationTool("cup_shut",  (-53.5, 0, 186.62), IDENTITY)      # key 49
-RANCILIO    = StationTool("rancilio",    (28.7, 0, 146.3), IDENTITY)        # key 55, VST basket rim
+CUP_TOOL_OPEN       = StationTool("cup_open",    (-104.5, 0, 186.62), IDENTITY)     # key 48
+CUP_TOOL_CLOSED     = StationTool("cup_shut",  (-53.5, 0, 186.62), IDENTITY)      # key 49
+RANCILIO            = StationTool("rancilio",    (28.7, 0, 146.3), IDENTITY)        # key 55, VST basket rim
 
 @dataclass(frozen=True)
 class JointPoint:
@@ -55,7 +56,9 @@ class StationTarget:
 class Pose:
     """SEND HELPMY BRAIN CANT TAKW THIS MUCH MATH"""
     def __init__(self, R, translation):
-        self.R = np.asarray(R, dtype=float)                         
+        #Rotation matrix of the local frame to the world frame
+        self.R = np.asarray(R, dtype=float)                     
+        #translation vector from world frame to local frame expressed in world frame coordinates 
         self.translation = np.asarray(translation, dtype=float)
     @property
     def mat(self):
@@ -67,14 +70,14 @@ class Pose:
         return (angle + np.pi) % (2 * np.pi) - np.pi
 
     @staticmethod
-    def rotation_matrix(angle, axis):
+    def rotation_matrix(angle, axis:str):
         """Create a 3D rotation matrix for a given angle (in radians) and axis ('x', 'y', or 'z')."""
         c, s = np.cos(angle), np.sin(angle)
-        if axis == 'z':
+        if axis.lower() == 'z':
             return np.array([[c, -s, 0], [s, c, 0], [0, 0, 1]])
-        elif axis == 'y':
+        elif axis.lower() == 'y':
             return np.array([[c, 0, s], [0, 1, 0], [-s, 0, c]])
-        elif axis == 'x':
+        elif axis.lower() == 'x':
             return np.array([[1, 0, 0], [0, c, -s], [0, s, c]])
         raise ValueError("Axis must be 'x', 'y', or 'z'.")
 
