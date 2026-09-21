@@ -315,18 +315,7 @@ def convert_mazzer_scale_frame_using_rancilio_adapter_bearing(point, offset=(0, 
         plant a frame on the lever at -180 flipping the axis so its pointing down, 
         adjusting standoff parameter to tune, placng the reference frame interms of tcp
     """
-    point = np.asarray(point, float)
-    # Combine the required rotations into a single rotation matrix, then
-    # create a Pose that places `point` as the translation in that rotated
-    # frame (consistent with convert_mazzer_scale_frame_using_mazzer_tip).
-    R_combined = Pose.rotation_matrix(np.pi/2, 'y') @ Pose.rotation_matrix(np.pi, 'z')
-    return (
-        MAZZER_SCALE
-        @ Pose(np.eye(3), point)
-        @ Pose(R_combined, (0,0,0))
-        @ Pose(np.eye(3), offset)
-        @ RANCILIO_ADDAPTER_BEARING.convertto_tcp()
-    )  
+
 def convert_cup_frame_using_mazzer_tip(point, offset=(0, 0, 0), standoff=0.0):
     point = np.asarray(point, float) + np.asarray(offset, float)
     return (
@@ -383,7 +372,7 @@ def convert_coffee_machine_scale_frame_using_cup_tool_close(point, offset=(0, 0,
 
 def convert_coffee_machine_scale_frame_using_mazzer_tip(point, offset=(0, 0, 0), standoff=0.0):
     point = np.asarray(point, float) 
-    R_combined = Pose.rotation_matrix(np.pi/2, 'y') @ Pose.rotation_matrix(np.pi, 'z')
+    R_combined = Pose.rotation_matrix(-np.pi/2, 'y') @ Pose.rotation_matrix(np.pi, 'z')
     return (
             COFFEE_MACHINE_SCALE
                 @ Pose(np.eye(3), point)
