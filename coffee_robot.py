@@ -147,9 +147,9 @@ class CoffeeRobot:
         # self.tools.mazzer_tool_attach_r_ati()
 
         # self.robot.MoveJ(INTERMEDIATE_WAYPOINT_HOME_TASKS_PREP_PUCK.joints_deg, blocking=True)
-        self.robot.MoveJ(INTERMEDIATE_WAYPOINT_COFFEE_MACHINE1.joints_deg, blocking=True)
+        self.robot.MoveJ(INTERMEDIATE_WAYPOINT_COFFEE_MACHINE.joints_deg, blocking=True)
         time.sleep(1)
-        self.robot.MoveJ(INTERMEDIATE_WAYPOINT_COFFEE_MACHINE2.joints_deg, blocking=True)
+        self.robot.MoveJ(APPROACH_POINT_COFFEE_MACHINE.joints_deg, blocking=True)
         time.sleep(1)
         self.robot.MoveL(APPROACH_POINT_UNLOCK_RANCILIO_SCALES.pose.mat, blocking=True)
         time.sleep(1)

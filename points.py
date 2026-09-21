@@ -697,17 +697,18 @@ INTERMEDIATE_WAYPOINT_HOME_TASKS_PREP_PUCK = JointPoint(
     joints_deg=[-2.456160, -64.231169, -137.782253, -68.068356, 90.469892, 17.744838]
 )
 
-INTERMEDIATE_WAYPOINT_COFFEE_MACHINE1 = JointPoint(
+INTERMEDIATE_WAYPOINT_COFFEE_MACHINE = JointPoint(
     name="coffee_machine",
     description="RHS of the table coffee machine tasks",
-    joints_deg= [57.630000, -97.160000, 83.820000, -77.650000, -89.860000, -42.990000]
+    # joints_deg= [57.630000, -97.160000, 83.820000, -77.650000, -89.860000, -42.990000] # left hand mode
+    joints_deg= [-99.410000, -90.000000, -82.320000, -107.410000, 90.000000, -19.620000]
 )
 
 
-
-INTERMEDIATE_WAYPOINT_COFFEE_MACHINE2 = JointPoint(
+APPROACH_POINT_COFFEE_MACHINE = JointPoint(
     name="coffee_machine",
     description="RHS of the table coffee machine tasks",
-    joints_deg= [24.562603, -74.962125, 103.386256, -118.424131, -90.000000, -65.437397]
+    # joints_deg= [24.562603, -74.962125, 103.386256, -118.424131, -90.000000, -65.437397] # Left hand mode
+    joints_deg = [-133.464477, -102.219381, -107.930860, -60.288521, 90.000000, -53.682439]
 )
 
