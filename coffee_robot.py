@@ -212,10 +212,8 @@ class CoffeeRobot:
         time.sleep(1)
         self.robot.MoveJ(INTERMEDIATE_APPROACH_POINT_PLACE_BASKET_ON_SCALES.joints_deg, blocking=True)
         time.sleep(1)
-        self.robot.MoveJ(APPROACH_POINT_PLACE_BASKET_ON_SCALES.joints_deg, blocking=True)
-        time.sleep(1)
-        self.robot.MoveJ(INTERMEDIATE_APPROACH_POINT_PLACE_BASKET_ON_SCALES.pose.mat, blocking=True)
-        time.sleep(1)
+        # self.robot.MoveJ(APPROACH_POINT_PLACE_BASKET_ON_SCALES.joints_deg, blocking=True)
+        # time.sleep(1)
         self.robot.MoveJ(PLACE_BASKET_ON_SCALES.pose.mat, blocking=True)
         self.robot.MoveJ(APPROACH_POINT_PLACE_BASKET_ON_SCALES.pose.mat, blocking=True)
         self.robot.MoveL(PLACE_BASKET_ON_SCALES.pose.mat, blocking=True)
@@ -224,9 +222,7 @@ class CoffeeRobot:
         self.robot.MoveJ(APPROACH_POINT_PLACE_BASKET_ON_SCALES.pose.mat, blocking=True)
 
         time.sleep(1)
-        self.robot.MoveJ(INTERMEDIATE_APPROACH_POINT_PLACE_BASKET_ON_SCALES.pose.mat, blocking=True)
-        time.sleep(1)
-        self.robot.MoveJ(APPROACH_POINT_PLACE_BASKET_ON_SCALES.pose.mat, blocking=True)
+        self.robot.MoveJ(INTERMEDIATE_APPROACH_POINT_PLACE_BASKET_ON_SCALES.joints_deg, blocking=True)
 
     ##### END Tasks
 

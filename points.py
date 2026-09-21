@@ -122,13 +122,24 @@ class Pose:
         # numerator = (axis_index + 2) % 3
         # denominator = (axis_index + 1) % 3
 
+        # cross = np.cross(intermidiate_local_difference, world_difference)
+        # dot = np.dot(intermidiate_local_difference, world_difference)
+
+        # angle = np.arctan2(np.linalg.norm(cross), dot)
+        # residual_rotation = cls.rotation_matrix(-angle, known_axis)
+
         cross = np.cross(intermidiate_local_difference, world_difference)
         dot = np.dot(intermidiate_local_difference, world_difference)
 
-        angle = np.arctan2(np.linalg.norm(cross), dot)
+        axis_index = {"x": 0, "y": 1, "z": 2}[known_axis.lower()]
+
+        signed_cross = cross[axis_index]
+
+        angle = np.arctan2(signed_cross, dot)
+
         residual_rotation = cls.rotation_matrix(angle, known_axis)
-        final_rotation_matrix = residual_rotation @ known_rotation
-        
+
+        final_rotation_matrix = residual_rotation @ known_rotation        
         return cls(final_rotation_matrix, world_origin)
 
     
@@ -180,13 +191,14 @@ class Pose:
 #################################################################
 
 MAZZER_SCALE = Pose.from_2_points(
-    world_origin=(441.4, -273.5, 41.7), # origin of the mazzerscale frame in the global frame
-    world_point=(408.7, -292.4, 41.8), # refference point ie bolt on the mazzer scale in the global frame
-    local_origin=(0, 0, 5), # origin of the mazzerscale frame in the local frame
-    local_point=(0, -38, 0),
+    world_origin=(441.4, -273.5, 41.7), # key 6: origin of the mazzerscale frame in the global frame
+    world_point=(408.7, -292.4, 41.8), # key 7: refference point ie bolt on the mazzer scale in the global frame
+    local_origin=(0, 0, 5), # key 27: origin of the mazzerscale frame in the local frame
+    local_point=(0, -38, 0), # key 28:
     known_axis='z',
     known_axis_angle=np.deg2rad(0) # no rotatation about the z axis, correctly aligned with the global frame
 )
+
 
 MAZZER = Pose.find_frame_from_three_points(
     local_points=[(0, 0, 0), (-61.73, 0, 0), (0,290.83,0)], # key 21 22 23
@@ -200,6 +212,7 @@ CUP = Pose.from_2_points(
     known_axis = 'y',
     known_axis_angle = np.deg2rad(-90) # flipped clockwise about the y axis 
 )
+
 COFFEE_MACHINE = Pose.from_2_points(
     world_origin = (-411.3,	-480.2,	348),
     world_point = (-600.5,	-370.8,	348),
@@ -216,7 +229,7 @@ COFFEE_MACHINE_SCALE = Pose.from_2_points(
     local_origin=(0, 0, 0), # origin of the mazzerscale frame in the local frame
     local_point=(0, -38, 0),
     known_axis='z',
-    known_angle=np.radians(0) # no rotatation about the z axis, correctly aligned with the global frame
+    known_axis_angle=np.radians(0) # no rotatation about the z axis, correctly aligned with the global frame
 )
 
 COFFEE_MACHINE_SCALE = Pose.from_2_points(
@@ -225,7 +238,7 @@ COFFEE_MACHINE_SCALE = Pose.from_2_points(
     local_origin=(0, 0, 0), # origin of the mazzerscale frame in the local frame
     local_point=(0, -38, 0),
     known_axis='z',
-    known_angle=np.radians(0) # no rotatation about the z axis, correctly aligned with the global frame
+    known_axis_angle=np.radians(0) # no rotatation about the z axis, correctly aligned with the global frame
 )
 
 
@@ -315,11 +328,10 @@ def convert_mazzer_scale_frame_using_mazzer_tip(point, offset=(0, 0, 0), standof
         plant a frame on the lever at -180 flipping the axis so its pointing down, 
         adjusting standoff parameter to tune, placng the reference frame interms of tcp
     """
-    point = np.asarray(point, float) + np.asarray(offset, float)
     return (MAZZER_SCALE
             @ Pose(np.eye(3), point) # rotate 6th axis to stop me colliding with shit
             @ Pose(Pose.rotation_matrix(np.pi, 'x'), (0, 0, 0)) # rotate z axis to point downwards so that the lever has a coordinate frame that is aligned with the robot
-            @ Pose(np.eye(3), (0, 0, -standoff))
+            @ Pose(np.eye(3), offset)
             @ MAZZER_TIP.convertto_tcp())
 
 def convert_mazzer_scale_frame_using_rancilio_adapter_bearing(point, offset=(0, 0, 0)):
@@ -490,13 +502,14 @@ INTERMEDIATE_APPROACH_POINT_PLACE_BASKET_ON_SCALES = JointPoint(
     description="point for robot 3 to approach the scales with the basket",
     joints_deg=[2.582071, -88.533560, -135.911331, -136.051725, -27.037551, 140.599130]
 )
+
 APPROACH_POINT_PLACE_BASKET_ON_SCALES = CartesianPoint(
     name="Approach point for placing basket on scales",
     description="point for robot 3 to approach the scales with the basket",
     frame="mazzer scale",
     pose= convert_mazzer_scale_frame_using_rancilio_adapter_bearing(ADDAPTER_BEARING_LOCATION, offset=OFFSET_BASKET_APPROACH)
 )
-print(convert_mazzer_scale_frame_using_rancilio_adapter_bearing(ADDAPTER_BEARING_LOCATION).mat)
+
 PLACE_BASKET_ON_SCALES = CartesianPoint(
     name="Approach point for placing basket on scales",
     description="point for robot 3 to approach the scales with the basket",
@@ -509,7 +522,7 @@ APPROACH_POINT_MAZZER_TURN_ON = CartesianPoint(
     name="approach_point_mazzer_turn_on",
     description="Approach point for turning on the mazzer",
     frame="mazzer",
-    pose= convert_mazzer_frame_using_mazzer_tip(TURN_ON_BUTTON_MAZZER)
+    
     pose= convert_mazzer_frame_using_mazzer_tip(TURN_ON_BUTTON_MAZZER)
 )
 TURN_ON_MAZZER = CartesianPoint(
@@ -517,13 +530,11 @@ TURN_ON_MAZZER = CartesianPoint(
     description="point for robot 3 to turn on the mazzer",
     frame="mazzer",
     pose= convert_mazzer_frame_using_mazzer_tip(TURN_ON_BUTTON_MAZZER)
-    pose= convert_mazzer_frame_using_mazzer_tip(TURN_ON_BUTTON_MAZZER)
 )
 TURN_OFF_MAZZER = CartesianPoint(
     name="Mazzer_turn_off",
     description="point for robot 3 to turn off the mazzer",
     frame="mazzer",
-    pose= convert_mazzer_frame_using_mazzer_tip(TURN_OFF_BUTTON_MAZZER)
     pose= convert_mazzer_frame_using_mazzer_tip(TURN_OFF_BUTTON_MAZZER)
 )
 
