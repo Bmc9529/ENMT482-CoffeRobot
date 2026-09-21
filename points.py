@@ -243,6 +243,7 @@ OFFSET_BASKET_APPROACH = (20, 0, 0)
 OFFSET_BASKET_PLACE = (-5, 0, 0)
 #MAZZER
 ROTATION_OFFSET_MAZZER = -np.pi/4
+
 TURN_ON_BUTTON_MAZZER = (89.6,	-189.5,	-143)   # key 26 (robot 3)
 TURN_OFF_BUTTON_MAZZER = (93.3,	-183,	-159.5)   # key 25 (robot 3)
 MAZZER_LEVER = (78.3,	-134.5,	-80.9)
@@ -363,6 +364,7 @@ def convert_coffee_machine_scale_frame_using_cup_tool_open(point, offset=(0, 0, 
 def convert_coffee_machine_scale_frame_using_cup_tool_close(point, offset=(0, 0, 0)):
         point = np.asarray(point, float) 
         R_combined = Pose.rotation_matrix(np.pi/2, 'y') @ Pose.rotation_matrix(np.pi, 'z')
+        print("ur a cunt")
         return (
             COFFEE_MACHINE_SCALE
                 @ Pose(np.eye(3), point)
@@ -371,14 +373,19 @@ def convert_coffee_machine_scale_frame_using_cup_tool_close(point, offset=(0, 0,
                 @ CUP_TOOL_OPEN.convertto_tcp())
 
 def convert_coffee_machine_scale_frame_using_mazzer_tip(point, offset=(0, 0, 0), standoff=0.0):
-    point = np.asarray(point, float) 
-    R_combined = Pose.rotation_matrix(-np.pi/2, 'y') @ Pose.rotation_matrix(np.pi, 'z')
+    """
+        Rancilio scale equivalent of convert_mazzer_scale_frame_using_mazzer_tip.
+        Same lock-lever hardware and same frame calibration convention as
+        MAZZER_SCALE (see lab_frames_2025.pdf, "Scale local frame coordinates"),
+        so this uses the exact same pi-about-x flip, just on COFFEE_MACHINE_SCALE.
+    """
+    point = np.asarray(point, float) + np.asarray(offset, float)
     return (
             COFFEE_MACHINE_SCALE
                 @ Pose(np.eye(3), point)
-                @ Pose(R_combined, (0,0,0))
-                @ Pose(np.eye(3), offset)
-                @ CUP_TOOL_OPEN.convertto_tcp())
+                @ Pose(Pose.rotation_matrix(np.pi, 'x'), (0, 0, 0))
+                @ Pose(np.eye(3), (0, 0, -standoff))
+                @ MAZZER_TIP.convertto_tcp())
 
     
 
