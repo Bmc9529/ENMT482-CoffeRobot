@@ -21,9 +21,11 @@ if __name__ == "__main__":
 
     ######################## Different robot commands ############################
     # robot.tools.cup_tool_attach_l_ati()
-    robot.tools.mazzer_tool_attach_r_ati()
-    robot.lock_scales_mazzer()
-    # robot.place_basket_on_scales()
+    # robot.tools.mazzer_tool_attach_r_ati()
+    # robot.lock_scales_mazzer()
+    robot.tools.rancilio_tool_attach_r_ati()
+
+    robot.place_basket_on_scales()
     #robot.turn_mazzer_off()
     # robot.lock_scales_mazzer()
     # robot.dispense_cup()
