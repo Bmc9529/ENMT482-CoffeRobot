@@ -625,18 +625,6 @@ FINAL_POINT_PLACE_CUP_AT_MACHINE = CartesianPoint(
 
 
 # Unlock rancilio scales
-APPROACH_POINT_PLACE_CUP_AT_MACHINE = CartesianPoint(
-  name="Mazzer_turn_on",
-    description="point for robot 3 to turn on the mazzer",
-    frame="CUP",
-    pose = convert_coffee_machine_scale_frame_using_mazzer_tip(
-        point=CUP_ON_MACHINE_LOCATION, 
-        offset=PLACE_CUP_ON_MACHINE, 
-        )
-)
-
-
-
 APPROACH_POINT_UNLOCK_RANCILIO_SCALES = CartesianPoint(
     name="Rancilio scale switch right side approach",
     description="point for robot 3 to approach the rancilio scale switch right side",
@@ -709,7 +697,17 @@ INTERMEDIATE_WAYPOINT_HOME_TASKS_PREP_PUCK = JointPoint(
     joints_deg=[-2.456160, -64.231169, -137.782253, -68.068356, 90.469892, 17.744838]
 )
 
+INTERMEDIATE_WAYPOINT_COFFEE_MACHINE1 = JointPoint(
+    name="coffee_machine",
+    description="RHS of the table coffee machine tasks",
+    joints_deg= [57.630000, -97.160000, 83.820000, -77.650000, -89.860000, -42.990000]
+)
 
 
 
+INTERMEDIATE_WAYPOINT_COFFEE_MACHINE2 = JointPoint(
+    name="coffee_machine",
+    description="RHS of the table coffee machine tasks",
+    joints_deg= [24.562603, -74.962125, 103.386256, -118.424131, -90.000000, -65.437397]
+)
 

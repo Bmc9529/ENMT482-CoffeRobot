@@ -143,10 +143,13 @@ class CoffeeRobot:
         Unlock the mazzer tool.
         """
 
-        self.robot.MoveJ(FINAL_POINT_PLACE_CUP_AT_MACHINE.pose.mat, blocking=True) #Starting point after finishing placing the cup
+        # self.robot.MoveJ(FINAL_POINT_PLACE_CUP_AT_MACHINE.pose.mat, blocking=True) #Starting point after finishing placing the cup
         # self.tools.mazzer_tool_attach_r_ati()
 
         # self.robot.MoveJ(INTERMEDIATE_WAYPOINT_HOME_TASKS_PREP_PUCK.joints_deg, blocking=True)
+        self.robot.MoveJ(INTERMEDIATE_WAYPOINT_COFFEE_MACHINE1.joints_deg, blocking=True)
+        time.sleep(1)
+        self.robot.MoveJ(INTERMEDIATE_WAYPOINT_COFFEE_MACHINE2.joints_deg, blocking=True)
         time.sleep(1)
         self.robot.MoveL(APPROACH_POINT_UNLOCK_RANCILIO_SCALES.pose.mat, blocking=True)
         time.sleep(1)
@@ -158,7 +161,7 @@ class CoffeeRobot:
         time.sleep(1)
         self.robot.MoveL(TURN_ON_RANCILIO_SCALE_FINISH.pose.mat, blocking=True)
         time.sleep(1)
-        # self.robot.MoveJ(INTERMEDIATE_WAYPOINT_HOME_TASKS_PREP_PUCK.joints_deg, blocking=True)
+
     def clean_basket(self):
         pass
     def tamping_coffee_pucq(self):
