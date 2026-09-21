@@ -70,13 +70,13 @@ class CoffeeRobot:
         Unlock the scales
         """
         self.tools.mazzer_tool_attach_r_ati()
-        self.robot.MoveJ(INTERMEDIATE_WAYPOINT_HOME_TASKS_PREP_PUCK.joints_deg, blocking=True)
-        time.sleep(1)
-        self.robot.MoveL(APPROACH_POINT_MAZZER_TURN_ON.pose.mat, blocking=True)
+        # self.robot.MoveJ(INTERMEDIATE_WAYPOINT_HOME_TASKS_PREP_PUCK.joints_deg, blocking=True)
+        # time.sleep(1)
+        # self.robot.MoveL(APPROACH_POINT_MAZZER_TURN_ON.pose.mat, blocking=True)
         time.sleep(1)
         self.robot.MoveL(TURN_ON_MAZZER.pose.mat, blocking=True)
-        time.sleep(1)
-        self.robot.MoveJ(APPROACH_POINT_MAZZER_TURN_ON.pose.mat, blocking=True)
+        # time.sleep(1)
+        # self.robot.MoveJ(APPROACH_POINT_MAZZER_TURN_ON.pose.mat, blocking=True)
     def turn_mazzer_off(self):
         """
         Unlock the scales
@@ -160,11 +160,11 @@ class CoffeeRobot:
         self.robot.MoveJ(INTERMEDIATE_APPROACH_POINT_PLACE_BASKET_ON_SCALES.joints_deg, blocking=True)
         time.sleep(1)
         self.robot.MoveJ(APPROACH_POINT_PLACE_BASKET_ON_SCALES.pose.mat, blocking=True)
-        time.sleep(1)
         self.robot.MoveL(PLACE_BASKET_ON_SCALES.pose.mat, blocking=True)
-        # time.sleep(1)
-        # self.tools.student_tool_detach()
-        # time.sleep(1)
-        # self.robot.MoveJ(INTERMEDIATE_APPROACH_POINT_PLACE_BASKET_ON_SCALES.pose.mat, blocking=True)
-        # time.sleep(1)
-        # self.robot.MoveJ(APPROACH_POINT_PLACE_BASKET_ON_SCALES.pose.mat, blocking=True)
+        time.sleep(1)
+        self.tools.student_tool_detach()
+        self.robot.MoveJ(APPROACH_POINT_PLACE_BASKET_ON_SCALES.pose.mat, blocking=True)
+
+        time.sleep(1)
+        self.robot.MoveJ(INTERMEDIATE_APPROACH_POINT_PLACE_BASKET_ON_SCALES.pose.mat, blocking=True)
+        time.sleep(1)

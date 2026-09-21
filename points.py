@@ -134,17 +134,31 @@ class Pose:
         first_axis = cls.unit_vector(axis_guess - np.dot(axis_guess, task_direction) * task_direction) 
         return np.column_stack((first_axis, np.cross(task_direction, first_axis), task_direction))
 
+    
     @classmethod
     def find_frame_from_three_points(cls, local_points, global_points):
-        # Calculate the vectors between the three points
-        p0, p1, p2 = np.asarray(local_points)
-        g0, g1, g2 = np.asarray(global_points)
-        
-        local_basis  = cls.triad(p1 - p0, p2 - p0)   # basis built from the LOCAL geometry
-        global_basis = cls.triad(g1 - g0, g2 - g0)   # basis built from the GLOBAL geometry
-        R = global_basis @ local_basis.T  # rotation matrix from local to world frame
-        t = g0 - R @ p0  # translation vector from local to world frame
-        
+
+        p0, p1, p2 = np.asarray(local_points, dtype=float)
+        g0, g1, g2 = np.asarray(global_points, dtype=float)
+
+        # +X points away from the -X reference point
+        local_x = p0 - p1
+        world_x = g0 - g1
+
+        # +Y points towards the +Y reference point
+        local_y = p2 - p0
+        world_y = g2 - g0
+
+        # Build orthonormal frames
+        local_basis = cls.triad(local_x, local_y)
+        world_basis = cls.triad(world_x, world_y)
+
+        # Mazzer frame -> UR5/world frame
+        R = world_basis @ local_basis.T
+
+        # Mazzer origin -> UR5/world
+        t = g0
+
         return cls(R, t)
     
     def inverse(self):
@@ -281,9 +295,7 @@ def convert_mazzer_frame_using_mazzer_tip(point, offset=(0, 0, 0),  local_task_a
     point = np.asarray(point, float)
     return (MAZZER
             @ Pose(np.eye(3), point) # rotate 6th axis to stop me colliding with shit
-
-            @ Pose(Pose.rotation_matrix((ROTATION_OFFSET_MAZZER), "x"), (0, 0, 0))
-            @ Pose(Pose.rotation_z_frame(local_task_axis),(0, 0, 0)) 
+            @ Pose(Pose.rotation_matrix(np.pi, 'y'), (0, 0, 0)) # rotate z axis to point downwards so that the lever has a coordinate frame that is aligned with the robot
 
             @ Pose(np.eye(3), offset)
             @ MAZZER_TIP.convertto_tcp())
@@ -298,6 +310,7 @@ def convert_mazzer_scale_frame_using_mazzer_tip(point, offset=(0, 0, 0), standof
             @ Pose(Pose.rotation_matrix(np.pi, 'x'), (0, 0, 0)) # rotate z axis to point downwards so that the lever has a coordinate frame that is aligned with the robot
             @ Pose(np.eye(3), (0, 0, -standoff))
             @ MAZZER_TIP.convertto_tcp())
+    
 def convert_mazzer_scale_frame_using_rancilio_adapter_bearing(point, offset=(0, 0, 0)):
     """
         plant a frame on the lever at -180 flipping the axis so its pointing down, 
@@ -446,6 +459,7 @@ APPROACH_POINT_PLACE_BASKET_ON_SCALES = CartesianPoint(
     frame="mazzer scale",
     pose= convert_mazzer_scale_frame_using_rancilio_adapter_bearing(ADDAPTER_BEARING_LOCATION, offset=OFFSET_BASKET_APPROACH)
 )
+print(convert_mazzer_scale_frame_using_rancilio_adapter_bearing(ADDAPTER_BEARING_LOCATION).mat)
 PLACE_BASKET_ON_SCALES = CartesianPoint(
     name="Approach point for placing basket on scales",
     description="point for robot 3 to approach the scales with the basket",
@@ -454,43 +468,24 @@ PLACE_BASKET_ON_SCALES = CartesianPoint(
 
 #################### Mazzer ####################
 
-key26_world = MAZZER.convert_to_world(np.array(TURN_ON_BUTTON_MAZZER))   # key 26 = on button
-key25_world = MAZZER.convert_to_world(np.array(TURN_OFF_BUTTON_MAZZER))  # key 25 = off button
-
-t = 100
-key_synthetic_world = key26_world + np.array([0, 0, t])
-
-button_axis_world = Pose.unit_vector(key25_world - key26_world)  # on -> off
-up_axis_world     = Pose.unit_vector(key_synthetic_world - key26_world)
-push_z_world       = Pose.unit_vector(np.cross(button_axis_world, up_axis_world))
-
-
-origin_world = MAZZER.convert_to_world(np.array([0.0, 0.0, 0.0]))
-push_z_local = (MAZZER.convert_world_to_local_point(origin_world + push_z_world)
-                - MAZZER.convert_world_to_local_point(origin_world))
-
-button_axis_local = Pose.unit_vector(np.array(TURN_OFF_BUTTON_MAZZER) - np.array(TURN_ON_BUTTON_MAZZER))  # already local, no conversion needed
-
-
-MAZZER_PUSH_BUTTON_AXIS_APPROACH = tuple(-push_z_local)
 
 APPROACH_POINT_MAZZER_TURN_ON = CartesianPoint(
     name="approach_point_mazzer_turn_on",
     description="Approach point for turning on the mazzer",
     frame="mazzer",
-    pose= convert_mazzer_frame_using_mazzer_tip(TURN_ON_BUTTON_MAZZER,local_task_axis=MAZZER_PUSH_BUTTON_AXIS_APPROACH)
+    pose= convert_mazzer_frame_using_mazzer_tip(TURN_ON_BUTTON_MAZZER,local_task_axis=(0,0,-1))
 )
 TURN_ON_MAZZER = CartesianPoint(
     name="Mazzer_turn_on",
     description="point for robot 3 to turn on the mazzer",
     frame="mazzer",
-    pose= convert_mazzer_frame_using_mazzer_tip(TURN_ON_BUTTON_MAZZER, local_task_axis=MAZZER_PUSH_BUTTON_AXIS_APPROACH)
+    pose= convert_mazzer_frame_using_mazzer_tip(TURN_ON_BUTTON_MAZZER, local_task_axis=(0,0,-1))
 )
 TURN_OFF_MAZZER = CartesianPoint(
     name="Mazzer_turn_off",
     description="point for robot 3 to turn off the mazzer",
     frame="mazzer",
-    pose= convert_mazzer_frame_using_mazzer_tip(TURN_OFF_BUTTON_MAZZER, local_task_axis=MAZZER_PUSH_BUTTON_AXIS_APPROACH)
+    pose= convert_mazzer_frame_using_mazzer_tip(TURN_OFF_BUTTON_MAZZER, local_task_axis=(0,0,-1))
 )
 
 #################### Cup_despense ####################
