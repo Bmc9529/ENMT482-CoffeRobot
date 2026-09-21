@@ -122,18 +122,6 @@ class Pose:
 
         return cls(final_rotation_matrix, world_origin)
 
-    @classmethod
-    def rotation_z_frame(cls, task_direction, axis_guess = (1,0,0)):
-        """Create a rotation matrix that aligns the z-axis with the given task direction."""
-        task_direction = cls.unit_vector(task_direction)
-
-        axis_guess = np.asarray(axis_guess, float)
-        if abs(np.dot(axis_guess, task_direction)) > 0.99:
-            axis_guess = np.array([0.0, 1.0, 0.0]) # if the axis are the same choose a new one 
-
-        first_axis = cls.unit_vector(axis_guess - np.dot(axis_guess, task_direction) * task_direction) 
-        return np.column_stack((first_axis, np.cross(task_direction, first_axis), task_direction))
-
     
     @classmethod
     def find_frame_from_three_points(cls, local_points, global_points):
@@ -209,7 +197,7 @@ CUP = Pose.from_2_points(
     world_point=(-680.4,	-80.6,	213.2),
     local_point = (0,	142,	90),
     known_axis = 'y',
-    known_angle = np.radians(-90) # flipped clockwise about the y axis 
+    known_angle = np.radians(-90) 
 )
 COFFEE_MACHINE = Pose.from_2_points(
     world_origin = (-411.3,	-480.2,	348),
@@ -259,6 +247,7 @@ OFFSET_BASKET_PLACE = (-5, 0, 0)
 ROTATION_OFFSET_MAZZER = -np.pi/4
 TURN_ON_BUTTON_MAZZER = (89.6,	-189.5,	-143)   # key 26 (robot 3)
 TURN_OFF_BUTTON_MAZZER = (93.3,	-183,	-159.5)   # key 25 (robot 3)
+
 MAZZER_LEVER = (78.3,	-134.5,	-80.9)
 
 MAZZER_BUTTON_PRESS_DEPTH = 0  # mm pushed in along the button normal (negative standoff)
@@ -297,7 +286,7 @@ RANCILIO_SCALE_LOCATION = (31.5,	-59.53,	-15)
 
 
 ## converting coordinates
-def convert_mazzer_frame_using_mazzer_tip(point, offset=(0, 0, 0),  local_task_axis = (0,0,0)):
+def convert_mazzer_frame_using_mazzer_tip(point, offset=(0, 0, 0)):
     """
         Builds a set of orthonormal axis on the button of the mazzer, 
         with the z axis pointing in the direction of the button push,  
@@ -306,7 +295,7 @@ def convert_mazzer_frame_using_mazzer_tip(point, offset=(0, 0, 0),  local_task_a
     point = np.asarray(point, float)
     return (MAZZER
             @ Pose(np.eye(3), point) # rotate 6th axis to stop me colliding with shit
-            @ Pose(Pose.rotation_matrix(np.pi, 'y'), (0, 0, 0)) # rotate z axis to point downwards so that the lever has a coordinate frame that is aligned with the robot
+            @ Pose(Pose.rotation_matrix(-2*np.pi/3, 'y'), (0, 0, 0)) # rotate z axis to point downwards so that the lever has a coordinate frame that is aligned with the robot
 
             @ Pose(np.eye(3), offset)
             @ MAZZER_TIP.convertto_tcp())
@@ -347,6 +336,7 @@ def convert_cup_frame_using_mazzer_tip(point, offset=(0, 0, 0), standoff=0.0):
             @ Pose(Pose.rotation_matrix((ROTATION_OFFSET_CUP_DISPENSER), "y"), (0, 0, 0)) # rotate 6th axis to stop me colliding with shit
             @ Pose(np.eye(3), (0, standoff, 0))
             @ MAZZER_TIP.convertto_tcp())   
+    
 def convert_cup_frame_using_cup_tool_open(point, offset=(0, 0, 0)):
     point = np.asarray(point, float)
     return (
@@ -510,19 +500,19 @@ APPROACH_POINT_MAZZER_TURN_ON = CartesianPoint(
     name="approach_point_mazzer_turn_on",
     description="Approach point for turning on the mazzer",
     frame="mazzer",
-    pose= convert_mazzer_frame_using_mazzer_tip(TURN_ON_BUTTON_MAZZER,local_task_axis=(0,0,-1))
+    pose= convert_mazzer_frame_using_mazzer_tip(TURN_ON_BUTTON_MAZZER)
 )
 TURN_ON_MAZZER = CartesianPoint(
     name="Mazzer_turn_on",
     description="point for robot 3 to turn on the mazzer",
     frame="mazzer",
-    pose= convert_mazzer_frame_using_mazzer_tip(TURN_ON_BUTTON_MAZZER, local_task_axis=(0,0,-1))
+    pose= convert_mazzer_frame_using_mazzer_tip(TURN_ON_BUTTON_MAZZER)
 )
 TURN_OFF_MAZZER = CartesianPoint(
     name="Mazzer_turn_off",
     description="point for robot 3 to turn off the mazzer",
     frame="mazzer",
-    pose= convert_mazzer_frame_using_mazzer_tip(TURN_OFF_BUTTON_MAZZER, local_task_axis=(0,0,-1))
+    pose= convert_mazzer_frame_using_mazzer_tip(TURN_OFF_BUTTON_MAZZER)
 )
 
 #################### Cup_despense ####################
