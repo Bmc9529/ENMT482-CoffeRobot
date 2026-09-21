@@ -208,12 +208,13 @@ MAZZER = Pose.find_frame_from_three_points(
 CUP = Pose.from_2_points(
     world_origin = (-589.3,	-221.8,	212.9),
     world_point=(-680.4,	-80.6,	213.2),
+    local_origin = (0, 0, 0),
     local_point = (0,	142,	90),
     known_axis = 'y',
     known_axis_angle = np.deg2rad(-90) # flipped clockwise about the y axis 
 )
 
-COFFEE_MACHINE = Pose.from_2_points(
+RANCILIO_FRAME = Pose.from_2_points(
     world_origin = (-411.3,	-480.2,	348),
     world_point = (-600.5,	-370.8,	348),
     local_origin = (0, 0, 0),
@@ -223,8 +224,8 @@ COFFEE_MACHINE = Pose.from_2_points(
 
 )
 
-COFFEE_MACHINE_SCALE = Pose.from_2_points(
-    world_origin= (-385.,	-330.2,	41.7),
+RANCILIO_SCALE_FRAME = Pose.from_2_points(
+    world_origin=(-385.8, -330.2, 41.7),
     world_point=(-418.2,	-311.2,	41.5),
     local_origin=(0, 0, 0), # origin of the mazzerscale frame in the local frame
     local_point=(0, -38, 0),
@@ -232,14 +233,38 @@ COFFEE_MACHINE_SCALE = Pose.from_2_points(
     known_axis_angle=np.radians(0) # no rotatation about the z axis, correctly aligned with the global frame
 )
 
-COFFEE_MACHINE_SCALE = Pose.from_2_points(
-    world_origin= (-385.,	-330.2,	41.7),
-    world_point=(-418.2,	-311.2,	41.5),
-    local_origin=(0, 0, 0), # origin of the mazzerscale frame in the local frame
-    local_point=(0, -38, 0),
+PUQ = Pose.from_2_points(
+    world_origin=(384.8, 84.4, 270.9),
+    world_point=(344.7, 124.4, 270.9),
+    local_origin=(0, 0, 0),
+    local_point=(0, -56.38, 0),
     known_axis='z',
-    known_axis_angle=np.radians(0) # no rotatation about the z axis, correctly aligned with the global frame
+    known_axis_angle=np.radians(0)
 )
+
+WDT = Pose.from_2_points(
+    world_origin=(590.3, -98.7, 86),
+    world_point=(482.1, -98.7, 37.3),
+    local_origin=(0, 0, 0),
+    local_point=(108, 0, -42.3),
+    known_axis='z',
+    known_axis_angle=np.radians(0)
+)
+
+RANCILIO_TOOL_CLEANER = Pose.from_2_points(
+    world_origin=(-150.8, -549.1, 179),
+    world_point=(-150.8, -651, 198),
+    local_origin=(0, 0, 0),
+    local_point=(0, -101.7, 17.3),
+    known_axis='z',
+    known_axis_angle=np.radians(0)
+)
+
+# Backward-compatible names used by the existing coordinate converters.
+COFFEE_MACHINE = RANCILIO_FRAME
+COFFEE_MACHINE_SCALE = RANCILIO_SCALE_FRAME
+
+
 
 
 
