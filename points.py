@@ -216,13 +216,13 @@ COFFEE_MACHINE_SCALE = Pose.from_2_points(
 )
 
 WDT_SCALE = Pose.from_2_points(
-    world_origin= (590.3,	-98.7,	86) #spreadsheet 14
-    world_point= (482.1,	-98.7,	37.3) # 15
-    local_origin=(0, 0, 0), # origin of the mazzerscale frame in the local frame
-    local_point=(0, -38, 0),
-
+    world_origin= (590.3,	-98.7,	86), #spreadsheet 14
+    world_point= (482.1,	-98.7,	37.3), # 15
+    local_origin=(0, 0, 0), # origin of the WDT frame in the local frame
+    local_point=(108,	0,	-42.3), #45
+    known_axis='y',
+    known_angle=np.radians(0) #ben fix from our discussion about this last night
 )
-
 
 # RANCILIO = 1
 # PUQ = 2
@@ -288,6 +288,12 @@ PLACE_CUP_ON_MACHINE_FINISHED = (10,6,-130)
 
 
 RANCILIO_SCALE_LOCATION = (31.5,	-59.53,	-15)
+
+
+# WDT stuff
+WDT_OFFSET = 0
+WDT_STANDOFF = 0
+WDT_LOCATION = (0,0,0)
 
 
 
@@ -781,4 +787,16 @@ APPROACH_POINT_WDT = JointPoint(
     name="WDT",
     description="RHS of the table coffee machine tasks",
     joints_deg = [7.241466, -79.465476, -143.908451, -136.626074, -82.758534, 141.742146]
+)
+
+PLACE_BASKET_ON_WDT = CartesianPoint(
+    name="place_basket_on_WDT",
+    description="point for robot 3 to press down and lock the rancilio scale",
+    frame="WDT scale",
+    pose= convert_wdt_frame_using_rancilio(
+        point=WDT_LOCATION,
+        #standoff=WDT_STANDOFF,
+        offset=(WDT_OFFSET, 0, 0),
+        )
+
 )

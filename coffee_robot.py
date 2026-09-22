@@ -184,6 +184,8 @@ class CoffeeRobot:
         time.sleep(1)
         self.robot.MoveJ(APPROACH_POINT_WDT.joints_deg, blocking=True)
         time.sleep(1)
+        time.sleep(1)
+        self.robot.MoveL(PLACE_BASKET_ON_WDT.pose.mat, blocking=True)
 
 
     def pull_coffee_grounds_out_of_mazzer(self):
