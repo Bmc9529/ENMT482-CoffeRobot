@@ -31,7 +31,10 @@ class CoffeeRobot:
                 frame.setVisible(False)
 
     def delete_frames(self):
-        pass
+        for frame_name, frame_pose in FRAMES.items():
+            frame = self.rdk.Item(frame_name, ITEM_TYPE_FRAME)
+            if frame.Valid():
+                self.rdk.Delete(frame)
 
     
     def reset(self):
