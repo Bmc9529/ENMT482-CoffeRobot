@@ -14,6 +14,25 @@ class CoffeeRobot:
         self.testing_mode = False
 
     ##### Robot Functions #####
+
+    def show_frames(self):
+        for frame_name, frame_pose in FRAMES.items():
+            frame = self.rdk.Item(frame_name, ITEM_TYPE_FRAME)
+            if not frame.Valid():
+                frame = self.rdk.AddFrame(frame_name)
+            frame.setPose(Mat(frame_pose.get_homogenous_matrix().tolist()))
+            frame.setVisible(True)
+            
+
+    def hide_frames(self):
+        for frame_name, frame_pose in FRAMES.items():
+            frame = self.rdk.Item(frame_name, ITEM_TYPE_FRAME)
+            if frame.Valid():
+                frame.setVisible(False)
+
+    def delete_frames(self):
+        pass
+
     
     def reset(self):
         program = self.rdk.Item("Reset_Simulation_R", ITEM_TYPE_PROGRAM)

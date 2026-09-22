@@ -150,8 +150,8 @@ class Pose:
         g0, g1, g2 = np.asarray(global_points, dtype=float)
 
         # +X points away from the -X reference point
-        local_x = p0 - p1
-        world_x = g0 - g1
+        local_x = p1 - p0
+        world_x = g1 - g0
 
         # +Y points towards the +Y reference point
         local_y = p2 - p0
@@ -198,7 +198,6 @@ MAZZER_SCALE = Pose.from_2_points(
     known_axis='z',
     known_axis_angle=np.deg2rad(0) # no rotatation about the z axis, correctly aligned with the global frame
 )
-
 
 MAZZER = Pose.find_frame_from_three_points(
     local_points=[(0, 0, 0), (-61.73, 0, 0), (0,290.83,0)], # key 21 22 23
@@ -259,6 +258,15 @@ RANCILIO_TOOL_CLEANER = Pose.from_2_points(
     known_axis='z',
     known_axis_angle=np.radians(0)
 )
+
+FRAMES = {"Mazzer Scale frame":MAZZER_SCALE, 
+          "Mazzer frame":MAZZER, 
+          "Cup Station frame":CUP, 
+          "Coffee Machine frame":RANCILIO_FRAME, 
+          "Coffee Machine Scale frame":RANCILIO_SCALE_FRAME, 
+          "Puck Stamper frame":PUQ, 
+          "Coffee Distributer frame":WDT, 
+          "Tool Cleaning frame":RANCILIO_TOOL_CLEANER}
 
 # Backward-compatible names used by the existing coordinate converters.
 COFFEE_MACHINE = RANCILIO_FRAME
