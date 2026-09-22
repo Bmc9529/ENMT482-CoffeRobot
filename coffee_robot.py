@@ -111,7 +111,9 @@ class CoffeeRobot:
         Collect the cup
         """
         # self.tools.cup_tool_attach_l_ati()
-        self.linear_move_verbose(PICK_UP_CUP_OFFSET)
+        self.move_to_joint_position_verbose(INTERMEDIATE_WAYPOINT_CUP_TASKS_CORRECT)
+        # self.move_to_joint_position_verbose(INTERMEDIATE_WAYPOINT_CUP_TASKS_CORRECT_2)
+        # self.linear_move_verbose(PICK_UP_CUP_OFFSET)
         self.tools.cup_tool_open_ur5()
         time.sleep(1)
         self.linear_move_verbose(APPRAOCH_POINT_PICK_UP_CUP)
@@ -126,10 +128,11 @@ class CoffeeRobot:
         Assumes collect cup is ran beforehand
         """
         # self.robot.MoveJ(APPRAOCH_POINT_REMOVE_CUP.pose.mat, blocking=True)
+        # self.move_to_joint_position_verbose(INTERMEDIATE_WAYPOINT_COFFEE_MACHINE_WITH_CUP)
         self.linear_move_verbose(APPROACH_POINT_PLACE_CUP_AT_MACHINE)
-        time.sleep(1)
+        # time.sleep(1)
         self.tools.cup_tool_open_ur5()
-        time.sleep(1)
+        # time.sleep(1)
         self.linear_move_verbose(FINAL_POINT_PLACE_CUP_AT_MACHINE)
 
     def unlock_scales_rancilio(self):
@@ -137,34 +140,25 @@ class CoffeeRobot:
         Unlock the scales on the coffee machine.
         """
 
-        self.linear_move_verbose(FINAL_POINT_PLACE_CUP_AT_MACHINE) #Starting point after finishing placing the cup
-        # self.tools.mazzer_tool_attach_r_ati()
-
-        # self.robot.MoveJ(INTERMEDIATE_WAYPOINT_HOME_TASKS_PREP_PUCK.joints_deg, blocking=True)
+        # self.linear_move_verbose(FINAL_POINT_PLACE_CUP_AT_MACHINE) #Starting point after finishing placing the cup
+        self.move_to_joint_position_verbose(INTERMEDIATE_WAYPOINT_COFFEE_MACHINE)
         self.linear_move_verbose(APPROACH_POINT_UNLOCK_RANCILIO_SCALES)
         self.linear_move_verbose(RANCILIO_SWITCH_SCALE_ON_RIGHT_SIDE)
         self.linear_move_verbose(UNLOCK_RIGTH_RANCILIO_SCALE)
         self.linear_move_verbose(TURN_ON_RANCILIO_SCALE_PRESS_DOWN)
         self.linear_move_verbose(TURN_ON_RANCILIO_SCALE_FINISH)
-        # self.robot.MoveJ(INTERMEDIATE_WAYPOINT_HOME_TASKS_PREP_PUCK.joints_deg, blocking=True)
+
     def lock_scales_rancilio(self):
         """
         Lock the scales on the coffee machine.
         """
-        self.robot.MoveJ(INTERMEDIATE_WAYPOINT_COFFEE_MACHINE.joints_deg, blocking=True)
-        time.sleep(1)
-        self.robot.MoveJ(APPROACH_POINT_COFFEE_MACHINE.joints_deg, blocking=True)
-        time.sleep(1)
-        self.robot.MoveL(APPROACH_POINT_LOCK_RANCILIO_SCALES.pose.mat, blocking=True)
-        time.sleep(1)
-        self.robot.MoveL(LOCK_SCALE_RANCILIO_START.pose.mat, blocking=True)
-        time.sleep(1)
-        self.robot.MoveL(LOCK_SCALE_RANCILIO.pose.mat, blocking=True)
-        time.sleep(1)
-        self.robot.MoveL(TURN_OFF_RANCILIO_SCALE_PRESS_DOWN.pose.mat, blocking=True)
-        time.sleep(1)
-        self.robot.MoveL(APPROACH_POINT_LOCK_RANCILIO_SCALES_FINISHED.pose.mat, blocking=True)
-        time.sleep(1)
+        self.move_to_joint_position_verbose(INTERMEDIATE_WAYPOINT_COFFEE_MACHINE)
+        self.move_to_joint_position_verbose(APPROACH_POINT_COFFEE_MACHINE)
+        self.linear_move_verbose(APPROACH_POINT_LOCK_RANCILIO_SCALES)
+        self.linear_move_verbose(LOCK_SCALE_RANCILIO_START)
+        self.linear_move_verbose(LOCK_SCALE_RANCILIO)
+        self.linear_move_verbose(TURN_OFF_RANCILIO_SCALE_PRESS_DOWN)
+        self.linear_move_verbose(APPROACH_POINT_LOCK_RANCILIO_SCALES_FINISHED)
     def place_rancilio_in_WDT(self):
 
         ############# got to the endpoint of the rancilio t

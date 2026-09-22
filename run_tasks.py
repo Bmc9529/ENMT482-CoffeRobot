@@ -18,14 +18,23 @@ if __name__ == "__main__":
     robot.reset()
     # robot.tools.cup_tool_attach_l_ati()
 
+    # robot.tools.mazzer_tool_attach_r_ati()
 
     ######################## Different robot commands ############################
     # robot.tools.cup_tool_attach_l_ati()
     # robot.tools.mazzer_tool_attach_r_ati()
     # robot.lock_scales_mazzer()
-    robot.tools.rancilio_tool_attach_r_ati()
+    # robot.turn_mazzer_on()
+    # robot.turn_mazzer_off()
 
-    robot.place_basket_on_scales()
+    # robot.unlock_scales_mazzer()
+    # robot.unlock_scales_rancilio()
+
+    robot.tools.cup_tool_attach_l_ati()
+    robot.collect_cup()
+    robot.place_cup()
+
+    # robot.place_basket_on_scales()
     #robot.turn_mazzer_off()
     # robot.lock_scales_mazzer()
     # robot.dispense_cup()
