@@ -797,23 +797,18 @@ INTERMEDIATE_WAYPOINT_HOME_TASKS_PREP_PUCK = JointPoint(
     joints_deg=[-2.456160, -64.231169, -137.782253, -68.068356, 90.469892, 17.744838]
 )
 
-INTERMEDIATE_WAYPOINT_CUP_TASKS_CORRECT = JointPoint(
+INTERMEDIATE_WAYPOINT_CUP_TASKS = JointPoint(
     name="Cup workstation intermediate waypoint",
     description="Joint intermediate waypoint for cup workstation tasks CORRECT VERSION",
     joints_deg=[37.852426, -117.965374, 137.662267, -18.791429, -225.989447, -221.812885]
 )
 
-INTERMEDIATE_WAYPOINT_CUP_TASKS_CORRECT_2 = JointPoint(
-    name="Cup workstation intermediate waypoint",
-    description="Joint intermediate waypoint for cup workstation tasks CORRECT VERSION",
-    joints_deg=[-5.904579, -116.935979, -218.272325, -26.431667, 74.699863, -218.627043]
-)
 
-INTERMEDIATE_WAYPOINT_CUP_TASKS= JointPoint(
-    name="Cup workstation intermediate waypoint",
-    description="Joint intermediate waypoint for cup workstation tasks",
-    joints_deg=[6.911193, -66.851663, 131.360934, -244.873534, -97.418990, -39.830216]
-)
+# INTERMEDIATE_WAYPOINT_CUP_TASKS= JointPoint(
+#     name="Cup workstation intermediate waypoint",
+#     description="Joint intermediate waypoint for cup workstation tasks",
+#     joints_deg=[6.911193, -66.851663, 131.360934, -244.873534, -97.418990, -39.830216]
+# )
 
 INTERMEDIATE_WAYPOINT_COFFEE_MACHINE_WITH_CUP = JointPoint(
     name="coffee_machine",
@@ -833,6 +828,12 @@ APPROACH_POINT_COFFEE_MACHINE = JointPoint(
     description="RHS of the table coffee machine tasks",
     # joints_deg= [24.562603, -74.962125, 103.386256, -118.424131, -90.000000, -65.437397] # Left hand mode
     joints_deg = [-133.464477, -102.219381, -107.930860, -60.288521, 90.000000, -53.682439]
+)
+
+APPROACH_POINT_CUP_DISPENSE = JointPoint(
+    name="cup_dispense",
+    description="approach point for dispensing the cup",
+    joints_deg = [6.817177, -93.118161, 119.047994, -25.984985, -263.182826, -266.876560]
 )
 
 

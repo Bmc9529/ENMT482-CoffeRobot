@@ -28,12 +28,22 @@ if __name__ == "__main__":
     # robot.turn_mazzer_off()
 
     # robot.unlock_scales_mazzer()
+    
+
+
+    ##################################### 2 girls one Cup stuff #####################################
+    robot.tools.mazzer_tool_attach_l_ati()
+    robot.dispense_cup()
+
+
+    # robot.tools.cup_tool_attach_l_ati()
+    # robot.collect_cup()
+    # robot.place_cup()
+
+    # robot.tools.mazzer_tool_attach_r_ati()
     # robot.unlock_scales_rancilio()
 
-    robot.tools.cup_tool_attach_l_ati()
-    robot.collect_cup()
-    robot.place_cup()
-
+    ################################# Other Stuff ######################################
     # robot.place_basket_on_scales()
     #robot.turn_mazzer_off()
     # robot.lock_scales_mazzer()

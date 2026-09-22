@@ -96,24 +96,18 @@ class CoffeeRobot:
         """
         Dispense cup
         """
-        
-        self.tools.mazzer_tool_attach_l_ati()
-        time.sleep(1)
         self.move_to_joint_position_verbose(INTERMEDIATE_WAYPOINT_CUP_TASKS)
+        self.move_to_joint_position_verbose(APPROACH_POINT_CUP_DISPENSE)
         self.linear_move_verbose(SHUT_POSITION_CUP_DISPENSER)
         self.linear_move_verbose(OPEN_POSITION_CUP_DISPENSER)
         self.linear_move_verbose(SHUT_POSITION_CUP_DISPENSER)
-        self.linear_move_verbose(APPROACH_POINT_DISPENSE_CUP)
-        self.tools.mazzer_tool_detach_l_ati()
-        
+        self.linear_move_verbose(APPROACH_POINT_DISPENSE_CUP)        
     def collect_cup(self):
         """
         Collect the cup
         """
         # self.tools.cup_tool_attach_l_ati()
-        self.move_to_joint_position_verbose(INTERMEDIATE_WAYPOINT_CUP_TASKS_CORRECT)
-        # self.move_to_joint_position_verbose(INTERMEDIATE_WAYPOINT_CUP_TASKS_CORRECT_2)
-        # self.linear_move_verbose(PICK_UP_CUP_OFFSET)
+        self.move_to_joint_position_verbose(INTERMEDIATE_WAYPOINT_CUP_TASKS)
         self.tools.cup_tool_open_ur5()
         time.sleep(1)
         self.linear_move_verbose(APPRAOCH_POINT_PICK_UP_CUP)
