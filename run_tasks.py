@@ -6,44 +6,47 @@ from robodk.robolink import *
 import robodk.robomath as rm
 
 
-
+############# 
+#RUNMODE_SIMULATE
+#RUNMODE_RUN_ROBOT
 robot = CoffeeRobot(run_mode=RUNMODE_SIMULATE)
+
+
 if __name__ == "__main__":
     #remove tool and reset the postion of the robot
+    print("starting tasks...")
     robot.reset()
     # robot.tools.cup_tool_attach_l_ati()
 
 
     ######################## Different robot commands ############################
-    # robot.place_basket_on_scales()
-    # robot.turn_mazzer_on()
-    #robot.dispense_cup()
-    # robot.collect_cup()
-    # robot.place_cup()
-    # robot.tools.mazzer_tool_attach_r_ati() #for unlocking the rancilio scales
-    # robot.unlock_scales_mazzer()
-
-    # robot.unlock_scales_rancilio()
-    # robot.lock_scales_rancilio()
-
+    # robot.tools.cup_tool_attach_l_ati()
+    # robot.tools.mazzer_tool_attach_r_ati()
+    # robot.lock_scales_mazzer()
     robot.tools.rancilio_tool_attach_r_ati()
-    robot.tools.wdt_open()
-    robot.place_rancilio_in_WDT()
+
+    robot.place_basket_on_scales()
+    #robot.turn_mazzer_off()
+    # robot.lock_scales_mazzer()
+    # robot.dispense_cup()
+# 
+
+"""
+use this 
+>>> cd "apps\RoboDK\Python-Embedded"
+
+then
+>>> python {filepath}
+
+Use this to run multiple tasks
+>>> tasks = {
+    "cup": robot.run_cup_task,
+    "reset": robot.reset,
+    "home": robot.move_home,
+    "collect": robot.collect_cup,
+    "dispense": robot.dispense_coffee,
+}
+>>> tasks["collect"]()
 
 
-
-    # use this 
-    # cd "apps\RoboDK\Python-Embedded"
-    #then 
-    # python filepath 
-
-    # Use this to run multiple tasks
-    # tasks = {
-    #     "cup": robot.run_cup_task,
-    #     "reset": robot.reset,
-    #     "home": robot.move_home,
-    #     "collect": robot.collect_cup,
-    #     "dispense": robot.dispense_coffee,
-    # }
-
-    # tasks["collect"]()
+"""
