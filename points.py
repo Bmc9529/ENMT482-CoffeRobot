@@ -118,27 +118,16 @@ class Pose:
 
         intermidiate_local_difference = known_rotation @ local_difference
 
-        # axis_index = {"x": 0, "y": 1, "z": 2}[known_axis.lower()] #gets numercial value for axis
-        # numerator = (axis_index + 2) % 3
-        # denominator = (axis_index + 1) % 3
-
-        # cross = np.cross(intermidiate_local_difference, world_difference)
-        # dot = np.dot(intermidiate_local_difference, world_difference)
-
-        # angle = np.arctan2(np.linalg.norm(cross), dot)
-        # residual_rotation = cls.rotation_matrix(-angle, known_axis)
-
         cross = np.cross(intermidiate_local_difference, world_difference)
         dot = np.dot(intermidiate_local_difference, world_difference)
 
+        #intermidiate_axis
         axis_index = {"x": 0, "y": 1, "z": 2}[known_axis.lower()]
-
         signed_cross = cross[axis_index]
 
         angle = np.arctan2(signed_cross, dot)
 
         residual_rotation = cls.rotation_matrix(angle, known_axis)
-
         final_rotation_matrix = residual_rotation @ known_rotation        
         return cls(final_rotation_matrix, world_origin)
 
