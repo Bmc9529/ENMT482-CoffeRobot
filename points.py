@@ -121,7 +121,14 @@ class Pose:
         cross = np.cross(intermidiate_local_difference, world_difference)
         dot = np.dot(intermidiate_local_difference, world_difference)
 
-        #intermidiate_axis
+        #fix
+        if known_axis.lower() == 'y':
+            # In this case the "z" axis is of the intermediate which now matches the {UR}, ignore the y which was an initial rotation about
+            known_axis = 'z'
+        elif known_axis.lower() == 'z':
+            #in this case its z of {UR} and the tool, as there would be 0 rotation
+            known_axis = 'z'
+        #intermidiate_axis 
         axis_index = {"x": 0, "y": 1, "z": 2}[known_axis.lower()]
         signed_cross = cross[axis_index]
 
