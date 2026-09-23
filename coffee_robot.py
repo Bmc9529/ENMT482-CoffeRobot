@@ -191,7 +191,9 @@ class CoffeeRobot:
         self.linear_move_verbose(PLACE_BASKET_ON_SCALES)
         self.tools.student_tool_detach()
         time.sleep(1)
-        self.linear_move_verbose(APPROACH_POINT_PLACE_BASKET_ON_SCALES)
+        self.linear_move_verbose(MOVE_TCP_FROM_BASKET_ON_SCALES)
+        time.sleep(1)
+        self.move_to_joint_position_verbose(INTERMEDIATE_BACKUP_POINT_PLACE_BASKET_ON_SCALES)
         self.move_to_joint_position_verbose(INTERMEDIATE_APPROACH_POINT_PLACE_BASKET_ON_SCALES)
 
     ##### END Tasks

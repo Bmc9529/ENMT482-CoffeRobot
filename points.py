@@ -299,6 +299,7 @@ ADDAPTER_BEARING_LOCATION = (-12.2,	-18.8,	15)
 
 OFFSET_BASKET_APPROACH = (20, 0, 0)
 OFFSET_BASKET_PLACE = (-5, 0, 0)
+OFFSET_BASKET_PLACED_MOVEAWAY = (-5,0,-15)
 #MAZZER
 ROTATION_OFFSET_MAZZER = -np.pi/4
 TURN_ON_BUTTON_MAZZER = (89.6,	-189.5,	-143)   # key 26 (robot 3)
@@ -535,6 +536,22 @@ PLACE_BASKET_ON_SCALES = CartesianPoint(
     description="Cartesian placement point where the basket is set on the Mazzer scales",
     frame="mazzer scale",
     pose= convert_mazzer_scale_frame_using_rancilio_adapter_bearing(ADDAPTER_BEARING_LOCATION, offset=OFFSET_BASKET_PLACE))
+
+
+MOVE_TCP_FROM_BASKET_ON_SCALES = CartesianPoint(
+    name="Move awy from tool on scales",
+    description="Relative move from the basket placement to get TCP out of the way",
+    frame="mazzer scale",
+    pose= convert_mazzer_scale_frame_using_rancilio_adapter_bearing(ADDAPTER_BEARING_LOCATION, offset=OFFSET_BASKET_PLACED_MOVEAWAY))
+
+INTERMEDIATE_BACKUP_POINT_PLACE_BASKET_ON_SCALES = JointPoint(
+    name="Basket Placed move away",
+    description="Basket has been placed, a linear move backwards has occured now we joint move out of the area",
+    joints_deg=[-1.910000, -91.760000, -129.980000, -125.150000, -31.460000, 140.360000]
+)
+
+
+
 
 #################### Mazzer ####################
 
