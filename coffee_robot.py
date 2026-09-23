@@ -123,7 +123,8 @@ class CoffeeRobot:
         self.linear_move_verbose(SHUT_POSITION_CUP_DISPENSER)
         self.linear_move_verbose(OPEN_POSITION_CUP_DISPENSER)
         self.linear_move_verbose(SHUT_POSITION_CUP_DISPENSER)
-        self.linear_move_verbose(APPROACH_POINT_DISPENSE_CUP)        
+        self.linear_move_verbose(APPROACH_POINT_DISPENSE_CUP)    
+
     def collect_cup(self):
         """
         Collect the cup
@@ -164,6 +165,7 @@ class CoffeeRobot:
         self.linear_move_verbose(TURN_ON_RANCILIO_SCALE_PRESS_DOWN)
         self.linear_move_verbose(TURN_ON_RANCILIO_SCALE_FINISH)
 
+
     def lock_scales_rancilio(self):
         """
         Lock the scales on the coffee machine.
@@ -175,6 +177,7 @@ class CoffeeRobot:
         self.linear_move_verbose(LOCK_SCALE_RANCILIO)
         self.linear_move_verbose(TURN_OFF_RANCILIO_SCALE_PRESS_DOWN)
         self.linear_move_verbose(APPROACH_POINT_LOCK_RANCILIO_SCALES_FINISHED)
+    
     def place_rancilio_in_WDT(self):
 
         ############# got to the endpoint of the rancilio t
@@ -185,6 +188,7 @@ class CoffeeRobot:
         time.sleep(1)
         time.sleep(1)
         self.robot.MoveL(PLACE_BASKET_ON_WDT.pose.mat, blocking=True)
+    
     def clean_basket(self):
         pass
     def tamping_coffee_puck(self):
