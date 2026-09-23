@@ -146,11 +146,15 @@ class CoffeeRobot:
         """
         # self.robot.MoveJ(APPRAOCH_POINT_REMOVE_CUP.pose.mat, blocking=True)
         # self.move_to_joint_position_verbose(INTERMEDIATE_WAYPOINT_COFFEE_MACHINE_WITH_CUP)
+        self.linear_move_verbose(FINAL_POINT_PLACE_CUP_AT_MACHINE) #move to that one point
+
         self.linear_move_verbose(APPROACH_POINT_PLACE_CUP_AT_MACHINE)
         # time.sleep(1)
         self.tools.cup_tool_open_ur5()
         # time.sleep(1)
         self.linear_move_verbose(FINAL_POINT_PLACE_CUP_AT_MACHINE)
+        self.tools.cup_tool_shut_ur5()
+        self.move_to_joint_position_verbose(RETURN_POINT_PLACE_CUP_AT_MACHINE)
 
     def unlock_scales_rancilio(self):
         """

@@ -331,7 +331,7 @@ CENTER_CUP_ON_MACHINE = (0, 0, 0) # offset from the cup dispenser to the center 
 # PLACE CUP ON MACHINE
 CUP_ON_MACHINE_LOCATION = (157.52,	-19,	24.24)
 
-PLACE_CUP_ON_MACHINE = (10,6 ,0)
+PLACE_CUP_ON_MACHINE = (0,0 ,0)
 PLACE_CUP_ON_MACHINE_FINISHED = (10,6,-130)
 
 
@@ -857,6 +857,11 @@ APPROACH_POINT_CUP_DISPENSE = JointPoint(
     joints_deg = [6.817177, -93.118161, 119.047994, -25.984985, -263.182826, -266.876560]
 )
 
+RETURN_POINT_PLACE_CUP_AT_MACHINE = JointPoint (
+    name="cup_dispense",
+    description="approach point for dispensing the cup",
+    joints_deg = [-26.131372, -110.877710, 91.490397, 19.387308, -355.743173, -220.236785]
+)
 
 ################################################## WDT Stuff (ik this breaks the convention of the file but ceebs) ################################
 APPROACH_POINT_WDT = JointPoint(

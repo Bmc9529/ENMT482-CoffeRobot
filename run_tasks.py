@@ -35,11 +35,10 @@ if __name__ == "__main__":
     # robot.dispense_cup()
     # robot.tools.mazzer_tool_detach_l_ati()
     robot.tools.cup_tool_attach_l_ati()
-    robot.collect_cup()
+    # robot.collect_cup()
     robot.place_cup()
-    robot.tools.cup_tool_shut_ur5()
 
-    # robot.tools.cup_tool_detach_l_ati()
+    robot.tools.cup_tool_detach_l_ati()
 
     # robot.tools.cup_tool_attach_l_ati()
     # robot.tools.mazzer_tool_attach_r_ati()
