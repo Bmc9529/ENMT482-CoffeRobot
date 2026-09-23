@@ -118,27 +118,23 @@ class Pose:
 
         intermidiate_local_difference = known_rotation @ local_difference
 
-        # axis_index = {"x": 0, "y": 1, "z": 2}[known_axis.lower()] #gets numercial value for axis
-        # numerator = (axis_index + 2) % 3
-        # denominator = (axis_index + 1) % 3
-
-        # cross = np.cross(intermidiate_local_difference, world_difference)
-        # dot = np.dot(intermidiate_local_difference, world_difference)
-
-        # angle = np.arctan2(np.linalg.norm(cross), dot)
-        # residual_rotation = cls.rotation_matrix(-angle, known_axis)
-
         cross = np.cross(intermidiate_local_difference, world_difference)
         dot = np.dot(intermidiate_local_difference, world_difference)
 
+        #fix
+        if known_axis.lower() == 'y':
+            # In this case the "z" axis is of the intermediate which now matches the {UR}, ignore the y which was an initial rotation about
+            known_axis = 'z'
+        elif known_axis.lower() == 'z':
+            #in this case its z of {UR} and the tool, as there would be 0 rotation
+            known_axis = 'z'
+        #intermidiate_axis 
         axis_index = {"x": 0, "y": 1, "z": 2}[known_axis.lower()]
-
         signed_cross = cross[axis_index]
 
         angle = np.arctan2(signed_cross, dot)
 
         residual_rotation = cls.rotation_matrix(angle, known_axis)
-
         final_rotation_matrix = residual_rotation @ known_rotation        
         return cls(final_rotation_matrix, world_origin)
 
@@ -150,8 +146,8 @@ class Pose:
         g0, g1, g2 = np.asarray(global_points, dtype=float)
 
         # +X points away from the -X reference point
-        local_x = p0 - p1
-        world_x = g0 - g1
+        local_x = p1 - p0
+        world_x = g1 - g0
 
         # +Y points towards the +Y reference point
         local_y = p2 - p0
@@ -198,7 +194,6 @@ MAZZER_SCALE = Pose.from_2_points(
     known_axis='z',
     known_axis_angle=np.deg2rad(0) # no rotatation about the z axis, correctly aligned with the global frame
 )
-
 
 MAZZER = Pose.find_frame_from_three_points(
     local_points=[(0, 0, 0), (-61.73, 0, 0), (0,290.83,0)], # key 21 22 23
@@ -260,6 +255,15 @@ RANCILIO_TOOL_CLEANER = Pose.from_2_points(
     known_axis_angle=np.radians(0)
 )
 
+FRAMES = {"Mazzer Scale frame":MAZZER_SCALE, 
+          "Mazzer frame":MAZZER, 
+          "Cup Station frame":CUP, 
+          "Coffee Machine frame":RANCILIO_FRAME, 
+          "Coffee Machine Scale frame":RANCILIO_SCALE_FRAME, 
+          "Puck Stamper frame":PUQ, 
+          "Coffee Distributer frame":WDT, 
+          "Tool Cleaning frame":RANCILIO_TOOL_CLEANER}
+
 # Backward-compatible names used by the existing coordinate converters.
 COFFEE_MACHINE = RANCILIO_FRAME
 COFFEE_MACHINE_SCALE = RANCILIO_SCALE_FRAME
@@ -291,6 +295,7 @@ ADDAPTER_BEARING_LOCATION = (-12.2,	-18.8,	15)
 
 OFFSET_BASKET_APPROACH = (20, 0, 0)
 OFFSET_BASKET_PLACE = (-5, 0, 0)
+OFFSET_BASKET_PLACED_MOVEAWAY = (-5,0,-15)
 #MAZZER
 ROTATION_OFFSET_MAZZER = -np.pi/4
 
@@ -545,6 +550,22 @@ PLACE_BASKET_ON_SCALES = CartesianPoint(
     description="Cartesian placement point where the basket is set on the Mazzer scales",
     frame="mazzer scale",
     pose= convert_mazzer_scale_frame_using_rancilio_adapter_bearing(ADDAPTER_BEARING_LOCATION, offset=OFFSET_BASKET_PLACE))
+
+
+MOVE_TCP_FROM_BASKET_ON_SCALES = CartesianPoint(
+    name="Move awy from tool on scales",
+    description="Relative move from the basket placement to get TCP out of the way",
+    frame="mazzer scale",
+    pose= convert_mazzer_scale_frame_using_rancilio_adapter_bearing(ADDAPTER_BEARING_LOCATION, offset=OFFSET_BASKET_PLACED_MOVEAWAY))
+
+INTERMEDIATE_BACKUP_POINT_PLACE_BASKET_ON_SCALES = JointPoint(
+    name="Basket Placed move away",
+    description="Basket has been placed, a linear move backwards has occured now we joint move out of the area",
+    joints_deg=[-1.910000, -91.760000, -129.980000, -125.150000, -31.460000, 140.360000]
+)
+
+
+
 
 #################### Mazzer ####################
 

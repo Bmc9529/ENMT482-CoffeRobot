@@ -14,6 +14,28 @@ class CoffeeRobot:
         self.testing_mode = False
 
     ##### Robot Functions #####
+
+    def show_frames(self):
+        for frame_name, frame_pose in FRAMES.items():
+            frame = self.rdk.Item(frame_name, ITEM_TYPE_FRAME)
+            if not frame.Valid():
+                frame = self.rdk.AddFrame(frame_name)
+            frame.setPose(Mat(frame_pose.get_homogenous_matrix().tolist()))
+            frame.setVisible(True)
+            
+
+    def hide_frames(self):
+        for frame_name, frame_pose in FRAMES.items():
+            frame = self.rdk.Item(frame_name, ITEM_TYPE_FRAME)
+            if frame.Valid():
+                frame.setVisible(False)
+
+    def delete_frames(self):
+        for frame_name, frame_pose in FRAMES.items():
+            frame = self.rdk.Item(frame_name, ITEM_TYPE_FRAME)
+            if frame.Valid():
+                self.rdk.Delete(frame)
+
     
     def reset(self):
         program = self.rdk.Item("Reset_Simulation_R", ITEM_TYPE_PROGRAM)
@@ -184,8 +206,8 @@ class CoffeeRobot:
         self.linear_move_verbose(APPROACH_POINT_PLACE_BASKET_ON_SCALES)
         self.linear_move_verbose(PLACE_BASKET_ON_SCALES)
         self.tools.student_tool_detach()
-        time.sleep(1)
-        self.linear_move_verbose(APPROACH_POINT_PLACE_BASKET_ON_SCALES)
+        self.linear_move_verbose(MOVE_TCP_FROM_BASKET_ON_SCALES)
+        self.move_to_joint_position_verbose(INTERMEDIATE_BACKUP_POINT_PLACE_BASKET_ON_SCALES)
         self.move_to_joint_position_verbose(INTERMEDIATE_APPROACH_POINT_PLACE_BASKET_ON_SCALES)
 
     ##### END Tasks

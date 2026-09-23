@@ -11,13 +11,24 @@ import robodk.robomath as rm
 #RUNMODE_RUN_ROBOT
 robot = CoffeeRobot(run_mode=RUNMODE_SIMULATE)
 
+debug = False
 
 if __name__ == "__main__":
     #remove tool and reset the postion of the robot
     print("starting tasks...")
     robot.reset()
-    # robot.tools.cup_tool_attach_l_ati()
 
+    #CAREFUL WITH SHOW FRAMES, ADD SLEEP, NEVER SAVE THE RDK FILE UNLESS DELETE FRAMES HAS BEEN CALLED
+    #MAKE SURE TO ONLY RUN ONE AFTER THE OTHER WITH A SLEEP, DONT FORCE QUIT PYTHON
+    if debug:
+        robot.show_frames()
+        time.sleep(10)
+        # DO NOT DELETE THIS OR COMMENT IT OUT, ADD SLEEP TO SHOWFRAMES IF NEEDED BUT NEVER REMOVE THIS GARBGE COLLECTION
+        robot.delete_frames() 
+        pass
+
+
+    # robot.tools.cup_tool_attach_l_ati()
 
     ######################## Different robot commands ############################
     # robot.tools.cup_tool_attach_l_ati()
