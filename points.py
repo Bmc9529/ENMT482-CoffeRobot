@@ -7,30 +7,7 @@ from robodk.robomath import Mat
 ################################################################
 # DATA CLASSES
 ################################################################
-@dataclass(frozen=True)
-class StationTool:
-    name: str
-    contact_point: tuple[float, float, float]
-    contact_rotation: np.ndarray # need to find our selfs i guess
 
-    def convertto_tcp(self):
-        tcp_adaptor = Pose(Pose.rotation_matrix(np.deg2rad(50), 'z'), (0, 0, 0)) # TCP transform is the same for all three things only thing that changes is that the length is different
-        return Pose(self.contact_rotation, self.contact_point).inverse() @ tcp_adaptor
-
-# need to determine the rotations for the ttols only the Mazzer is right
-IDENTITY = np.eye(3)
-
-# Mazzer (Poking) Tool - Local points
-MAZZER_TIP  = StationTool("mazzer_tip",  (0, 0, 102.82), IDENTITY)          # key 51, pushes along +z
-MAZZER_BAR  = StationTool("mazzer_dose_bar",  (-50, 0, 67.06), IDENTITY)    # key 52, dose lever
-
-# Rancilio (Coffee Ground Holder) Tool - Local points
-RANCILIO_ADDAPTER_BEARING   = StationTool("rancilio_adaptor",    (-32,	0,	28.07), IDENTITY)        # key 55, VST basket rim
-RANCILIO            = StationTool("rancilio",   (28.7, 0, 146.3), IDENTITY)        # key 55, VST basket rim
-
-# Cup Tool - Local points
-CUP_TOOL_OPEN       = StationTool("cup_open",   (-104.5, 0, 186.62), IDENTITY)     # key 48
-CUP_TOOL_CLOSED     = StationTool("cup_shut",   (-53.5, 0, 186.62), IDENTITY)      # key 49
 
 @dataclass(frozen=True)
 class JointPoint:
@@ -181,7 +158,33 @@ class Pose:
             return Pose(self.R @ other.R, #rotation matrix multiplication is the same as matrix multiplication
                         self.R @ other.translation + self.translation) # translation is the same as matrix multiplication and addition
     
+@dataclass(frozen=True)
+class StationTool:
+    name: str
+    contact_point: tuple[float, float, float]
+    contact_rotation: np.ndarray # need to find our selfs i guess
 
+    def convertto_tcp(self):
+        tcp_adaptor = Pose(Pose.rotation_matrix(np.deg2rad(50), 'z'), (0, 0, 0)) # TCP transform is the same for all three things only thing that changes is that the length is different
+        return Pose(self.contact_rotation, self.contact_point).inverse() @ tcp_adaptor
+
+# need to determine the rotations for the ttols only the Mazzer is right
+IDENTITY = np.eye(3)
+
+# Mazzer (Poking) Tool - Local points
+MAZZER_TIP  = StationTool("mazzer_tip",  (0, 0, 102.82), IDENTITY)          # key 51, pushes along +z
+MAZZER_BAR  = StationTool("mazzer_dose_bar",  (-50, 0, 67.06), IDENTITY)    # key 52, dose lever
+
+# Rancilio (Coffee Ground Holder) Tool - Local points
+RANCILIO_ADDAPTER_BEARING   = StationTool("rancilio_adaptor",    (-32,	0,	28.07), IDENTITY)        # key 55, VST basket rim
+
+
+RANCILLIO_ROTATION = Pose.rotation_matrix(np.deg2rad(-1.7), 'y')
+RANCILIO            = StationTool("rancilio",   (28.7, 0, 146.3), RANCILLIO_ROTATION)        # key 55, VST basket rim
+
+# Cup Tool - Local points
+CUP_TOOL_OPEN       = StationTool("cup_open",   (-104.5, 0, 186.62), IDENTITY)     # key 48
+CUP_TOOL_CLOSED     = StationTool("cup_shut",   (-53.5, 0, 186.62), IDENTITY)      # key 49
 #################################################################
 # Building Workstation Origin Points
 #################################################################
@@ -342,7 +345,7 @@ RANCILIO_SCALE_LOCATION = (31.5,	-59.53,	-15)
 
 
 # WDT stuff
-WDT_OFFSET = 0
+WDT_OFFSET = (2, 1.3, 29.3)
 WDT_STANDOFF = 0
 WDT_LOCATION = (0,0,0)
 
@@ -375,7 +378,6 @@ def convert_mazzer_scale_frame_using_mazzer_tip(point, offset=(0, 0, 0)):
             @ Pose(Pose.rotation_matrix(np.pi, 'x'), (0, 0, 0)) # rotate z axis to point downwards so that the lever has a coordinate frame that is aligned with the robot
             @ Pose(np.eye(3), offset)
             @ rotation
-            @ Pose(Pose.rotation_matrix(-np.pi/2, 'z'), (0, 0, 0)) # rotate z axis to point downwards so that the lever has a coordinate frame that is aligned with the robot
             
             @ MAZZER_TIP.convertto_tcp())
 
@@ -465,13 +467,13 @@ def convert_coffee_machine_scale_frame_using_mazzer_tip(point, offset=(0, 0, 0))
 
 def convert_wdt_frame_using_rancilio(point, offset=(0, 0, 0)):
     point = np.asarray(point, float) 
-    R_combined = Pose.rotation_matrix(-np.pi/2, 'y') 
+    R_combined = Pose.rotation_matrix(-np.pi/2 + np.deg2rad(2.84), 'y') 
     return (
             WDT
             @ Pose(np.eye(3), point)
-            @ Pose(R_combined, (0,0,0))
             @ Pose(np.eye(3), offset)
-            @ CUP_TOOL_OPEN.convertto_tcp())
+            @ Pose(R_combined, (0,0,0))
+            @ RANCILIO.convertto_tcp())
 
 #################################################################
 # Approach Points 
@@ -810,7 +812,23 @@ APPROACH_POINT_LOCK_RANCILIO_SCALES_FINISHED = CartesianPoint(
         offset=STANDOFF_APPROACH,
         )
 )
+################################################## WDT Stuff (ik this breaks the convention of the file but ceebs) ################################
+APPROACH_POINT_WDT = JointPoint(
+    name="WDT",
+    description="RHS of the table coffee machine tasks",
+    joints_deg = [7.241466, -79.465476, -143.908451, -136.626074, -82.758534, 141.742146]
+)
 
+PLACE_BASKET_ON_WDT = CartesianPoint(
+    name="place_basket_on_WDT",
+    description="point for robot 3 to press down and lock the rancilio scale",
+    frame="WDT scale",
+    pose= convert_wdt_frame_using_rancilio(
+        point=WDT_LOCATION,
+        offset=WDT_OFFSET,
+        )
+
+)
 
 #################################################################
 # Intermediate Waypoints
@@ -876,21 +894,3 @@ RETURN_POINT_PLACE_CUP_AT_MACHINE = JointPoint (
     joints_deg = [-26.131372, -110.877710, 91.490397, 19.387308, -355.743173, -220.236785]
 )
 
-################################################## WDT Stuff (ik this breaks the convention of the file but ceebs) ################################
-APPROACH_POINT_WDT = JointPoint(
-    name="WDT",
-    description="RHS of the table coffee machine tasks",
-    joints_deg = [7.241466, -79.465476, -143.908451, -136.626074, -82.758534, 141.742146]
-)
-
-PLACE_BASKET_ON_WDT = CartesianPoint(
-    name="place_basket_on_WDT",
-    description="point for robot 3 to press down and lock the rancilio scale",
-    frame="WDT scale",
-    pose= convert_wdt_frame_using_rancilio(
-        point=WDT_LOCATION,
-        #standoff=WDT_STANDOFF,
-        offset=(WDT_OFFSET, 0, 0),
-        )
-
-)

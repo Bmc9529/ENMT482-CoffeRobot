@@ -177,7 +177,6 @@ class CoffeeRobot:
         self.linear_move_verbose(TURN_ON_RANCILIO_SCALE_PRESS_DOWN)
         self.linear_move_verbose(TURN_ON_RANCILIO_SCALE_FINISH)
 
-
     def lock_scales_rancilio(self):
         """
         Lock the scales on the coffee machine.
@@ -198,6 +197,7 @@ class CoffeeRobot:
         time.sleep(1)
         self.robot.MoveJ(APPROACH_POINT_WDT.joints_deg, blocking=True)
         time.sleep(1)
+        self.tools.wdt_open()
         time.sleep(1)
         self.robot.MoveL(PLACE_BASKET_ON_WDT.pose.mat, blocking=True)
     
