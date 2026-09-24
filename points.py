@@ -334,8 +334,13 @@ CENTER_CUP_ON_MACHINE = (0, 0, 0) # offset from the cup dispenser to the center 
 # PLACE CUP ON MACHINE
 CUP_ON_MACHINE_LOCATION = (157.52,	-19,	24.24)
 
-PLACE_CUP_ON_MACHINE = (0,0 ,0)
-PLACE_CUP_ON_MACHINE_FINISHED = (10,6,-130)
+PLACE_CUP_ON_MACHINE = (60,0 ,0)
+PLACE_CUP_ON_MACHINE_FINISHED = (0,-130,-130)
+
+# TODO: tune this angle on the robot so the cup comes in rotated out to the side instead of straight on.
+# Shared between the open/close conversions so approach and place stay consistent.
+ROTATION_OFFSET_CUP_ON_MACHINE = -np.pi/4
+CUP_ON_MACHINE_ROTATION = Pose(Pose.rotation_matrix(ROTATION_OFFSET_CUP_ON_MACHINE, 'x'), (0, 0, 0))
 
 
 RANCILIO_SCALE_LOCATION = (31.5,	-59.53,	-15)
@@ -430,13 +435,14 @@ def convert_coffee_machine_frame_using_mazzer_tip(point, offset=(0, 0, 0)):
             @ MAZZER_TIP.convertto_tcp())
     
 def convert_coffee_machine_scale_frame_using_cup_tool_open(point, offset=(0, 0, 0)):
-    point = np.asarray(point, float) 
-    R_combined = Pose.rotation_matrix(np.pi/2, 'y') @ Pose.rotation_matrix(np.pi, 'z') 
+    point = np.asarray(point, float)
+    R_combined = Pose.rotation_matrix(np.pi/2, 'y') @ Pose.rotation_matrix(np.pi, 'z')
     return (
         COFFEE_MACHINE_SCALE
             @ Pose(np.eye(3), point)
             @ Pose(R_combined, (0,0,0))
             @ Pose(np.eye(3), offset)
+            @ CUP_ON_MACHINE_ROTATION
             @ CUP_TOOL_OPEN.convertto_tcp())
 
 def convert_coffee_machine_scale_frame_using_cup_tool_close(point, offset=(0, 0, 0)):
@@ -446,7 +452,8 @@ def convert_coffee_machine_scale_frame_using_cup_tool_close(point, offset=(0, 0,
                 @ Pose(np.eye(3), point)
                 @ Pose(R_combined, (0,0,0))
                 @ Pose(np.eye(3), offset)
-                @ CUP_TOOL_OPEN.convertto_tcp())
+                @ CUP_ON_MACHINE_ROTATION
+                @ CUP_TOOL_CLOSED.convertto_tcp())
 
 def convert_coffee_machine_scale_frame_using_mazzer_tip(point, offset=(0, 0, 0)):
     """
@@ -687,9 +694,15 @@ APPRAOCH_POINT_REMOVE_CUP = CartesianPoint(
         offset=REMOVE_CUP_FINISHED, 
         )
 )
+
+APPROACH_POINT_PLACE_CUP_AT_MACHINE = JointPoint(
+    name="Basket scales first approach",
+    description="Joint first approach point for placing the basket on the scales",
+    joints_deg=[65.607602, -94.776422, 134.728840, -44.393554, -219.140019, -225.527023]
+)
 #place cup on machine
 ###########################################################################################################################
-APPROACH_POINT_PLACE_CUP_AT_MACHINE = CartesianPoint(
+PLACE_CUP_AT_MACHINE = CartesianPoint(
     name="Coffee machine cup approach",
         description="Cartesian approach point for placing the cup at the coffee machine",
     frame="CUP",
@@ -873,7 +886,7 @@ APPROACH_POINT_CUP_DISPENSE = JointPoint(
 RETURN_POINT_PLACE_CUP_AT_MACHINE = JointPoint (
     name="cup_dispense",
     description="approach point for dispensing the cup",
-    joints_deg = [-26.131372, -110.877710, 91.490397, 19.387308, -355.743173, -220.236785]
+    joints_deg = [69.850000, -98.910000, 71.900000, -53.700000, -120.000000, -230.120000]
 )
 
 ################################################## WDT Stuff (ik this breaks the convention of the file but ceebs) ################################

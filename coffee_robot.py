@@ -137,7 +137,6 @@ class CoffeeRobot:
         """
         Collect the cup
         """
-        # self.tools.cup_tool_attach_l_ati()
         self.move_to_joint_position_verbose(INTERMEDIATE_WAYPOINT_CUP_TASKS)
         self.tools.cup_tool_open_ur5()
         time.sleep(1)
@@ -152,14 +151,18 @@ class CoffeeRobot:
         """
         Assumes collect cup is ran beforehand
         """
-        # self.robot.MoveJ(APPRAOCH_POINT_REMOVE_CUP.pose.mat, blocking=True)
-        # self.move_to_joint_position_verbose(INTERMEDIATE_WAYPOINT_COFFEE_MACHINE_WITH_CUP)
-        self.linear_move_verbose(FINAL_POINT_PLACE_CUP_AT_MACHINE) #move to that one point
+        #### FOR TESTING
+        self.move_to_joint_position_verbose(INTERMEDIATE_WAYPOINT_CUP_TASKS)
 
-        self.linear_move_verbose(APPROACH_POINT_PLACE_CUP_AT_MACHINE)
-        # time.sleep(1)
+
+        
+        # self.linear_move_verbose(FINAL_POINT_PLACE_CUP_AT_MACHINE) #move to that one point
+        self.move_to_joint_position_verbose(APPROACH_POINT_PLACE_CUP_AT_MACHINE)
+
+        self.linear_move_verbose(PLACE_CUP_AT_MACHINE)
+
         self.tools.cup_tool_open_ur5()
-        # time.sleep(1)
+
         self.linear_move_verbose(FINAL_POINT_PLACE_CUP_AT_MACHINE)
         self.tools.cup_tool_shut_ur5()
         self.move_to_joint_position_verbose(RETURN_POINT_PLACE_CUP_AT_MACHINE)
