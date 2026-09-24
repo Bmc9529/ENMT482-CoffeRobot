@@ -296,6 +296,7 @@ ADDAPTER_BEARING_LOCATION = (-12.2,	-18.8,	15)
 OFFSET_BASKET_APPROACH = (20, 0, 0)
 OFFSET_BASKET_PLACE = (-5, 0, 0)
 OFFSET_BASKET_PLACED_MOVEAWAY = (-5,0,-15)
+
 #MAZZER
 ROTATION_OFFSET_MAZZER = -np.pi/4
 
@@ -303,7 +304,9 @@ TURN_ON_BUTTON_MAZZER = (89.6,	-189.5,	-143)   # key 26 (robot 3)
 TURN_OFF_BUTTON_MAZZER = (93.3,	-183,	-159.5)   # key 25 (robot 3)
 MAZZER_LEVER = (78.3,	-134.5,	-80.9) # key
 
-MAZZER_BUTTON_PRESS_DEPTH = 0  # mm pushed in along the button normal (negative standoff)
+MAZZER_BUTTON_PRESS_DEPTH = (-10, 5, 10)  # mm pushed in along the button normal (negative standoff)
+STANDOFF_MAZZER_BUTTON = (-20, 20, -20)  # mm standoff from the button to the robot TCP
+MAZZER_BUTTON_PRESS_DEPTH_TURN_OFF = (-10, 10, 7)  # mm pushed in along the button normal (negative standoff)
 
 #Cup pick up
 CUP_SHUT_DISPENSER = (-10.2,	71.7,	-36.8)
@@ -569,24 +572,29 @@ INTERMEDIATE_BACKUP_POINT_PLACE_BASKET_ON_SCALES = JointPoint(
 
 #################### Mazzer ####################
 
-APPROACH_POINT_MAZZER_TURN_ON = CartesianPoint(
+
+APPROACH_POINT_MAZZER_TURN_ON = JointPoint(
     name="Mazzer turn-on approach",
-    description="Cartesian approach point before pressing the Mazzer power button",
+    description="Joint approach point before pressing the Mazzer power button",
+    joints_deg=[92.429127, -85.089941, 139.453542, -149.169016, -12.150821, -193.273411]
+)
+APPROACH_POINT_MAZZER_TURN_ON_STANDOFF = CartesianPoint(
+    name="Mazzer turn-on button",
+    description="Cartesian point at the Mazzer power button",
     frame="mazzer",
-    
-    pose= convert_mazzer_frame_using_mazzer_tip(TURN_ON_BUTTON_MAZZER)
+    pose= convert_mazzer_frame_using_mazzer_tip(TURN_ON_BUTTON_MAZZER, offset=STANDOFF_MAZZER_BUTTON)
 )
 TURN_ON_MAZZER = CartesianPoint(
     name="Mazzer turn-on button",
     description="Cartesian point at the Mazzer power button",
     frame="mazzer",
-    pose= convert_mazzer_frame_using_mazzer_tip(TURN_ON_BUTTON_MAZZER)
+    pose= convert_mazzer_frame_using_mazzer_tip(TURN_ON_BUTTON_MAZZER, offset=MAZZER_BUTTON_PRESS_DEPTH)
 )
 TURN_OFF_MAZZER = CartesianPoint(
     name="Mazzer turn-off button",
     description="Cartesian point at the Mazzer power button used to turn it off",
     frame="mazzer",
-    pose= convert_mazzer_frame_using_mazzer_tip(TURN_OFF_BUTTON_MAZZER)
+    pose= convert_mazzer_frame_using_mazzer_tip(TURN_OFF_BUTTON_MAZZER, offset=MAZZER_BUTTON_PRESS_DEPTH_TURN_OFF)
 )
 
 #################### Cup_despense ####################

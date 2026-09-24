@@ -99,20 +99,28 @@ class CoffeeRobot:
         """
         Turn the mazzer on.
         """
-        self.tools.mazzer_tool_attach_r_ati()
-        time.sleep(1)
+
+        self.move_to_joint_position_verbose(APPROACH_POINT_MAZZER_TURN_ON)
+        self.linear_move_verbose(APPROACH_POINT_MAZZER_TURN_ON_STANDOFF)
         self.linear_move_verbose(TURN_ON_MAZZER)
+        self.linear_move_verbose(APPROACH_POINT_MAZZER_TURN_ON_STANDOFF)
+
 
     def turn_mazzer_off(self):
         """
         Turn the mazzer off.
         """
-        self.tools.mazzer_tool_attach_r_ati()
-        self.move_to_joint_position_verbose(INTERMEDIATE_WAYPOINT_HOME_TASKS_PREP_PUCK)
-        time.sleep(1)
-        self.linear_move_verbose(APPROACH_POINT_MAZZER_TURN_ON)
         self.linear_move_verbose(TURN_OFF_MAZZER)
-        self.linear_move_verbose(APPROACH_POINT_MAZZER_TURN_ON)
+        self.linear_move_verbose(APPROACH_POINT_MAZZER_TURN_ON_STANDOFF)
+        self.move_to_joint_position_verbose(APPROACH_POINT_MAZZER_TURN_ON)
+
+    def run_turn_on_mazzer_task(self):
+        """
+        Run the task to turn on the mazzer.
+        """
+        self.turn_mazzer_on()
+        time.sleep(15)  # Wait for the mazzer to turn on
+        self.turn_mazzer_off()
     
     def dispense_cup(self):
         """
