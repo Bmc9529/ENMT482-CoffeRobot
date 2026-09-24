@@ -27,19 +27,7 @@ if __name__ == "__main__":
         robot.delete_frames() 
         pass
 
-
-    # robot.tools.cup_tool_attach_l_ati()
-
-    ######################## Different robot commands ############################
-    # robot.tools.mazzer_tool_attach_l_ati()
-    # robot.dispense_cup()
-    # robot.tools.mazzer_tool_detach_l_ati()
-    robot.tools.cup_tool_attach_l_ati()
-    # robot.collect_cup()
-    robot.place_cup()
-
-    robot.tools.cup_tool_detach_l_ati()
-
+    ###################### Mazzer Scales #####################################
     # robot.tools.cup_tool_attach_l_ati()
     # robot.tools.mazzer_tool_attach_r_ati()
     # robot.lock_scales_mazzer()
@@ -47,8 +35,19 @@ if __name__ == "__main__":
     # robot.place_basket_on_scales()
     #robot.turn_mazzer_off()
     # robot.lock_scales_mazzer()
+
+    ######################## Cup things ############################
+    # robot.tools.mazzer_tool_attach_l_ati()
     # robot.dispense_cup()
-# 
+    # robot.tools.mazzer_tool_detach_l_ati()
+    # robot.tools.cup_tool_attach_l_ati()
+    # robot.collect_cup()
+    # robot.place_cup()
+    # robot.tools.cup_tool_detach_l_ati()
+
+    ##################### Coffee Machine scales ########################
+    robot.tools.mazzer_tool_attach_r_ati()
+    robot.unlock_scales_rancilio()
 
 """
 use this 
