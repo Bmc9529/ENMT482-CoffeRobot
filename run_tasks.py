@@ -46,9 +46,12 @@ if __name__ == "__main__":
     # robot.tools.cup_tool_detach_l_ati()
 
     ##################### Coffee Machine scales ########################
-    robot.tools.mazzer_tool_attach_r_ati()
-    robot.unlock_scales_rancilio()
-
+    # robot.tools.mazzer_tool_attach_r_ati()
+    # robot.unlock_scales_rancilio()
+    
+    
+    ##################### WDT TOOL #####################
+    
 """
 use this 
 >>> cd "apps\RoboDK\Python-Embedded"
