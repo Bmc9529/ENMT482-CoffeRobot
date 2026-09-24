@@ -367,11 +367,16 @@ def convert_mazzer_scale_frame_using_mazzer_tip(point, offset=(0, 0, 0)):
         plant a frame on the lever at -180 flipping the axis so its pointing down, 
         adjusting standoff parameter to tune, placng the reference frame interms of tcp
     """
+    rotation  = Pose(Pose.rotation_matrix(np.pi/4, 'x'), (0, 0, 0)) @ Pose(Pose.rotation_matrix(-np.pi/8, 'y'), (0, 0, 0)) 
+
+
     return (MAZZER_SCALE
             @ Pose(np.eye(3), point) # rotate 6th axis to stop me colliding with shit
             @ Pose(Pose.rotation_matrix(np.pi, 'x'), (0, 0, 0)) # rotate z axis to point downwards so that the lever has a coordinate frame that is aligned with the robot
             @ Pose(np.eye(3), offset)
+            @ rotation
             @ Pose(Pose.rotation_matrix(-np.pi/2, 'z'), (0, 0, 0)) # rotate z axis to point downwards so that the lever has a coordinate frame that is aligned with the robot
+            
             @ MAZZER_TIP.convertto_tcp())
 
 def convert_mazzer_scale_frame_using_rancilio_adapter_bearing(point, offset=(0, 0, 0)):
