@@ -175,11 +175,12 @@ class CoffeeRobot:
         # self.linear_move_verbose(FINAL_POINT_PLACE_CUP_AT_MACHINE) #Starting point after finishing placing the cup
         self.move_to_joint_position_verbose(INTERMEDIATE_WAYPOINT_COFFEE_MACHINE)
         self.linear_move_verbose(APPROACH_POINT_UNLOCK_RANCILIO_SCALES)
-        self.linear_move_verbose(RANCILIO_SWITCH_SCALE_ON_RIGHT_SIDE)
-        self.linear_move_verbose(UNLOCK_RIGTH_RANCILIO_SCALE)
-        self.linear_move_verbose(TURN_ON_RANCILIO_SCALE_PRESS_DOWN)
-        self.linear_move_verbose(TURN_ON_RANCILIO_SCALE_FINISH)
-
+        self.linear_move_verbose(RANCILIO_SWITCH_SCALE_SAFE_START)
+        self.linear_move_verbose(RANCILIO_SWITCH_SCALE_ON_LEFT_SIDE)
+        self.linear_move_verbose(MOVE_UNLOCK_POINT_RANCILIO_SCALES)
+        self.linear_move_verbose(PRESS_DOWN_RANCILIO_SCALE)
+        self.linear_move_verbose(MOVE_UNLOCK_POINT_RANCILIO_SCALES)
+        self.linear_move_verbose(APPROACH_POINT_UNLOCK_RANCILIO_SCALES)
 
     def lock_scales_rancilio(self):
         """
@@ -187,11 +188,12 @@ class CoffeeRobot:
         """
         self.move_to_joint_position_verbose(INTERMEDIATE_WAYPOINT_COFFEE_MACHINE)
         self.move_to_joint_position_verbose(APPROACH_POINT_COFFEE_MACHINE)
-        self.linear_move_verbose(APPROACH_POINT_LOCK_RANCILIO_SCALES)
-        self.linear_move_verbose(LOCK_SCALE_RANCILIO_START)
+        self.linear_move_verbose(APPROACH_POINT_UNLOCK_RANCILIO_SCALES)
+        self.linear_move_verbose(MOVE_UNLOCK_POINT_RANCILIO_SCALES)
         self.linear_move_verbose(LOCK_SCALE_RANCILIO)
-        self.linear_move_verbose(TURN_OFF_RANCILIO_SCALE_PRESS_DOWN)
-        self.linear_move_verbose(APPROACH_POINT_LOCK_RANCILIO_SCALES_FINISHED)
+        self.linear_move_verbose(PRESS_DOWN_RANCILIO_SCALE_LOCK)
+        self.linear_move_verbose(LOCK_SCALE_RANCILIO)
+        self.linear_move_verbose(APPROACH_POINT_UNLOCK_RANCILIO_SCALES)
     
     def place_rancilio_in_WDT(self):
 
