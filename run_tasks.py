@@ -51,6 +51,8 @@ if __name__ == "__main__":
     
     
     ##################### WDT TOOL #####################
+    robot.tools.rancilio_tool_attach_r_ati()
+    robot.place_rancilio_in_WDT()
     
 """
 use this 

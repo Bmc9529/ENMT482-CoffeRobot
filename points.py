@@ -350,7 +350,9 @@ RANCILIO_SCALE_LOCATION = LOCK_LEFT  # switched from LOCK_RIGHT to the left side
 
 
 # WDT stuff
-WDT_OFFSET = (2, 1.3, 29.3)
+WDT_OFFSET = (2, 1.3, 30)
+WDT_OFFSET_APPROACH = (2, 1.3, 29.3 +40) #approach from above
+WDT_OFFSET_DETACH = (25, 1.3, 29.3) #approach from above
 WDT_STANDOFF = 0
 WDT_LOCATION = (0,0,0)
 
@@ -792,9 +794,19 @@ PRESS_DOWN_RANCILIO_SCALE_LOCK = CartesianPoint(
 APPROACH_POINT_WDT = JointPoint(
     name="WDT",
     description="RHS of the table coffee machine tasks",
-    joints_deg = [7.241466, -79.465476, -143.908451, -136.626074, -82.758534, 141.742146]
+    joints_deg = [9.563618, -69.456322, -150.043965, -140.499714, -80.436382, 141.742146]
 )
 
+PLACE_BASKET_ON_WDT_APPROACH = CartesianPoint(
+    name="place_basket_on_WDT",
+    description="point for robot 3 to press down and lock the rancilio scale",
+    frame="WDT scale",
+    pose= convert_wdt_frame_using_rancilio(
+        point=WDT_LOCATION,
+        offset=WDT_OFFSET_APPROACH,
+        )
+
+)
 PLACE_BASKET_ON_WDT = CartesianPoint(
     name="place_basket_on_WDT",
     description="point for robot 3 to press down and lock the rancilio scale",
@@ -803,8 +815,17 @@ PLACE_BASKET_ON_WDT = CartesianPoint(
         point=WDT_LOCATION,
         offset=WDT_OFFSET,
         )
-
 )
+
+PLACE_BASKET_ON_WDT_DETACH = CartesianPoint(
+    name="place_basket_on_WDT",
+    description="point for robot 3 to press down and lock the rancilio scale",
+    frame="WDT scale",
+    pose= convert_wdt_frame_using_rancilio(
+        point=WDT_LOCATION,
+        offset=WDT_OFFSET_DETACH,
+        ))
+
 
 #################################################################
 # Intermediate Waypoints

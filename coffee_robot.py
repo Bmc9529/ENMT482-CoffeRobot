@@ -198,14 +198,15 @@ class CoffeeRobot:
     def place_rancilio_in_WDT(self):
 
         ############# got to the endpoint of the rancilio t
-
-        self.robot.MoveJ(INTERMEDIATE_APPROACH_POINT_PLACE_BASKET_ON_SCALES.joints_deg, blocking=True)
-        time.sleep(1)
-        self.robot.MoveJ(APPROACH_POINT_WDT.joints_deg, blocking=True)
-        time.sleep(1)
+        self.move_to_joint_position_verbose(INTERMEDIATE_APPROACH_POINT_PLACE_BASKET_ON_SCALES)
+        self.move_to_joint_position_verbose(APPROACH_POINT_WDT)
         self.tools.wdt_open()
-        time.sleep(1)
-        self.robot.MoveL(PLACE_BASKET_ON_WDT.pose.mat, blocking=True)
+        self.linear_move_verbose(PLACE_BASKET_ON_WDT_APPROACH)
+        self.linear_move_verbose(PLACE_BASKET_ON_WDT)
+        self.tools.student_tool_detach()
+        self.linear_move_verbose(PLACE_BASKET_ON_WDT_DETACH)
+        self.tools.wdt_shut()
+
     
     def clean_basket(self):
         pass
