@@ -35,8 +35,7 @@ class CoffeeRobot:
             frame = self.rdk.Item(frame_name, ITEM_TYPE_FRAME)
             if frame.Valid():
                 self.rdk.Delete(frame)
-
-    
+ 
     def reset(self):
         program = self.rdk.Item("Reset_Simulation_R", ITEM_TYPE_PROGRAM)
         program.RunCode()
@@ -48,7 +47,6 @@ class CoffeeRobot:
     def move_home(self):
         home = self.rdk.Item("Home_R", ITEM_TYPE_TARGET)
         self.robot.MoveJ(home, blocking=True)
-    
 
     def move_to_joint_position(self, target_name, sleep = 1):
         self.robot.MoveJ(target_name.joints_deg, blocking=True)
@@ -57,8 +55,7 @@ class CoffeeRobot:
     def move_to_joint_position_verbose(self, target_name, **kwargs):
         print(f"Moving to: {target_name.description}")
         self.move_to_joint_position(target_name, **kwargs)
-
-        
+      
     def linear_move(self, target_name, sleep = 1):
         self.robot.MoveL(target_name.pose.mat, blocking=True)
         time.sleep(sleep)
@@ -66,7 +63,14 @@ class CoffeeRobot:
     def linear_move_verbose(self, target_name, **kwargs):
         print(f"Moving to: {target_name.description}")
         self.linear_move(target_name, **kwargs)
+    
+    def circular_move(self, target_name_1, target_name_2, sleep = 1):
+        self.robot.MoveC(target1=target_name_1.pose.mat, target2=target_name_2.pose.mat, blocking=True)
+        time.sleep(sleep)
 
+    def circular_move_verbose(self, target_name_1, target_name_2, **kwargs):
+        print(f"Moving to: {target_name_2.description}")
+        self.linear_move( target_name_1, target_name_2, **kwargs)
 
     ##### END Robot Functions ##########
 
@@ -104,7 +108,6 @@ class CoffeeRobot:
         self.linear_move_verbose(APPROACH_POINT_MAZZER_TURN_ON_STANDOFF)
         self.linear_move_verbose(TURN_ON_MAZZER)
         self.linear_move_verbose(APPROACH_POINT_MAZZER_TURN_ON_STANDOFF)
-
 
     def turn_mazzer_off(self):
         """
@@ -203,11 +206,17 @@ class CoffeeRobot:
         self.tools.wdt_open()
         self.linear_move_verbose(PLACE_BASKET_ON_WDT_APPROACH)
         self.linear_move_verbose(PLACE_BASKET_ON_WDT)
+        self.tools.wdt_shut()
         self.tools.student_tool_detach()
         self.linear_move_verbose(PLACE_BASKET_ON_WDT_DETACH)
+        self.move_to_joint_position_verbose(APPROACH_POINT_WDT)
+    def spin_WDT(self):
         self.tools.wdt_shut()
+        self.move_to_joint_position_verbose(APPROACH_WDT_SPIN)
+        self.linear_move_verbose(WDT_SPIN_SAFE_POS)
+        self.linear_move_verbose(WDT_SPIN)
+        self.circular_move_verbose()
 
-    
     def clean_basket(self):
         pass
     def tamping_coffee_puck(self):
