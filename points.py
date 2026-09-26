@@ -350,15 +350,18 @@ RANCILIO_SCALE_LOCATION = LOCK_LEFT  # switched from LOCK_RIGHT to the left side
 
 
 # WDT stuff
-WDT_OFFSET = (2, 1.3, 30.5)
-WDT_LOCATION = (0,0,0)
+WDT_OFFSET =                (2,     1.3,        30.5)
+WDT_LOCATION =              (0,     0,          0)
+WDT_SPIN_LOCATION =         (28,	1.4,	    84.2)
 
-WDT_SPIN_LOCATION = (28,	1.4,	84.2)
-WDT_OFFSET_APPROACH = (2, 1.3, 29.3 +40) #approach from above
-WDT_OFFSET_DETACH = (25, 1.3, 29.3) #approach from above
+WDT_OFFSET_APPROACH =       (2,     1.3,        29.3 +40) #approach from above
+WDT_OFFSET_DETACH =         (25,    1.3,        29.3) #approach from above
 
-WDT_SPIN_OFFSET = (0,0,1)
-WDT_SPIN_OFFSET_SAFE_POS = (0,0,30)
+WDT_SPIN_OFFSET =           (0,     0,          1)
+WDT_SPIN_OFFSET_SAFE_POS =  (28,	1.4,	    84.2 + 40) #approach from above
+WDT_SPIN_OPPOSITE_SIDE =    (-27.6,	-0.9,	    84)
+WDT_SPIN_LEFT =             (0,	    -0.9-27.6-5,	84)
+WDT_SPIN_RIGHT =            (0,	    -0.9+27.6+5,	84)
 
 
 
@@ -491,15 +494,16 @@ def convert_wdt_frame_using_rancilio(point, offset=(0, 0, 0)):
             @ Pose(np.eye(3), offset)
             @ Pose(R_combined, (0,0,0))
             @ RANCILIO.convertto_tcp())
-def convert_wdt_frame_using_mazzer_tool(point, offset=(0, 0, 0)):
+
+def convert_puq_frame_using_mazzer_tool(point, offset=(0, 0, 0)):
     point = np.asarray(point, float) 
     R_combined = Pose.rotation_matrix(-np.pi, 'y') 
     return (
-            WDT
+            PUQ
             @ Pose(np.eye(3), point)
             @ Pose(np.eye(3), offset)
             @ Pose(R_combined, (0,0,0))
-            @ MAZZER_TIP.convertto_tcp())
+            @ RANCILIO.convertto_tcp())
 #################################################################
 # Approach Points 
 #################################################################
@@ -842,14 +846,14 @@ PLACE_BASKET_ON_WDT_DETACH = CartesianPoint(
 
 APPROACH_WDT_SPIN = JointPoint(
     name="Basket scales first approach",
-    description="Joint first approach point for placing the basket on the scales",
+    description="Joint first approach point for placing the basket on the wdt",
     joints_deg=[6.990000, -83.290000, -88.940000, -100.240000, 91.000000, 134.120000]
 ) 
 
 WDT_SPIN_SAFE_POS = CartesianPoint(
     name="place_basket_on_WDT",
     description="point for robot 3 to press down and lock the rancilio scale",
-    frame="WDT scale",
+    frame="WDT",
     pose= convert_wdt_frame_using_mazzer_tool(
         point=WDT_SPIN_LOCATION,
         offset=WDT_SPIN_OFFSET_SAFE_POS,
@@ -858,11 +862,37 @@ WDT_SPIN_SAFE_POS = CartesianPoint(
 WDT_SPIN = CartesianPoint(
     name="place_basket_on_WDT",
     description="point for robot 3 to press down and lock the rancilio scale",
-    frame="WDT scale",
+    frame="WDT",
     pose= convert_wdt_frame_using_mazzer_tool(
         point=WDT_SPIN_LOCATION,
         offset=WDT_SPIN_OFFSET,
         ))
+
+WDT_SPIN_LEFT = CartesianPoint(
+    name="place_basket_on_WDT",
+    description="point for robot 3 to press down and lock the rancilio scale",
+    frame="WDT",
+    pose= convert_wdt_frame_using_mazzer_tool(
+        point=WDT_SPIN_LEFT,
+        offset=WDT_SPIN_OFFSET,
+        ))
+WDT_SPIN_RIGHT = CartesianPoint(
+    name="place_basket_on_WDT",
+    description="point for robot 3 to press down and lock the rancilio scale",
+    frame="WDT",
+    pose= convert_wdt_frame_using_mazzer_tool(
+        point=WDT_SPIN_RIGHT,
+        offset=WDT_SPIN_OFFSET,
+        ))
+
+WDT_END = CartesianPoint(
+    name="place_basket_on_WDT",
+    description="point for robot 3 to press down and lock the rancilio scale",
+    frame="WDT",
+    pose= convert_wdt_frame_using_mazzer_tool(
+        point=WDT_SPIN_OPPOSITE_SIDE,
+        offset=WDT_SPIN_OFFSET,
+))
 
 ######################################
 #################################################################

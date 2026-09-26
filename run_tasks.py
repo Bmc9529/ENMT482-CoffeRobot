@@ -51,10 +51,12 @@ if __name__ == "__main__":
     
     
     ##################### WDT TOOL #####################
-    # robot.tools.rancilio_tool_attach_r_ati()
-    # robot.place_rancilio_in_WDT()
+    robot.tools.rancilio_tool_attach_r_ati()
+    robot.place_rancilio_in_WDT()
     robot.tools.mazzer_tool_attach_r_ati()
     robot.spin_WDT()
+    robot.tools.mazzer_tool_detach_r_ati()
+    robot.reattach_rancilio_tool_WDT()
     
 """
 use this 

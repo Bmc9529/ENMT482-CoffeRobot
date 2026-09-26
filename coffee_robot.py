@@ -70,7 +70,7 @@ class CoffeeRobot:
 
     def circular_move_verbose(self, target_name_1, target_name_2, **kwargs):
         print(f"Moving to: {target_name_2.description}")
-        self.linear_move( target_name_1, target_name_2, **kwargs)
+        self.circular_move(target_name_1, target_name_2, **kwargs)
 
     ##### END Robot Functions ##########
 
@@ -215,8 +215,26 @@ class CoffeeRobot:
         self.move_to_joint_position_verbose(APPROACH_WDT_SPIN)
         self.linear_move_verbose(WDT_SPIN_SAFE_POS)
         self.linear_move_verbose(WDT_SPIN)
-        self.circular_move_verbose()
+        
+        for i in range(5):
+            self.circular_move_verbose(target_name_1=WDT_SPIN_LEFT, target_name_2=WDT_END)
+            self.circular_move_verbose(target_name_1=WDT_SPIN_RIGHT, target_name_2=WDT_SPIN)
+        
+        self.linear_move_verbose(WDT_SPIN_SAFE_POS)
+        self.move_to_joint_position_verbose(APPROACH_WDT_SPIN)
 
+    def reattach_rancilio_tool_WDT(self):
+        self.move_to_joint_position_verbose(INTERMEDIATE_APPROACH_POINT_PLACE_BASKET_ON_SCALES)
+        self.move_to_joint_position_verbose(APPROACH_POINT_WDT)
+        self.linear_move_verbose(PLACE_BASKET_ON_WDT_DETACH)
+        self.tools.student_tool_attach()
+        self.linear_move_verbose(PLACE_BASKET_ON_WDT)
+        self.tools.wdt_open()
+        self.linear_move_verbose(PLACE_BASKET_ON_WDT_APPROACH)
+        self.move_to_joint_position_verbose(APPROACH_POINT_WDT)
+        self.tools.wdt_shut()
+
+        
     def clean_basket(self):
         pass
     def tamping_coffee_puck(self):
