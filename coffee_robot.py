@@ -44,10 +44,12 @@ class CoffeeRobot:
     def set_testing_mode(self, bool:bool):
         self.testing_mode = bool
 
-    def move_home(self):
+    def move_home_right(self):
         home = self.rdk.Item("Home_R", ITEM_TYPE_TARGET)
         self.robot.MoveJ(home, blocking=True)
-
+    def move_home_left(self):
+        home = self.rdk.Item("Home_L", ITEM_TYPE_TARGET)
+        self.robot.MoveJ(home, blocking=True)
     def move_to_joint_position(self, target_name, sleep = 1):
         self.robot.MoveJ(target_name.joints_deg, blocking=True)
         time.sleep(sleep)
@@ -243,8 +245,14 @@ class CoffeeRobot:
         self.reattach_rancilio_tool_WDT()
         
     def tamping_coffee_puck(self):
-        self.move_to_joint_position_verbose(POINT_PUQ_APPROACH)
+        self.move_to_joint_position_verbose(APPROACH_POINT_WDT)
+        self.move_to_joint_position_verbose(POINT_PUQ_APPROACH_INTERMEDIATE)
         self.linear_move_verbose(POINT_PUQ)
+        time.sleep(2)
+        self.robot.MoveL(POINT_PUQ_APPROACH_INTERMEDIATE.joints_deg)
+        self.move_to_joint_position_verbose(POINT_PUQ_RETREAT)
+        self.move_to_joint_position_verbose(POINT_PUQ_FINAL_POS)
+
     def clean_basket(self):
         pass
     

@@ -368,6 +368,7 @@ WDT_SPIN_RIGHT =            (0,	    -0.9+27.6+5,	84)
 PUQ_LOCATION = (9.9,	-0.3,	-133.5)
 
 PUQ_OFFSET = (-1, -2.5, -3) 
+PUQ_OFFSET_APPROACH = (150, -2.5, -3) 
 
 ## converting coordinates
 def convert_mazzer_frame_using_mazzer_tip(local_point, offset=(0, 0, 0)):
@@ -909,10 +910,20 @@ WDT_END = CartesianPoint(
 
 ###################################### PUQ ######################################
 
-POINT_PUQ_APPROACH = JointPoint(
+POINT_PUQ_APPROACH_INTERMEDIATE = JointPoint(
     name="PUQ approach",
     description="Joint approach point for the PUQ",
-    joints_deg=[-2.456160, -64.231169, -137.782253, -68.068356, 90.469892, 17.744838]
+    joints_deg=[-37.294237, -85.670650, -156.874912, -86.587486, -171.124701, 170.563885]
+)
+POINT_PUQ_RETREAT = JointPoint(
+    name="PUQ approach",
+    description="Joint approach point for the PUQ",
+    joints_deg=[-128.470000, -85.670000, -156.870000, -86.580000, -171.120000, 170.560000]
+)
+POINT_PUQ_FINAL_POS = JointPoint(
+    name="PUQ approach",
+    description="Joint approach point for the PUQ",
+    joints_deg=[-128.460000, -85.670000, -156.870000, -114.350000, -91.760000, 134.120000]
 )
 POINT_PUQ = CartesianPoint(
     name="PUQ",
@@ -923,7 +934,17 @@ POINT_PUQ = CartesianPoint(
         offset=PUQ_OFFSET,
         ))
 
+POINT_PUQ_APPROACH = CartesianPoint(
+    name="PUQ",
+    description="Cartesian point for the PUQ",
+    frame="PUQ",
+    pose= convert_puq_frame_using_rancilio(
+        point=PUQ_LOCATION,
+        offset=PUQ_OFFSET_APPROACH,
+        ))
 
+
+###################### Group Head ##########################
 ######################################
 #################################################################
 # Intermediate Waypoints
