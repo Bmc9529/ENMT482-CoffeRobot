@@ -355,7 +355,7 @@ WDT_LOCATION =              (0,     0,          0)
 WDT_SPIN_LOCATION =         (28,	1.4,	    84.2)
 
 WDT_OFFSET_APPROACH =       (2,     1.3,        29.3 +40) #approach from above
-WDT_OFFSET_DETACH =         (25,    1.3,        29.3) #approach from above
+WDT_OFFSET_DETACH =         (25,    1.3,        29.3) 
 
 WDT_SPIN_OFFSET =           (0,     0,          1)
 WDT_SPIN_OFFSET_SAFE_POS =  (28,	1.4,	    84.2 + 40) #approach from above
@@ -363,7 +363,11 @@ WDT_SPIN_OPPOSITE_SIDE =    (-27.6,	-0.9,	    84)
 WDT_SPIN_LEFT =             (0,	    -0.9-27.6-5,	84)
 WDT_SPIN_RIGHT =            (0,	    -0.9+27.6+5,	84)
 
+############### PUQ ################
 
+PUQ_LOCATION = (9.9,	-0.3,	-133.5)
+
+PUQ_OFFSET = (0, 0, -3) 
 
 ## converting coordinates
 def convert_mazzer_frame_using_mazzer_tip(local_point, offset=(0, 0, 0)):
@@ -494,10 +498,19 @@ def convert_wdt_frame_using_rancilio(point, offset=(0, 0, 0)):
             @ Pose(np.eye(3), offset)
             @ Pose(R_combined, (0,0,0))
             @ RANCILIO.convertto_tcp())
-
-def convert_puq_frame_using_mazzer_tool(point, offset=(0, 0, 0)):
+def convert_wdt_frame_using_mazzer_tool(point, offset=(0, 0, 0)):
     point = np.asarray(point, float) 
     R_combined = Pose.rotation_matrix(-np.pi, 'y') 
+    return (
+            WDT
+            @ Pose(np.eye(3), point)
+            @ Pose(np.eye(3), offset)
+            @ Pose(R_combined, (0,0,0))
+            @ MAZZER_TIP.convertto_tcp())
+    
+def convert_puq_frame_using_rancilio(point, offset=(0, 0, 0)):
+    point = np.asarray(point, float) 
+    R_combined = Pose.rotation_matrix(-np.pi/2, 'y') 
     return (
             PUQ
             @ Pose(np.eye(3), point)
@@ -893,6 +906,23 @@ WDT_END = CartesianPoint(
         point=WDT_SPIN_OPPOSITE_SIDE,
         offset=WDT_SPIN_OFFSET,
 ))
+
+###################################### PUQ ######################################
+
+POINT_PUQ_APPROACH = JointPoint(
+    name="PUQ approach",
+    description="Joint approach point for the PUQ",
+    joints_deg=[-2.456160, -64.231169, -137.782253, -68.068356, 90.469892, 17.744838]
+)
+POINT_PUQ = CartesianPoint(
+    name="PUQ",
+    description="Cartesian point for the PUQ",
+    frame="PUQ",
+    pose= convert_puq_frame_using_rancilio(
+        point=PUQ_LOCATION,
+        offset=PUQ_OFFSET,
+        ))
+
 
 ######################################
 #################################################################

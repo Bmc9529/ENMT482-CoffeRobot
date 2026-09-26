@@ -210,6 +210,7 @@ class CoffeeRobot:
         self.tools.student_tool_detach()
         self.linear_move_verbose(PLACE_BASKET_ON_WDT_DETACH)
         self.move_to_joint_position_verbose(APPROACH_POINT_WDT)
+        
     def spin_WDT(self):
         self.tools.wdt_shut()
         self.move_to_joint_position_verbose(APPROACH_WDT_SPIN)
@@ -233,16 +234,22 @@ class CoffeeRobot:
         self.linear_move_verbose(PLACE_BASKET_ON_WDT_APPROACH)
         self.move_to_joint_position_verbose(APPROACH_POINT_WDT)
         self.tools.wdt_shut()
-
         
+    def run_rancilio_in_WDT_task(self):
+        self.place_rancilio_in_WDT()
+        self.tools.mazzer_tool_attach_r_ati()
+        self.spin_WDT()
+        self.tools.mazzer_tool_detach_r_ati()
+        self.reattach_rancilio_tool_WDT()
+        
+    def tamping_coffee_puck(self):
+        self.move_to_joint_position_verbose(POINT_PUQ_APPROACH)
+        self.linear_move_verbose(POINT_PUQ)
     def clean_basket(self):
         pass
-    def tamping_coffee_puck(self):
-        pass
-    def wdt_coffee_task(self):
-        pass
-    def put_basket_in_machine(self):
-        pass
+    
+
+ 
     def turn_coffee_machine_on(self):
         pass
     def despense_water_coffee_machine(self):
