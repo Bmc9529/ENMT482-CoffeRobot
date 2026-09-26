@@ -367,7 +367,7 @@ WDT_SPIN_RIGHT =            (0,	    -0.9+27.6+5,	84)
 
 PUQ_LOCATION = (9.9,	-0.3,	-133.5)
 
-PUQ_OFFSET = (0, 0, -3) 
+PUQ_OFFSET = (-1, -2.5, -3) 
 
 ## converting coordinates
 def convert_mazzer_frame_using_mazzer_tip(local_point, offset=(0, 0, 0)):
@@ -510,7 +510,7 @@ def convert_wdt_frame_using_mazzer_tool(point, offset=(0, 0, 0)):
     
 def convert_puq_frame_using_rancilio(point, offset=(0, 0, 0)):
     point = np.asarray(point, float) 
-    R_combined = Pose.rotation_matrix(-np.pi/2, 'y') 
+    R_combined = Pose.rotation_matrix(-np.pi/2 + np.deg2rad(2.84), 'y') 
     return (
             PUQ
             @ Pose(np.eye(3), point)
