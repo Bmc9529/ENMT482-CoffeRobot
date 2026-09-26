@@ -208,9 +208,9 @@ class CoffeeRobot:
         self.tools.wdt_open()
         self.linear_move_verbose(PLACE_BASKET_ON_WDT_APPROACH)
         self.linear_move_verbose(PLACE_BASKET_ON_WDT)
-        self.tools.wdt_shut()
         self.tools.student_tool_detach()
         self.linear_move_verbose(PLACE_BASKET_ON_WDT_DETACH)
+        self.tools.wdt_shut()
         self.move_to_joint_position_verbose(APPROACH_POINT_WDT)
         
     def spin_WDT(self):
