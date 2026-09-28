@@ -523,8 +523,8 @@ def convert_puq_frame_using_rancilio(point, offset=(0, 0, 0)):
     return (
             PUQ
             @ Pose(np.eye(3), point)
-            @ Pose(np.eye(3), offset)
             @ Pose(R_combined, (0,0,0))
+            @ Pose(np.eye(3), offset)
             @ RANCILIO.convertto_tcp())
 
 def convert_coffee_machine_frame_using_rancilio(point, offset=(0,0,0), twist_deg=0):
@@ -534,9 +534,9 @@ def convert_coffee_machine_frame_using_rancilio(point, offset=(0,0,0), twist_deg
     return (
             RANCILIO_FRAME
             @ Pose(np.eye(3), point)
+            @ Pose(R_combined, (0,0,0))
             @ Pose(np.eye(3), offset)
             @ twist
-            @ Pose(R_combined, (0,0,0))
             @ RANCILIO.convertto_tcp())
 
 def convert_coffee_machine_frame_using_mazzer(point, offset= (0,0,0)):
@@ -545,10 +545,9 @@ def convert_coffee_machine_frame_using_mazzer(point, offset= (0,0,0)):
     return (
             RANCILIO_FRAME
             @ Pose(np.eye(3), point)
-            @ Pose(np.eye(3), offset)
-
             @ Pose(R_combined, (0,0,0))
-            @ RANCILIO.convertto_tcp())
+            @ Pose(np.eye(3), offset)
+            @ MAZZER_TIP.convertto_tcp())
 
 #################################################################
 # Approach Points 
@@ -1027,16 +1026,35 @@ RETURN_POINT_COFFEE_MACHINE = JointPoint(
 
 
 ################## Coffee Machine Hot Water ########################
-
 POINT_COFFEE_MACHINE_BUTTON = CartesianPoint(
     name="PUQ press point",
-    description="Cartesian press point for the PUQ operation.",
+    description="Cartesian press point for the hot water stuff.",
     frame="rancilio",
     pose= convert_coffee_machine_frame_using_mazzer(
         point=RANCILIO_BUTTON,
-        offset=(50,0,0),
+        offset=(0,0,-20),
         ))
 
+
+POINT_COFFEE_MACHINE_BUTTON_ON = CartesianPoint(
+    name="PUQ press point",
+    description="Cartesian press point for the hot water stuff.",
+    frame="rancilio",
+    pose= convert_coffee_machine_frame_using_mazzer(
+        point=RANCILIO_BUTTON,
+        offset=(10,0,10),
+        ))
+
+
+
+POINT_COFFEE_MACHINE_BUTTON_OFF = CartesianPoint(
+    name="PUQ press point",
+    description="Cartesian press point for the hot water stuff.",
+    frame="rancilio",
+    pose= convert_coffee_machine_frame_using_mazzer(
+        point=RANCILIO_BUTTON,
+        offset=(-10,0,10),
+        ))
 
 ###################### Group Head ##########################
 ######################################

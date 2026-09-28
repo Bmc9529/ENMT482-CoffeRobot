@@ -273,6 +273,10 @@ class CoffeeRobot:
     def despense_water_coffee_machine(self):
         self.move_to_joint_position_verbose(APPROACH_POINT_COFFEE_MACHINE)
         self.linear_move_verbose(POINT_COFFEE_MACHINE_BUTTON)
+        self.linear_move_verbose(POINT_COFFEE_MACHINE_BUTTON_ON)
+        self.linear_move_verbose(POINT_COFFEE_MACHINE_BUTTON)
+        self.linear_move_verbose(POINT_COFFEE_MACHINE_BUTTON_OFF)
+
 
         pass
 
