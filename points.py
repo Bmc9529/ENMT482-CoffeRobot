@@ -350,7 +350,7 @@ RANCILIO_SCALE_LOCATION = LOCK_LEFT  # switched from LOCK_RIGHT to the left side
 
 
 # WDT stuff
-WDT_OFFSET =                (2,     1.3,        30.5)
+WDT_OFFSET =                (2,     1.3,        35)
 WDT_LOCATION =              (0,     0,          0)
 WDT_SPIN_LOCATION =         (28,	1.4,	    84.2)
 
