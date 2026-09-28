@@ -355,7 +355,7 @@ WDT_LOCATION =              (0,     0,          0)
 WDT_SPIN_LOCATION =         (28,	1.4,	    84.2)
 
 WDT_OFFSET_APPROACH =       (2,     1.3,        29.3 +40) #approach from above
-WDT_OFFSET_DETACH =         (25,    1.3,        29.3) 
+WDT_OFFSET_DETACH =         (25,    1.3,        35) 
 
 WDT_SPIN_OFFSET =           (0,     0,          1)
 WDT_SPIN_OFFSET_SAFE_POS =  (28,	1.4,	    84.2 + 40) #approach from above
