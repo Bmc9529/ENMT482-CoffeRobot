@@ -40,20 +40,8 @@ if __name__ == "__main__":
     # robot.tools.mazzer_tool_attach_l_ati()
     # robot.dispense_cup()
     # robot.tools.mazzer_tool_detach_l_ati()
-    # robot.tools.cup_tool_attach_l_ati()
-    # robot.collect_cup()
-    # robot.place_cup()
-    # robot.tools.cup_tool_detach_l_ati()
-
-    ##################### Coffee Machine scales ########################
-    # robot.tools.mazzer_tool_attach_r_ati()
-    # robot.unlock_scales_rancilio()
 
 
-    
-    
-    ####################### Coffee Machine Buttons ######################
-    
     
     ##################### WDT TOOL #####################
     # robot.tools.rancilio_tool_attach_r_ati()
@@ -67,13 +55,27 @@ if __name__ == "__main__":
     # robot.run_rancilio_in_WDT_task()
     
     ##################### PUQ #####################
-    robot.tools.rancilio_tool_attach_r_ati()
-    robot.tamping_coffee_puck()
+    # robot.tools.rancilio_tool_attach_r_ati()
+    # robot.tamping_coffee_puck()
 
 
-    ####################### Coffee Machine Rancilio ######################
+    ####################### Coffee Machine Rancilio ###################### 
+    ### I THINK WE RUN PLACE RANCILIO, GET CUP, UNLOCK SCALES, HOT WATER
     # robot.tools.rancilio_tool_attach_l_ati()
-    robot.place_rancilio_in_coffee_machine()
+    # robot.place_rancilio_in_coffee_machine()  #this function drops the rancilio
+
+    ######################### Coffee Machine Place Cup #######################
+    # robot.tools.cup_tool_attach_l_ati()
+    # robot.collect_cup()
+    # robot.place_cup()
+    # robot.tools.cup_tool_detach_l_ati()
+
+    ##################### Coffee Machine scales ########################
+    robot.tools.mazzer_tool_attach_r_ati()
+    # robot.unlock_scales_rancilio()
+
+    ####################### Coffee Machine Buttons ######################
+    robot.despense_water_coffee_machine()
 
 """
 use this 

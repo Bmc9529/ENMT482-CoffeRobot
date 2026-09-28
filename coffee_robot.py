@@ -261,14 +261,19 @@ class CoffeeRobot:
         self.move_to_joint_position_verbose(APPROACH_POINT_COFFEE_MACHINE_RANCILIO)
         self.linear_move_verbose(POINT_COFFEE_MACHINE_RANCILIO)
         self.circular_move_verbose(
-            target_name_1=POINT_COFFEE_MACHINE_RANCILIO_LOCK_VIA,
+            target_name_1=MIDPOINT_COFFEE_MACHINE_RANCILIO_LOCK,
             target_name_2=POINT_COFFEE_MACHINE_RANCILIO_LOCKED,
         )
         self.tools.student_tool_detach()
- 
-    def turn_coffee_machine_on(self):
-        pass
+        self.linear_move_verbose(POINT_COFFEE_MACHINE_RANCILIO_DETACH)
+        self.move_to_joint_position_verbose(RETURN_POINT_COFFEE_MACHINE)
+        self.move_to_joint_position_verbose(INTERMEDIATE_WAYPOINT_COFFEE_MACHINE)
+
+
     def despense_water_coffee_machine(self):
+        self.move_to_joint_position_verbose(APPROACH_POINT_COFFEE_MACHINE)
+        self.linear_move_verbose(POINT_COFFEE_MACHINE_BUTTON)
+
         pass
 
     def place_basket_on_scales(self):

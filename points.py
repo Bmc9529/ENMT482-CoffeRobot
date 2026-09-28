@@ -370,11 +370,13 @@ PUQ_LOCATION = (9.9,	-0.3,	-133.5)
 PUQ_OFFSET = (-1, -2.5, -3) 
 PUQ_OFFSET_APPROACH = (150, -2.5, -3) 
 
-######################### Rancilio Coffee Machine ############################
+#########################  Coffee Machine ############################
 COFFEE_MACHINE_RANCILIO_LOCATION = (-14.2 , 68.7, -145.4) #38
 COFFEE_MACHINE_RANCILIO_OFFSET = (0, 0, 0)
-
+COFFEE_MACHINE_RANCILIO_DETACH_OFFSET = (57.77, -15.48, -4.75) # definetly needs checking, this offset doesnt use the frame i think (confused)
 RANCILIO_LOCK_TWIST_DEG = 30 #to lock it on there properly  
+
+RANCILIO_BUTTON = (46.8, 38.3, -63.2)
 
 ## converting coordinates
 def convert_mazzer_frame_using_mazzer_tip(local_point, offset=(0, 0, 0)):
@@ -526,14 +528,6 @@ def convert_puq_frame_using_rancilio(point, offset=(0, 0, 0)):
             @ RANCILIO.convertto_tcp())
 
 def convert_coffee_machine_frame_using_rancilio(point, offset=(0,0,0), twist_deg=0):
-    """
-        twist_deg rotates the tool about the coffee machine frame's z-axis at the
-        insertion point (point + offset), before the fixed approach rotation is
-        applied. Used to lock the portafilter into the group head - since the tool
-        tip is offset from this axis, sweeping twist_deg traces a real arc, so
-        points generated with different twist_deg values should be joined with
-        MoveC (circular_move), not MoveL. Axis/sign not yet verified on the robot.
-    """
     point = np.asarray(point, float)
     R_combined = Pose.rotation_matrix(-np.pi/4, 'z') @ Pose.rotation_matrix(-np.pi/2 + np.deg2rad(2.84), 'y')
     twist = Pose(Pose.rotation_matrix(np.deg2rad(twist_deg), 'z'), (0, 0, 0))
@@ -542,6 +536,17 @@ def convert_coffee_machine_frame_using_rancilio(point, offset=(0,0,0), twist_deg
             @ Pose(np.eye(3), point)
             @ Pose(np.eye(3), offset)
             @ twist
+            @ Pose(R_combined, (0,0,0))
+            @ RANCILIO.convertto_tcp())
+
+def convert_coffee_machine_frame_using_mazzer(point, offset= (0,0,0)):
+    point = np.asarray(point, float)
+    R_combined = Pose.rotation_matrix(-np.pi/2, 'y')
+    return (
+            RANCILIO_FRAME
+            @ Pose(np.eye(3), point)
+            @ Pose(np.eye(3), offset)
+
             @ Pose(R_combined, (0,0,0))
             @ RANCILIO.convertto_tcp())
 
@@ -984,7 +989,7 @@ POINT_COFFEE_MACHINE_RANCILIO = CartesianPoint(
         ))
 
 
-POINT_COFFEE_MACHINE_RANCILIO_LOCK_VIA = CartesianPoint(
+MIDPOINT_COFFEE_MACHINE_RANCILIO_LOCK = CartesianPoint(
     name="Coffee machine rancilio lock twist (via)",
     description="Cartesian via point, halfway through twisting the portafilter to lock it into the group head.",
     frame="rancilio",
@@ -1004,6 +1009,33 @@ POINT_COFFEE_MACHINE_RANCILIO_LOCKED = CartesianPoint(
         twist_deg=RANCILIO_LOCK_TWIST_DEG,
         ))
 
+POINT_COFFEE_MACHINE_RANCILIO_DETACH = CartesianPoint(
+    name="Coffee machine rancilio detach retreat",
+    description="Cartesian point retreated straight back off the group head after detaching the tool.",
+    frame="rancilio",
+    pose= convert_coffee_machine_frame_using_rancilio(
+        point=COFFEE_MACHINE_RANCILIO_LOCATION,
+        offset=COFFEE_MACHINE_RANCILIO_DETACH_OFFSET,
+        twist_deg=RANCILIO_LOCK_TWIST_DEG,
+        ))
+
+RETURN_POINT_COFFEE_MACHINE = JointPoint(
+    name="rancilio approach point",
+    description="Joint final position for the PUQ operation.",
+    joints_deg=[-120.710001, -79.985308, -105.927198, -169.397494, -75.720002, 90.000000]
+)
+
+
+################## Coffee Machine Hot Water ########################
+
+POINT_COFFEE_MACHINE_BUTTON = CartesianPoint(
+    name="PUQ press point",
+    description="Cartesian press point for the PUQ operation.",
+    frame="rancilio",
+    pose= convert_coffee_machine_frame_using_mazzer(
+        point=RANCILIO_BUTTON,
+        offset=(50,0,0),
+        ))
 
 
 ###################### Group Head ##########################
