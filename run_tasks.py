@@ -48,6 +48,11 @@ if __name__ == "__main__":
     ##################### Coffee Machine scales ########################
     # robot.tools.mazzer_tool_attach_r_ati()
     # robot.unlock_scales_rancilio()
+
+
+    
+    
+    ####################### Coffee Machine Buttons ######################
     
     
     ##################### WDT TOOL #####################
@@ -64,7 +69,11 @@ if __name__ == "__main__":
     ##################### PUQ #####################
     robot.tools.rancilio_tool_attach_r_ati()
     robot.tamping_coffee_puck()
-    
+
+
+    ####################### Coffee Machine Rancilio ######################
+    # robot.tools.rancilio_tool_attach_l_ati()
+    robot.place_rancilio_in_coffee_machine()
 
 """
 use this 

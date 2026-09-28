@@ -256,7 +256,15 @@ class CoffeeRobot:
     def clean_basket(self):
         pass
     
+    def place_rancilio_in_coffee_machine(self):
 
+        self.move_to_joint_position_verbose(APPROACH_POINT_COFFEE_MACHINE_RANCILIO)
+        self.linear_move_verbose(POINT_COFFEE_MACHINE_RANCILIO)
+        self.circular_move_verbose(
+            target_name_1=POINT_COFFEE_MACHINE_RANCILIO_LOCK_VIA,
+            target_name_2=POINT_COFFEE_MACHINE_RANCILIO_LOCKED,
+        )
+        self.tools.student_tool_detach()
  
     def turn_coffee_machine_on(self):
         pass
