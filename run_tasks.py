@@ -28,11 +28,13 @@ if __name__ == "__main__":
         pass
 
     ###################### Mazzer Scales #####################################
+    # robot.tools.rancilio_tool_attach_r_ati()
+    # robot.place_basket_on_scales()
+    
     # robot.tools.cup_tool_attach_l_ati()
     # robot.tools.mazzer_tool_attach_r_ati()
     # robot.lock_scales_mazzer()
-    # robot.tools.rancilio_tool_attach_r_ati()
-    # robot.place_basket_on_scales()
+
     #robot.turn_mazzer_off()
     # robot.lock_scales_mazzer()
 
@@ -45,33 +47,39 @@ if __name__ == "__main__":
     
     ##################### WDT TOOL #####################
     # robot.tools.rancilio_tool_attach_r_ati()
+    # robot.collect_basket_from_scales()
     # robot.place_rancilio_in_WDT()
     # robot.tools.mazzer_tool_attach_r_ati()
     # robot.spin_WDT()
     # robot.tools.mazzer_tool_detach_r_ati()
     # robot.reattach_rancilio_tool_WDT()
     
-    ### Just use its the same thing
-    # robot.run_rancilio_in_WDT_task()
     
-    ##################### PUQ #####################
+    # ##################### PUQ #####################
     # robot.tools.rancilio_tool_attach_r_ati()
     # robot.tamping_coffee_puck()
+
+ 
 
 
 
     ######################### Coffee Machine Place Cup #######################
     # robot.tools.cup_tool_attach_l_ati()
-    # # robot.collect_cup()
+    # robot.collect_cup()
     # robot.place_cup()
     # robot.tools.cup_tool_detach_l_ati()
-
-    ####################### Coffee Machine Rancilio ###################### 
+    
+    
+    
+   ####################### Coffee Machine Rancilio ###################### 
     ### I THINK WE RUN PLACE RANCILIO, GET CUP, UNLOCK SCALES, HOT WATER
-    robot.tools.rancilio_tool_attach_l_ati()
-    robot.place_rancilio_in_coffee_machine()  #this function drops the rancilio
-
-
+    # robot.tools.rancilio_tool_attach_l_ati()
+    # robot.place_rancilio_in_coffee_machine()  #this function drops the rancilio
+    
+    ####### USE this to run rancilio task does all WDT PUQ AND PLACE RANCILIO IN GROUP HEAD 
+    #robot.run_rancilio()
+    
+    
     ##################### Coffee Machine scales ########################
     # robot.tools.mazzer_tool_attach_r_ati()
     # robot.unlock_scales_rancilio()

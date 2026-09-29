@@ -364,7 +364,7 @@ WDT_SPIN_RIGHT =            (0,	    -0.9+27.6+5,	84)
 
 PUQ_LOCATION = (9.9,	-0.3,	-133.5)
 
-PUQ_OFFSET = (-1, -2.5, -3) 
+PUQ_OFFSET = (-1.5, -2.5, -3) 
 PUQ_OFFSET_APPROACH = (150, -2.5, -3) 
 
 #########################  Coffee Machine ############################

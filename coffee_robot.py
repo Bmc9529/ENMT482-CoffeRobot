@@ -249,12 +249,17 @@ class CoffeeRobot:
         self.move_to_joint_position_verbose(APPROACH_POINT_WDT)
         self.tools.wdt_shut()
         
-    def run_rancilio_in_WDT_task(self):
+    def run_rancilio(self):
+        self.collect_basket_from_scales()
         self.place_rancilio_in_WDT()
         self.tools.mazzer_tool_attach_r_ati()
         self.spin_WDT()
         self.tools.mazzer_tool_detach_r_ati()
         self.reattach_rancilio_tool_WDT()
+        self.tamping_coffee_puck()
+        self.place_rancilio_in_coffee_machine()  #this function drops the rancilio
+
+
         
     def tamping_coffee_puck(self):
         self.move_to_joint_position_verbose(APPROACH_POINT_WDT)
@@ -291,20 +296,30 @@ class CoffeeRobot:
             )
             safe_pose = UR_2_Pose(Pose_2_UR(pose.mat))
             self.robot.MoveL(safe_pose, blocking=True)
+            
+    def twist_unlock_rancilio_from_coffee_machine(self, steps=10):
+        print("Moving to: Coffee machine rancilio unlocked")
+        for step in range(1, steps + 1):
+            # start from the locked pose (+LOCK_TWIST) and unwind back to 0
+            twist_deg = RANCILIO_LOCK_TWIST_DEG * (1 - step / steps)
+            pose = convert_coffee_machine_frame_using_rancilio(
+                COFFEE_MACHINE_RANCILIO_LOCATION,
+                offset=COFFEE_MACHINE_RANCILIO_OFFSET,
+                twist_deg=twist_deg,
+            )
+            safe_pose = UR_2_Pose(Pose_2_UR(pose.mat))
+            self.robot.MoveL(safe_pose, blocking=True)
         time.sleep(1)
-
-    def place_rancilio_in_coffee_machine(self):
         
-        self.move_to_joint_position_verbose(POINT_PUQ_FINAL_POS)
-
-        self.move_to_joint_position_verbose(APPROACH_POINT_COFFEE_MACHINE_RANCILIO)
-
-        self.linear_move_safe_verbose(POINT_COFFEE_MACHINE_RANCILIO)
-        self.twist_lock_rancilio_into_coffee_machine()
-        self.tools.student_tool_detach()
-        self.linear_move_safe_verbose(POINT_COFFEE_MACHINE_RANCILIO_DETACH)
+    def remove_rancilio_from_coffee_machine(self):
         self.move_to_joint_position_verbose(RETURN_POINT_COFFEE_MACHINE)
-        self.move_to_joint_position_verbose(INTERMEDIATE_WAYPOINT_COFFEE_MACHINE)
+        self.linear_move_safe_verbose(POINT_COFFEE_MACHINE_RANCILIO_DETACH)
+        self.linear_move_safe_verbose(POINT_COFFEE_MACHINE_RANCILIO_LOCKED)
+        self.tools.student_tool_attach()
+        self.twist_unlock_rancilio_from_coffee_machine()
+        self.move_to_joint_position_verbose(APPROACH_POINT_COFFEE_MACHINE_RANCILIO)
+        self.move_to_joint_position_verbose(INTERMEDIATE_POINT_COFFEE_MACHINE_RANCILIO)
+
 
 
 
@@ -354,13 +369,23 @@ class CoffeeRobot:
         Drop the coffee gorunds cup thing on the scales
         """
         self.move_to_joint_position_verbose(INTERMEDIATE_APPROACH_POINT_PLACE_BASKET_ON_SCALES)
-        self.linear_move_verbose(APPROACH_POINT_PLACE_BASKET_ON_SCALES)
-        self.linear_move_verbose(PLACE_BASKET_ON_SCALES)
+        self.linear_move_safe_verbose(APPROACH_POINT_PLACE_BASKET_ON_SCALES)
+        self.linear_move_safe_verbose(PLACE_BASKET_ON_SCALES)
         self.tools.student_tool_detach()
-        self.linear_move_verbose(MOVE_TCP_FROM_BASKET_ON_SCALES)
+        self.linear_move_safe_verbose(MOVE_TCP_FROM_BASKET_ON_SCALES)
         self.move_to_joint_position_verbose(INTERMEDIATE_BACKUP_POINT_PLACE_BASKET_ON_SCALES)
         self.move_to_joint_position_verbose(INTERMEDIATE_APPROACH_POINT_PLACE_BASKET_ON_SCALES)
 
+    def collect_basket_from_scales(self):
+        """
+        Pick up the coffee gorunds cup thing from the scales
+        """
+        self.move_to_joint_position_verbose(INTERMEDIATE_APPROACH_POINT_PLACE_BASKET_ON_SCALES)
+        self.robot.MoveJ(MOVE_TCP_FROM_BASKET_ON_SCALES.pose.mat, blocking=True)
+        self.linear_move_safe_verbose(PLACE_BASKET_ON_SCALES)
+        self.tools.student_tool_attach()
+        self.move_to_joint_position_verbose(INTERMEDIATE_BACKUP_POINT_PLACE_BASKET_ON_SCALES)
+        self.move_to_joint_position_verbose(INTERMEDIATE_APPROACH_POINT_PLACE_BASKET_ON_SCALES)
     ##### END Tasks
 
         
