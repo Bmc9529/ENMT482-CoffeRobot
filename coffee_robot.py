@@ -1,9 +1,11 @@
 from robodk.robolink import *
-
+# from modbus_scale_client import modbus_scale_client
 from points import *
 import time
 import tools
 
+# IP_RANCILIO_3 = "192.168.22.4"
+# RDK = Robolink()
 
 class CoffeeRobot:
     def __init__(self, run_mode=RUNMODE_SIMULATE):
@@ -275,10 +277,43 @@ class CoffeeRobot:
         self.linear_move_verbose(POINT_COFFEE_MACHINE_BUTTON)
         self.linear_move_verbose(POINT_COFFEE_MACHINE_BUTTON_ON)
         self.linear_move_verbose(POINT_COFFEE_MACHINE_BUTTON)
+
+        #idk about this bit tbh but she'll be right - talk to rodney/TA about how we are actually meant to set this up
+        #scale = modbus_scale_client.ModbusScaleClient(host = IP_RANCILIO_3)
+        #scale.tare()
+        value =0
+        while value <30:
+            # value = client.read()
+            value +=1
+
+
         self.linear_move_verbose(POINT_COFFEE_MACHINE_BUTTON_OFF)
+        self.linear_move_verbose(POINT_COFFEE_MACHINE_BUTTON)
+        self.move_to_joint_position(INTERMEDIATE_WAYPOINT_RETURN_FROM_COFFEE_MACHINE)
 
 
-        pass
+    def pickup_finished_coffee(self):
+        #######shuft to RH mode
+        self.move_to_joint_position_verbose(INTERMEDIATE_WAYPOINT_CUP_TASKS)
+        self.move_to_joint_position_verbose(APPROACH_PONT_COFFEE_PICKUP_2)
+
+        # self.move_to_joint_position_verbose(INTERMEDIATE_WAYPOINT_CUP_TASKS)
+
+        # self.tools.cup_tool_open_ur5()
+        # self.linear_move_verbose(PLACE_CUP_AT_MACHINE)
+        # self.tools.cup_tool_shut_ur5()
+        # self.linear_move_verbose(FINAL_POINT_PLACE_CUP_AT_MACHINE)
+
+
+        # ### deliver stuff
+        self.move_to_joint_position_verbose(APPROACH_POINT_COFFEE_DELIVERY)
+        self.linear_move_verbose(POINT_COFFEE_DELIVERY)
+
+
+        self.tools.cup_tool_open_ur5()
+        self.linear_move_verbose(POINT_COFFEE_DELIVERY_BACKOFF)
+        self.tools.cup_tool_shut_ur5()
+        self.tools.cup_tool_detach_l_ati()
 
     def place_basket_on_scales(self):
         """

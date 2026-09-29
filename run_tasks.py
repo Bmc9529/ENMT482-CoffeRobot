@@ -71,11 +71,16 @@ if __name__ == "__main__":
     # robot.tools.cup_tool_detach_l_ati()
 
     ##################### Coffee Machine scales ########################
-    robot.tools.mazzer_tool_attach_r_ati()
+    # robot.tools.mazzer_tool_attach_r_ati()
     # robot.unlock_scales_rancilio()
 
     ####################### Coffee Machine Buttons ######################
-    robot.despense_water_coffee_machine()
+    # robot.despense_water_coffee_machine()
+    # robot.tools.mazzer_tool_detach_r_ati()
+
+    ######################## Pickup finished coffee and place in done zone #######################
+    robot.tools.cup_tool_attach_l_ati()
+    robot.pickup_finished_coffee()
 
 """
 use this 
