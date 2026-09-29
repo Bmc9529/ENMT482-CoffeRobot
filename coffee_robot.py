@@ -69,7 +69,6 @@ class CoffeeRobot:
         print(f"Moving to: {target_name.description}")
         self.linear_move(target_name, **kwargs)
 
-    def circular_move(self, target_name_1, target_name_2, sleep = 1):
     
     def circular_move(self, target_name_1, target_name_2, sleep = 0):
         self.robot.MoveC(target1=target_name_1.pose.mat, target2=target_name_2.pose.mat, blocking=True)
@@ -266,25 +265,13 @@ class CoffeeRobot:
         self.move_to_joint_position_verbose(POINT_PUQ_RETREAT)
         self.robot.MoveL(POINT_PUQ.pose.mat, blocking=True)
         time.sleep(2)
-        self.robot.M()
         self.move_to_joint_position_verbose(POINT_PUQ_RETREAT)
         self.move_to_joint_position_verbose(POINT_PUQ_FINAL_POS)
 
     def clean_basket(self):
         pass
-    
-    def place_rancilio_in_coffee_machine(self):
 
-        self.move_to_joint_position_verbose(APPROACH_POINT_COFFEE_MACHINE_RANCILIO)
-
-        self.linear_move_safe_verbose(POINT_COFFEE_MACHINE_RANCILIO)
-        self.twist_lock_rancilio_into_coffee_machine()
-        self.tools.student_tool_detach()
-        self.linear_move_safe_verbose(POINT_COFFEE_MACHINE_RANCILIO_DETACH)
-        self.move_to_joint_position_verbose(RETURN_POINT_COFFEE_MACHINE)
-        self.move_to_joint_position_verbose(INTERMEDIATE_WAYPOINT_COFFEE_MACHINE)
-
-    def twist_lock_rancilio_into_coffee_machine(self, steps=10):
+    def twist_lock_rancilio_into_coffee_machine(self, steps=20):
         """
         Locks the rancilio portafilter into the group head by sweeping twist_deg from 0
         to RANCILIO_LOCK_TWIST_DEG as a series of linear moves. The path traced while
@@ -303,6 +290,20 @@ class CoffeeRobot:
             safe_pose = UR_2_Pose(Pose_2_UR(pose.mat))
             self.robot.MoveL(safe_pose, blocking=True)
         time.sleep(1)
+
+    def place_rancilio_in_coffee_machine(self):
+        
+        self.move_to_joint_position_verbose(POINT_PUQ_FINAL_POS)
+
+        self.move_to_joint_position_verbose(APPROACH_POINT_COFFEE_MACHINE_RANCILIO)
+
+        self.linear_move_safe_verbose(POINT_COFFEE_MACHINE_RANCILIO)
+        self.twist_lock_rancilio_into_coffee_machine()
+        self.tools.student_tool_detach()
+        self.linear_move_safe_verbose(POINT_COFFEE_MACHINE_RANCILIO_DETACH)
+        self.move_to_joint_position_verbose(RETURN_POINT_COFFEE_MACHINE)
+        self.move_to_joint_position_verbose(INTERMEDIATE_WAYPOINT_COFFEE_MACHINE)
+
 
 
     def despense_water_coffee_machine(self):
