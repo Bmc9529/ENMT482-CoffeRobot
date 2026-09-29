@@ -1,4 +1,5 @@
 from robodk.robolink import *
+from robodk.robomath import UR_2_Pose, Pose_2_UR
 # from modbus_scale_client import modbus_scale_client
 from points import *
 import time
@@ -67,7 +68,7 @@ class CoffeeRobot:
     def linear_move_verbose(self, target_name, **kwargs):
         print(f"Moving to: {target_name.description}")
         self.linear_move(target_name, **kwargs)
-    
+
     def circular_move(self, target_name_1, target_name_2, sleep = 1):
         self.robot.MoveC(target1=target_name_1.pose.mat, target2=target_name_2.pose.mat, blocking=True)
         time.sleep(sleep)
@@ -75,6 +76,29 @@ class CoffeeRobot:
     def circular_move_verbose(self, target_name_1, target_name_2, **kwargs):
         print(f"Moving to: {target_name_2.description}")
         self.circular_move(target_name_1, target_name_2, **kwargs)
+
+    def linear_move_safe(self, target_name, sleep = 1):
+        """Round-trips the pose through UR_2_Pose/Pose_2_UR to work around a real-robot
+        fault caused by floating-point drift in the pose Mat."""
+        safe_pose = UR_2_Pose(Pose_2_UR(target_name.pose.mat))
+        self.robot.MoveL(safe_pose, blocking=True)
+        time.sleep(sleep)
+
+    def linear_move_safe_verbose(self, target_name, **kwargs):
+        print(f"Moving to: {target_name.description}")
+        self.linear_move_safe(target_name, **kwargs)
+
+    def circular_move_safe(self, target_name_1, target_name_2, sleep = 1):
+        """Round-trips both poses through UR_2_Pose/Pose_2_UR to work around a real-robot
+        fault caused by floating-point drift in the pose Mat."""
+        safe_pose_1 = UR_2_Pose(Pose_2_UR(target_name_1.pose.mat))
+        safe_pose_2 = UR_2_Pose(Pose_2_UR(target_name_2.pose.mat))
+        self.robot.MoveC(target1=safe_pose_1, target2=safe_pose_2, blocking=True)
+        time.sleep(sleep)
+
+    def circular_move_safe_verbose(self, target_name_1, target_name_2, **kwargs):
+        print(f"Moving to: {target_name_2.description}")
+        self.circular_move_safe(target_name_1, target_name_2, **kwargs)
 
     ##### END Robot Functions ##########
 
@@ -261,13 +285,14 @@ class CoffeeRobot:
     def place_rancilio_in_coffee_machine(self):
 
         self.move_to_joint_position_verbose(APPROACH_POINT_COFFEE_MACHINE_RANCILIO)
-        self.linear_move_verbose(POINT_COFFEE_MACHINE_RANCILIO)
-        self.circular_move_verbose(
+
+        self.linear_move_safe_verbose(POINT_COFFEE_MACHINE_RANCILIO)
+        self.circular_move_safe_verbose(
             target_name_1=MIDPOINT_COFFEE_MACHINE_RANCILIO_LOCK,
             target_name_2=POINT_COFFEE_MACHINE_RANCILIO_LOCKED,
         )
         self.tools.student_tool_detach()
-        self.linear_move_verbose(POINT_COFFEE_MACHINE_RANCILIO_DETACH)
+        self.linear_move_safe_verbose(POINT_COFFEE_MACHINE_RANCILIO_DETACH)
         self.move_to_joint_position_verbose(RETURN_POINT_COFFEE_MACHINE)
         self.move_to_joint_position_verbose(INTERMEDIATE_WAYPOINT_COFFEE_MACHINE)
 
@@ -296,8 +321,6 @@ class CoffeeRobot:
         #######shuft to RH mode
         self.move_to_joint_position_verbose(INTERMEDIATE_WAYPOINT_CUP_TASKS)
         self.move_to_joint_position_verbose(APPROACH_PONT_COFFEE_PICKUP_2)
-
-        # self.move_to_joint_position_verbose(INTERMEDIATE_WAYPOINT_CUP_TASKS)
 
         # self.tools.cup_tool_open_ur5()
         # self.linear_move_verbose(PLACE_CUP_AT_MACHINE)
