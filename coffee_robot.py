@@ -174,9 +174,6 @@ class CoffeeRobot:
         #### FOR TESTING
         self.move_to_joint_position_verbose(INTERMEDIATE_WAYPOINT_CUP_TASKS)
 
-
-        
-        # self.linear_move_verbose(FINAL_POINT_PLACE_CUP_AT_MACHINE) #move to that one point
         self.move_to_joint_position_verbose(APPROACH_POINT_PLACE_CUP_AT_MACHINE)
 
         self.linear_move_verbose(PLACE_CUP_AT_MACHINE)
@@ -185,7 +182,7 @@ class CoffeeRobot:
 
         self.linear_move_verbose(FINAL_POINT_PLACE_CUP_AT_MACHINE)
         self.tools.cup_tool_shut_ur5()
-        self.move_to_joint_position_verbose(RETURN_POINT_PLACE_CUP_AT_MACHINE)
+        self.move_to_joint_position_verbose(RETURN_POINT_PLACE_CUP_AT_MACHINE) # Needs fixing
 
     def unlock_scales_rancilio(self):
         """
@@ -270,15 +267,20 @@ class CoffeeRobot:
 
     def clean_basket(self):
         pass
+    
+    def place_rancilio_in_coffee_machine(self):
+        self.move_to_joint_position_verbose(POINT_PUQ_FINAL_POS) #REMOVE
+        self.move_to_joint_position_verbose(INTERMEDIATE_POINT_COFFEE_MACHINE_RANCILIO)
+        self.move_to_joint_position_verbose(APPROACH_POINT_COFFEE_MACHINE_RANCILIO)
 
-    def twist_lock_rancilio_into_coffee_machine(self, steps=20):
-        """
-        Locks the rancilio portafilter into the group head by sweeping twist_deg from 0
-        to RANCILIO_LOCK_TWIST_DEG as a series of linear moves. The path traced while
-        twisting isn't actually a circular arc, so we can't use MoveC - instead we
-        resample convert_coffee_machine_frame_using_rancilio at intermediate twist
-        angles and move to each point in turn.
-        """
+        self.linear_move_safe_verbose(POINT_COFFEE_MACHINE_RANCILIO)
+        self.twist_lock_rancilio_into_coffee_machine()
+        self.tools.student_tool_detach()
+        self.linear_move_safe_verbose(POINT_COFFEE_MACHINE_RANCILIO_DETACH)
+        self.move_to_joint_position_verbose(RETURN_POINT_COFFEE_MACHINE)
+        self.move_to_joint_position_verbose(INTERMEDIATE_WAYPOINT_COFFEE_MACHINE)
+
+    def twist_lock_rancilio_into_coffee_machine(self, steps=10):
         print("Moving to: Coffee machine rancilio locked")
         for step in range(1, steps + 1):
             twist_deg = RANCILIO_LOCK_TWIST_DEG * step / steps
