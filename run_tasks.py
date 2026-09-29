@@ -61,8 +61,8 @@ if __name__ == "__main__":
 
     ####################### Coffee Machine Rancilio ###################### 
     ### I THINK WE RUN PLACE RANCILIO, GET CUP, UNLOCK SCALES, HOT WATER
-    # robot.tools.rancilio_tool_attach_l_ati()
-    # robot.place_rancilio_in_coffee_machine()  #this function drops the rancilio
+    robot.tools.rancilio_tool_attach_l_ati()
+    robot.place_rancilio_in_coffee_machine()  #this function drops the rancilio
 
     ######################### Coffee Machine Place Cup #######################
     # robot.tools.cup_tool_attach_l_ati()
@@ -71,11 +71,16 @@ if __name__ == "__main__":
     # robot.tools.cup_tool_detach_l_ati()
 
     ##################### Coffee Machine scales ########################
-    robot.tools.mazzer_tool_attach_r_ati()
+    # robot.tools.mazzer_tool_attach_r_ati()
     # robot.unlock_scales_rancilio()
 
     ####################### Coffee Machine Buttons ######################
-    robot.despense_water_coffee_machine()
+    # robot.despense_water_coffee_machine()
+    # robot.tools.mazzer_tool_detach_r_ati()
+
+    ######################## Pickup finished coffee and place in done zone #######################
+    # robot.tools.cup_tool_attach_l_ati()
+    # robot.pickup_finished_coffee()
 
 """
 use this 

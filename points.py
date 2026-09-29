@@ -340,8 +340,6 @@ CUP_ON_MACHINE_LOCATION = (157.52,	-19,	24.24)
 PLACE_CUP_ON_MACHINE = (60,0 ,0)
 PLACE_CUP_ON_MACHINE_FINISHED = (0,-130,-130)
 
-# TODO: tune this angle on the robot so the cup comes in rotated out to the side instead of straight on.
-# Shared between the open/close conversions so approach and place stay consistent.
 ROTATION_OFFSET_CUP_ON_MACHINE = -np.pi/4
 CUP_ON_MACHINE_ROTATION = Pose(Pose.rotation_matrix(ROTATION_OFFSET_CUP_ON_MACHINE, 'x'), (0, 0, 0))
 
@@ -373,10 +371,14 @@ PUQ_OFFSET_APPROACH = (150, -2.5, -3)
 #########################  Coffee Machine ############################
 COFFEE_MACHINE_RANCILIO_LOCATION = (-14.2 , 68.7, -145.4) #38
 COFFEE_MACHINE_RANCILIO_OFFSET = (0, 0, 0)
-COFFEE_MACHINE_RANCILIO_DETACH_OFFSET = (57.77, -15.48, -4.75) # definetly needs checking, this offset doesnt use the frame i think (confused)
+COFFEE_MACHINE_RANCILIO_DETACH_OFFSET = (0,0,-100) # definetly needs checking, this offset doesnt use the frame i think (confused)
 RANCILIO_LOCK_TWIST_DEG = 30 #to lock it on there properly  
 
 RANCILIO_BUTTON = (46.8, 38.3, -63.2)
+
+################### Delivery ##############################
+DELIVERY_POINT = (-420,	150,	0)
+
 
 ## converting coordinates
 def convert_mazzer_frame_using_mazzer_tip(local_point, offset=(0, 0, 0)):
@@ -480,14 +482,7 @@ def convert_coffee_machine_scale_frame_using_cup_tool_close(point, offset=(0, 0,
                 @ CUP_TOOL_CLOSED.convertto_tcp())
 
 def convert_coffee_machine_scale_frame_using_mazzer_tip(point, offset=(0, 0, 0)):
-    """
-        plant a frame on the lever at -180 flipping the axis so its pointing down,
-        adjusting standoff parameter to tune, placng the reference frame interms of tcp
-    """
-    # Mirrors convert_mazzer_scale_frame_using_mazzer_tip - same physical switch geometry
-    # (RANCILIO_SCALE_LOCATION == LOCK_LEFT), reusing the same "out of the way" tilt.
-    # TODO: RANCILIO_SCALE_FRAME may not sit at the same orientation as MAZZER_SCALE, so this
-    # rotation might need retuning on the robot.
+
     rotation = Pose(Pose.rotation_matrix(-np.pi/4, 'x'), (0, 0, 0)) @ Pose(Pose.rotation_matrix(np.pi/8, 'y'), (0, 0, 0))
 
     return (COFFEE_MACHINE_SCALE
@@ -499,8 +494,8 @@ def convert_coffee_machine_scale_frame_using_mazzer_tip(point, offset=(0, 0, 0))
             @ MAZZER_TIP.convertto_tcp())
 
 def convert_wdt_frame_using_rancilio(point, offset=(0, 0, 0)):
-    point = np.asarray(point, float) 
-    R_combined = Pose.rotation_matrix(-np.pi/2 + np.deg2rad(2.84), 'y') 
+    point = np.asarray(point, float)
+    R_combined = Pose.rotation_matrix(-np.pi/2 + np.deg2rad(2.84), 'y')
     return (
             WDT
             @ Pose(np.eye(3), point)
@@ -531,13 +526,13 @@ def convert_puq_frame_using_rancilio(point, offset=(0, 0, 0)):
 def convert_coffee_machine_frame_using_rancilio(point, offset=(0,0,0), twist_deg=0):
     point = np.asarray(point, float)
     R_combined = Pose.rotation_matrix(-np.pi/4, 'z') @ Pose.rotation_matrix(-np.pi/2 + np.deg2rad(2.84), 'y')
-    twist = Pose(Pose.rotation_matrix(np.deg2rad(twist_deg), 'z'), (0, 0, 0))
+    twist = Pose(Pose.rotation_matrix(np.deg2rad(twist_deg), 'x'), (0, 0, 0))
     return (
             RANCILIO_FRAME
             @ Pose(np.eye(3), point)
             @ Pose(R_combined, (0,0,0))
-            @ Pose(np.eye(3), offset)
             @ twist
+            @ Pose(np.eye(3), offset)
             @ RANCILIO.convertto_tcp())
 
 def convert_coffee_machine_frame_using_mazzer(point, offset= (0,0,0)):
@@ -549,6 +544,14 @@ def convert_coffee_machine_frame_using_mazzer(point, offset= (0,0,0)):
             @ Pose(R_combined, (0,0,0))
             @ Pose(np.eye(3), offset)
             @ MAZZER_TIP.convertto_tcp())
+
+def convert_world_frame_cup_closed(point, offset=(0, 0, 0)):
+        R_combined = Pose.rotation_matrix(-np.pi/2, 'y') @ Pose.rotation_matrix(-np.deg2rad(60), 'x')
+        return (
+                Pose(np.eye(3), point)
+                @ Pose(R_combined, (0,0,0))
+                @ Pose(np.eye(3), offset)
+                @ CUP_TOOL_CLOSED.convertto_tcp())
 
 #################################################################
 # Approach Points 
@@ -1044,7 +1047,7 @@ POINT_COFFEE_MACHINE_BUTTON_ON = CartesianPoint(
     frame="rancilio",
     pose= convert_coffee_machine_frame_using_mazzer(
         point=RANCILIO_BUTTON,
-        offset=(10,0,10),
+        offset=(4,0,5),
         ))
 
 
@@ -1055,7 +1058,57 @@ POINT_COFFEE_MACHINE_BUTTON_OFF = CartesianPoint(
     frame="rancilio",
     pose= convert_coffee_machine_frame_using_mazzer(
         point=RANCILIO_BUTTON,
-        offset=(-10,0,10),
+        offset=(-4,0,5),
+        ))
+
+INTERMEDIATE_WAYPOINT_RETURN_FROM_COFFEE_MACHINE = JointPoint(
+    name="return from coffee machine",
+    description="return from coffee machine with mazzer after button press.",
+    joints_deg=[-129.120303, -79.267903, -81.894477, -18.837621, 99.080303, -40.096914]
+)
+
+###################### Deliver cup to customer ###########################
+
+APPROACH_PONT_COFFEE_PICKUP = JointPoint(
+    name="Deliver from coffee machine",
+    description="give rodney a coffee (hopefully).",
+    joints_deg=[65.607602, -95.223578, 134.728840, -44.393554, -90, -225.472977]
+)
+APPROACH_PONT_COFFEE_PICKUP_2 = JointPoint(
+    name="Deliver from coffee machine",
+    description="give rodney a coffee (hopefully).",
+    joints_deg=[65.607602, -95.223578, 134.728840, -44.393554, -220.859981, -225.472977]
+)
+
+INTERMEDIATE_WAYPOINT_COFFEE_DELIVERY = JointPoint(
+    name="Deliver from coffee machine",
+    description="give rodney a coffee (hopefully).",
+    joints_deg=[-5.250000, -115.990000, 147.700000, -31.720000, -233.500000, -220.000000]
+)
+
+APPROACH_POINT_COFFEE_DELIVERY = JointPoint (
+     name="Deliver from coffee machine",
+        description="give rodney a coffee (hopefully).",
+        # joints_deg=[16.256520, -83.766591, 123.145628, -5.791252, -184.749434, -184.769633]
+        joints_deg=[19.155261, -90.939385, 135.936409, -44.456802, -190.882892, -220.806884]
+
+)
+
+POINT_COFFEE_DELIVERY = CartesianPoint(
+    name="PUQ press point",
+    description="Cartesian press point for the hot water stuff.",
+    frame="rancilio",
+    pose= convert_world_frame_cup_closed(
+        point=DELIVERY_POINT,
+        offset=(70,0,0),
+        ))
+POINT_COFFEE_DELIVERY_BACKOFF = CartesianPoint(
+    name="PUQ press point",
+    description="Cartesian press point for the hot water stuff.",
+    frame="rancilio",
+    pose= convert_world_frame_cup_closed(
+        point=DELIVERY_POINT,
+        offset=(70,0,-70),
         ))
 
 ###################### Group Head ##########################

@@ -1,9 +1,12 @@
 from robodk.robolink import *
-
+from robodk.robomath import UR_2_Pose, Pose_2_UR
+# from modbus_scale_client import modbus_scale_client
 from points import *
 import time
 import tools
 
+# IP_RANCILIO_3 = "192.168.22.4"
+# RDK = Robolink()
 
 class CoffeeRobot:
     def __init__(self, run_mode=RUNMODE_SIMULATE):
@@ -65,6 +68,8 @@ class CoffeeRobot:
     def linear_move_verbose(self, target_name, **kwargs):
         print(f"Moving to: {target_name.description}")
         self.linear_move(target_name, **kwargs)
+
+    def circular_move(self, target_name_1, target_name_2, sleep = 1):
     
     def circular_move(self, target_name_1, target_name_2, sleep = 0):
         self.robot.MoveC(target1=target_name_1.pose.mat, target2=target_name_2.pose.mat, blocking=True)
@@ -73,6 +78,29 @@ class CoffeeRobot:
     def circular_move_verbose(self, target_name_1, target_name_2, **kwargs):
         print(f"Moving to: {target_name_2.description}")
         self.circular_move(target_name_1, target_name_2, **kwargs)
+
+    def linear_move_safe(self, target_name, sleep = 1):
+        """Round-trips the pose through UR_2_Pose/Pose_2_UR to work around a real-robot
+        fault caused by floating-point drift in the pose Mat."""
+        safe_pose = UR_2_Pose(Pose_2_UR(target_name.pose.mat))
+        self.robot.MoveL(safe_pose, blocking=True)
+        time.sleep(sleep)
+
+    def linear_move_safe_verbose(self, target_name, **kwargs):
+        print(f"Moving to: {target_name.description}")
+        self.linear_move_safe(target_name, **kwargs)
+
+    def circular_move_safe(self, target_name_1, target_name_2, sleep = 1):
+        """Round-trips both poses through UR_2_Pose/Pose_2_UR to work around a real-robot
+        fault caused by floating-point drift in the pose Mat."""
+        safe_pose_1 = UR_2_Pose(Pose_2_UR(target_name_1.pose.mat))
+        safe_pose_2 = UR_2_Pose(Pose_2_UR(target_name_2.pose.mat))
+        self.robot.MoveC(target1=safe_pose_1, target2=safe_pose_2, blocking=True)
+        time.sleep(sleep)
+
+    def circular_move_safe_verbose(self, target_name_1, target_name_2, **kwargs):
+        print(f"Moving to: {target_name_2.description}")
+        self.circular_move_safe(target_name_1, target_name_2, **kwargs)
 
     ##### END Robot Functions ##########
 
@@ -260,13 +288,14 @@ class CoffeeRobot:
     def place_rancilio_in_coffee_machine(self):
 
         self.move_to_joint_position_verbose(APPROACH_POINT_COFFEE_MACHINE_RANCILIO)
-        self.linear_move_verbose(POINT_COFFEE_MACHINE_RANCILIO)
-        self.circular_move_verbose(
+
+        self.linear_move_safe_verbose(POINT_COFFEE_MACHINE_RANCILIO)
+        self.circular_move_safe_verbose(
             target_name_1=MIDPOINT_COFFEE_MACHINE_RANCILIO_LOCK,
             target_name_2=POINT_COFFEE_MACHINE_RANCILIO_LOCKED,
         )
         self.tools.student_tool_detach()
-        self.linear_move_verbose(POINT_COFFEE_MACHINE_RANCILIO_DETACH)
+        self.linear_move_safe_verbose(POINT_COFFEE_MACHINE_RANCILIO_DETACH)
         self.move_to_joint_position_verbose(RETURN_POINT_COFFEE_MACHINE)
         self.move_to_joint_position_verbose(INTERMEDIATE_WAYPOINT_COFFEE_MACHINE)
 
@@ -276,10 +305,41 @@ class CoffeeRobot:
         self.linear_move_verbose(POINT_COFFEE_MACHINE_BUTTON)
         self.linear_move_verbose(POINT_COFFEE_MACHINE_BUTTON_ON)
         self.linear_move_verbose(POINT_COFFEE_MACHINE_BUTTON)
+
+        #idk about this bit tbh but she'll be right - talk to rodney/TA about how we are actually meant to set this up
+        #scale = modbus_scale_client.ModbusScaleClient(host = IP_RANCILIO_3)
+        #scale.tare()
+        value =0
+        while value <30:
+            # value = client.read()
+            value +=1
+
+
         self.linear_move_verbose(POINT_COFFEE_MACHINE_BUTTON_OFF)
+        self.linear_move_verbose(POINT_COFFEE_MACHINE_BUTTON)
+        self.move_to_joint_position(INTERMEDIATE_WAYPOINT_RETURN_FROM_COFFEE_MACHINE)
 
 
-        pass
+    def pickup_finished_coffee(self):
+        #######shuft to RH mode
+        self.move_to_joint_position_verbose(INTERMEDIATE_WAYPOINT_CUP_TASKS)
+        self.move_to_joint_position_verbose(APPROACH_PONT_COFFEE_PICKUP_2)
+
+        # self.tools.cup_tool_open_ur5()
+        # self.linear_move_verbose(PLACE_CUP_AT_MACHINE)
+        # self.tools.cup_tool_shut_ur5()
+        # self.linear_move_verbose(FINAL_POINT_PLACE_CUP_AT_MACHINE)
+
+
+        # ### deliver stuff
+        self.move_to_joint_position_verbose(APPROACH_POINT_COFFEE_DELIVERY)
+        self.linear_move_verbose(POINT_COFFEE_DELIVERY)
+
+
+        self.tools.cup_tool_open_ur5()
+        self.linear_move_verbose(POINT_COFFEE_DELIVERY_BACKOFF)
+        self.tools.cup_tool_shut_ur5()
+        self.tools.cup_tool_detach_l_ati()
 
     def place_basket_on_scales(self):
         """
