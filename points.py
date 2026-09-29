@@ -523,8 +523,9 @@ def convert_puq_frame_using_rancilio(point, offset=(0, 0, 0)):
     return (
             PUQ
             @ Pose(np.eye(3), point)
-            @ Pose(R_combined, (0,0,0))
             @ Pose(np.eye(3), offset)
+
+            @ Pose(R_combined, (0,0,0))
             @ RANCILIO.convertto_tcp())
 
 def convert_coffee_machine_frame_using_rancilio(point, offset=(0,0,0), twist_deg=0):
@@ -944,13 +945,14 @@ POINT_PUQ_APPROACH_INTERMEDIATE = JointPoint(
 POINT_PUQ_RETREAT = JointPoint(
     name="PUQ retract waypoint (joint)",
     description="Joint retract position used after completing the PUQ operation.",
-    joints_deg=[-128.470000, -85.670000, -156.870000, -86.580000, -171.120000, 170.560000]
+    joints_deg=[-23.351017, -84.898135, -154.351626, -108.566320, -157.972428, 151.318357]
 )
 POINT_PUQ_FINAL_POS = JointPoint(
     name="PUQ final position (joint)",
     description="Joint final position for the PUQ operation.",
     joints_deg=[-128.460000, -85.670000, -156.870000, -114.350000, -91.760000, 134.120000]
 )
+
 POINT_PUQ = CartesianPoint(
     name="PUQ press point",
     description="Cartesian press point for the PUQ operation.",

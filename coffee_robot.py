@@ -66,7 +66,7 @@ class CoffeeRobot:
         print(f"Moving to: {target_name.description}")
         self.linear_move(target_name, **kwargs)
     
-    def circular_move(self, target_name_1, target_name_2, sleep = 1):
+    def circular_move(self, target_name_1, target_name_2, sleep = 0):
         self.robot.MoveC(target1=target_name_1.pose.mat, target2=target_name_2.pose.mat, blocking=True)
         time.sleep(sleep)
 
@@ -247,9 +247,10 @@ class CoffeeRobot:
     def tamping_coffee_puck(self):
         self.move_to_joint_position_verbose(APPROACH_POINT_WDT)
         self.move_to_joint_position_verbose(POINT_PUQ_APPROACH_INTERMEDIATE)
-        self.linear_move_verbose(POINT_PUQ)
+        self.move_to_joint_position_verbose(POINT_PUQ_RETREAT)
+        self.robot.MoveL(POINT_PUQ.pose.mat, blocking=True)
         time.sleep(2)
-        self.robot.MoveL(POINT_PUQ_APPROACH_INTERMEDIATE.joints_deg)
+        self.robot.M()
         self.move_to_joint_position_verbose(POINT_PUQ_RETREAT)
         self.move_to_joint_position_verbose(POINT_PUQ_FINAL_POS)
 
