@@ -330,18 +330,17 @@ REMOVE_CUP_OFFSET = (-5, 0, 0) # offset from the cup dispenser to the center of 
 REMOVE_CUP_FINISHED = (10, 0, -100) # offset from the cup dispenser to the center of the cup for the pick up point for the cup
 CENTER_OF_RIM_LOCATION = (-148.7,	71.1,	31.5)
 
-# place cup on machine (elliot wants to know what this is)
 CENTER_CUP_ON_MACHINE = (0, 0, 0) # offset from the cup dispenser to the center of the cup for the pick up point for the cup
 
 
 # PLACE CUP ON MACHINE
 CUP_ON_MACHINE_LOCATION = (157.52,	-19,	24.24)
 
-PLACE_CUP_ON_MACHINE = (60,0 ,0)
-PLACE_CUP_ON_MACHINE_FINISHED = (0,-130,-130)
+PLACE_CUP_ON_MACHINE = (80,0 ,0)
+PLACE_CUP_ON_MACHINE_FINISHED = (0,0,-130)
 
-ROTATION_OFFSET_CUP_ON_MACHINE = -np.pi/4
-CUP_ON_MACHINE_ROTATION = Pose(Pose.rotation_matrix(ROTATION_OFFSET_CUP_ON_MACHINE, 'x'), (0, 0, 0))
+# ROTATION_OFFSET_CUP_ON_MACHINE = -np.deg2rad(65)
+# CUP_ON_MACHINE_ROTATION = Pose(Pose.rotation_matrix(ROTATION_OFFSET_CUP_ON_MACHINE, 'x'), (0, 0, 0))
 
 
 RANCILIO_SCALE_LOCATION = LOCK_LEFT  # switched from LOCK_RIGHT to the left side of the switch - the right-side approach was routing through too much stuff
@@ -468,7 +467,7 @@ def convert_coffee_machine_scale_frame_using_cup_tool_open(point, offset=(0, 0, 
             @ Pose(np.eye(3), point)
             @ Pose(R_combined, (0,0,0))
             @ Pose(np.eye(3), offset)
-            @ CUP_ON_MACHINE_ROTATION
+           # @ CUP_ON_MACHINE_ROTATION
             @ CUP_TOOL_OPEN.convertto_tcp())
 
 def convert_coffee_machine_scale_frame_using_cup_tool_close(point, offset=(0, 0, 0)):
@@ -478,7 +477,7 @@ def convert_coffee_machine_scale_frame_using_cup_tool_close(point, offset=(0, 0,
                 @ Pose(np.eye(3), point)
                 @ Pose(R_combined, (0,0,0))
                 @ Pose(np.eye(3), offset)
-                @ CUP_ON_MACHINE_ROTATION
+              #  @ CUP_ON_MACHINE_ROTATION
                 @ CUP_TOOL_CLOSED.convertto_tcp())
 
 def convert_coffee_machine_scale_frame_using_mazzer_tip(point, offset=(0, 0, 0)):
@@ -770,7 +769,7 @@ APPRAOCH_POINT_REMOVE_CUP = CartesianPoint(
 APPROACH_POINT_PLACE_CUP_AT_MACHINE = JointPoint(
     name="Coffee machine cup placement approach (joint)",
     description="Joint approach waypoint used before placing the cup at the coffee machine.",
-    joints_deg=[65.607602, -94.776422, 134.728840, -44.393554, -219.140019, -225.527023]
+    joints_deg=[-23.524711, -109.243959, 139.288289, -30.044337, -353.136510, -219.999994]
 )
 #place cup on machine
 ###########################################################################################################################
@@ -972,24 +971,27 @@ POINT_PUQ_APPROACH = CartesianPoint(
         offset=PUQ_OFFSET_APPROACH,
         ))
 
-
 ################################## Rancilio Coffee Machine #######################################
+INTERMEDIATE_POINT_COFFEE_MACHINE_RANCILIO = JointPoint(
+    name="Coffee machine rancilio intermediate approach (joint)",
+    description="Joint intermediate waypoint used while approaching the coffee machine to insert the rancilio portafilter.",
+    joints_deg=[-83.493811, -96.854318, -134.258283, -100.520345, -9.590028, 111.967471]
+)
 
 APPROACH_POINT_COFFEE_MACHINE_RANCILIO = JointPoint(
-    name="rancilio approach point",
-    description="Joint final position for the PUQ operation.",
-    joints_deg=[-105.290000, -113.140000, -117.640000, -120.270000, -30.560000, 131.000000]
+    name="Coffee machine rancilio approach (joint)",
+    description="Joint approach waypoint used immediately before inserting the rancilio portafilter into the coffee machine group head.",
+    joints_deg=[-104.430000, -107.590000, -115.210000, -128.010000, -29.710000, 132.000000]
 )
 
 POINT_COFFEE_MACHINE_RANCILIO = CartesianPoint(
-    name="PUQ press point",
-    description="Cartesian press point for the PUQ operation.",
+    name="Coffee machine rancilio insert point",
+    description="Cartesian point where the rancilio portafilter is aligned with the coffee machine group head before twisting it into place.",
     frame="rancilio",
     pose= convert_coffee_machine_frame_using_rancilio(
         point=COFFEE_MACHINE_RANCILIO_LOCATION,
         offset=COFFEE_MACHINE_RANCILIO_OFFSET,
         ))
-
 
 MIDPOINT_COFFEE_MACHINE_RANCILIO_LOCK = CartesianPoint(
     name="Coffee machine rancilio lock twist (via)",
@@ -1022,16 +1024,16 @@ POINT_COFFEE_MACHINE_RANCILIO_DETACH = CartesianPoint(
         ))
 
 RETURN_POINT_COFFEE_MACHINE = JointPoint(
-    name="rancilio approach point",
-    description="Joint final position for the PUQ operation.",
+    name="Coffee machine rancilio return waypoint (joint)",
+    description="Joint waypoint used to retreat from the coffee machine group head after detaching the tool.",
     joints_deg=[-120.710001, -79.985308, -105.927198, -169.397494, -75.720002, 90.000000]
 )
 
 
 ################## Coffee Machine Hot Water ########################
 POINT_COFFEE_MACHINE_BUTTON = CartesianPoint(
-    name="PUQ press point",
-    description="Cartesian press point for the hot water stuff.",
+    name="Coffee machine hot water button standoff",
+    description="Cartesian standoff point in front of the coffee machine hot water button, used before and after pressing it.",
     frame="rancilio",
     pose= convert_coffee_machine_frame_using_mazzer(
         point=RANCILIO_BUTTON,
@@ -1040,8 +1042,8 @@ POINT_COFFEE_MACHINE_BUTTON = CartesianPoint(
 
 
 POINT_COFFEE_MACHINE_BUTTON_ON = CartesianPoint(
-    name="PUQ press point",
-    description="Cartesian press point for the hot water stuff.",
+    name="Coffee machine hot water button press - ON",
+    description="Cartesian press point used to turn on the coffee machine hot water dispenser.",
     frame="rancilio",
     pose= convert_coffee_machine_frame_using_mazzer(
         point=RANCILIO_BUTTON,
@@ -1051,8 +1053,8 @@ POINT_COFFEE_MACHINE_BUTTON_ON = CartesianPoint(
 
 
 POINT_COFFEE_MACHINE_BUTTON_OFF = CartesianPoint(
-    name="PUQ press point",
-    description="Cartesian press point for the hot water stuff.",
+    name="Coffee machine hot water button press - OFF",
+    description="Cartesian press point used to turn off the coffee machine hot water dispenser.",
     frame="rancilio",
     pose= convert_coffee_machine_frame_using_mazzer(
         point=RANCILIO_BUTTON,
@@ -1060,8 +1062,8 @@ POINT_COFFEE_MACHINE_BUTTON_OFF = CartesianPoint(
         ))
 
 INTERMEDIATE_WAYPOINT_RETURN_FROM_COFFEE_MACHINE = JointPoint(
-    name="return from coffee machine",
-    description="return from coffee machine with mazzer after button press.",
+    name="Coffee machine hot water return waypoint (joint)",
+    description="Joint waypoint used to retreat from the coffee machine after pressing the hot water button.",
     joints_deg=[-129.120303, -79.267903, -81.894477, -18.837621, 99.080303, -40.096914]
 )
 
@@ -1073,8 +1075,8 @@ APPROACH_PONT_COFFEE_PICKUP = JointPoint(
     joints_deg=[65.607602, -95.223578, 134.728840, -44.393554, -90, -225.472977]
 )
 APPROACH_PONT_COFFEE_PICKUP_2 = JointPoint(
-    name="Deliver from coffee machine",
-    description="give rodney a coffee (hopefully).",
+    name="Coffee delivery approach (joint)",
+    description="Joint approach waypoint used before delivering the finished coffee cup to the customer.",
     joints_deg=[65.607602, -95.223578, 134.728840, -44.393554, -220.859981, -225.472977]
 )
 
@@ -1085,24 +1087,24 @@ INTERMEDIATE_WAYPOINT_COFFEE_DELIVERY = JointPoint(
 )
 
 APPROACH_POINT_COFFEE_DELIVERY = JointPoint (
-     name="Deliver from coffee machine",
-        description="give rodney a coffee (hopefully).",
+     name="Coffee delivery final approach (joint)",
+        description="Joint approach waypoint used immediately before placing the cup at the delivery point.",
         # joints_deg=[16.256520, -83.766591, 123.145628, -5.791252, -184.749434, -184.769633]
         joints_deg=[19.155261, -90.939385, 135.936409, -44.456802, -190.882892, -220.806884]
 
 )
 
 POINT_COFFEE_DELIVERY = CartesianPoint(
-    name="PUQ press point",
-    description="Cartesian press point for the hot water stuff.",
+    name="Coffee delivery point",
+    description="Cartesian point where the finished coffee cup is placed for the customer to collect.",
     frame="rancilio",
     pose= convert_world_frame_cup_closed(
         point=DELIVERY_POINT,
         offset=(70,0,0),
         ))
 POINT_COFFEE_DELIVERY_BACKOFF = CartesianPoint(
-    name="PUQ press point",
-    description="Cartesian press point for the hot water stuff.",
+    name="Coffee delivery retreat",
+    description="Cartesian point retreated back from the coffee delivery point after releasing the cup.",
     frame="rancilio",
     pose= convert_world_frame_cup_closed(
         point=DELIVERY_POINT,
@@ -1172,6 +1174,6 @@ APPROACH_POINT_CUP_DISPENSE = JointPoint(
 RETURN_POINT_PLACE_CUP_AT_MACHINE = JointPoint (
     name="Coffee machine return waypoint",
     description="Joint return waypoint after placing the cup at the coffee machine.",
-    joints_deg = [69.850000, -98.910000, 71.900000, -53.700000, -120.000000, -230.120000]
+    joints_deg = [-10.993630, -106.922334, 92.140719, 11.836063, -339.529960, -261.116589]
 )
 
