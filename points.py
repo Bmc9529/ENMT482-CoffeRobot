@@ -370,7 +370,7 @@ PUQ_OFFSET_APPROACH = (150, -2.5, -3)
 
 #########################  Coffee Machine ############################
 COFFEE_MACHINE_RANCILIO_LOCATION = (-14.2 , 68.7, -145.4) #38
-COFFEE_MACHINE_RANCILIO_OFFSET = (0, 0, 0)
+COFFEE_MACHINE_RANCILIO_OFFSET = (3, 0, 0)
 COFFEE_MACHINE_RANCILIO_DETACH_OFFSET = (0,0,-100) # definetly needs checking, this offset doesnt use the frame i think (confused)
 RANCILIO_LOCK_TWIST_DEG = 30 #to lock it on there properly  
 

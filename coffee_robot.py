@@ -90,18 +90,6 @@ class CoffeeRobot:
         print(f"Moving to: {target_name.description}")
         self.linear_move_safe(target_name, **kwargs)
 
-    def circular_move_safe(self, target_name_1, target_name_2, sleep = 1):
-        """Round-trips both poses through UR_2_Pose/Pose_2_UR to work around a real-robot
-        fault caused by floating-point drift in the pose Mat."""
-        safe_pose_1 = UR_2_Pose(Pose_2_UR(target_name_1.pose.mat))
-        safe_pose_2 = UR_2_Pose(Pose_2_UR(target_name_2.pose.mat))
-        self.robot.MoveC(target1=safe_pose_1, target2=safe_pose_2, blocking=True)
-        time.sleep(sleep)
-
-    def circular_move_safe_verbose(self, target_name_1, target_name_2, **kwargs):
-        print(f"Moving to: {target_name_2.description}")
-        self.circular_move_safe(target_name_1, target_name_2, **kwargs)
-
     ##### END Robot Functions ##########
 
     ##### Tasks #####
@@ -290,14 +278,31 @@ class CoffeeRobot:
         self.move_to_joint_position_verbose(APPROACH_POINT_COFFEE_MACHINE_RANCILIO)
 
         self.linear_move_safe_verbose(POINT_COFFEE_MACHINE_RANCILIO)
-        self.circular_move_safe_verbose(
-            target_name_1=MIDPOINT_COFFEE_MACHINE_RANCILIO_LOCK,
-            target_name_2=POINT_COFFEE_MACHINE_RANCILIO_LOCKED,
-        )
+        self.twist_lock_rancilio_into_coffee_machine()
         self.tools.student_tool_detach()
         self.linear_move_safe_verbose(POINT_COFFEE_MACHINE_RANCILIO_DETACH)
         self.move_to_joint_position_verbose(RETURN_POINT_COFFEE_MACHINE)
         self.move_to_joint_position_verbose(INTERMEDIATE_WAYPOINT_COFFEE_MACHINE)
+
+    def twist_lock_rancilio_into_coffee_machine(self, steps=10):
+        """
+        Locks the rancilio portafilter into the group head by sweeping twist_deg from 0
+        to RANCILIO_LOCK_TWIST_DEG as a series of linear moves. The path traced while
+        twisting isn't actually a circular arc, so we can't use MoveC - instead we
+        resample convert_coffee_machine_frame_using_rancilio at intermediate twist
+        angles and move to each point in turn.
+        """
+        print("Moving to: Coffee machine rancilio locked")
+        for step in range(1, steps + 1):
+            twist_deg = RANCILIO_LOCK_TWIST_DEG * step / steps
+            pose = convert_coffee_machine_frame_using_rancilio(
+                COFFEE_MACHINE_RANCILIO_LOCATION,
+                offset=COFFEE_MACHINE_RANCILIO_OFFSET,
+                twist_deg=twist_deg,
+            )
+            safe_pose = UR_2_Pose(Pose_2_UR(pose.mat))
+            self.robot.MoveL(safe_pose, blocking=True)
+        time.sleep(1)
 
 
     def despense_water_coffee_machine(self):
