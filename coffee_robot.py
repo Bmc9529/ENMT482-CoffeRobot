@@ -1,9 +1,9 @@
 from robodk.robolink import *
 from robodk.robomath import UR_2_Pose, Pose_2_UR
-# from modbus_scale_client import modbus_scale_client
 from points import *
 import time
 import tools
+import robodk_scales  # imported here so simulation works without the modbus package
 
 # IP_RANCILIO_3 = "192.168.22.4"
 # RDK = Robolink()
@@ -425,8 +425,9 @@ class CoffeeRobot:
     def read_mazzer_scale(self):
         """Current Mazzer scale weight in grams (simulated by the client if no scale is on the network)."""
         if not hasattr(self, "mazzer_scale"):
-            from modbus_scale_client import modbus_scale_client  # imported here so simulation works without the package
-            self.mazzer_scale = modbus_scale_client.ModbusScaleClient(host=IP_MAZZER_SCALE)
+            self.mazzer_scale = robodk_scales.modbus_scale_client.ModbusScaleClient(host=robodk_scales.IP_MAZZER_3)
+            if self.mazzer_scale.server_exists() == False:
+                self.rdk.ShowMessage("No scale detected, output will be simulated.")
         return self.mazzer_scale.read()
 
     def dispense_coffee_from_mazzer_to_weight(self, target_g=MAZZER_DOSE_TARGET_G, steps=10, max_strokes=8, settle=0.2):

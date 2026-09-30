@@ -1261,5 +1261,4 @@ POINT_MAZZER_LEVER = CartesianPoint(
     pose=_mazzer_lever_pose(0))
 
 ## Mazzer scale (robot 3) dosing
-IP_MAZZER_SCALE = "192.168.22.3"
 MAZZER_DOSE_TARGET_G = 20
