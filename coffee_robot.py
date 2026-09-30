@@ -392,15 +392,76 @@ class CoffeeRobot:
         """
         self.move_to_joint_position_verbose(INTERMEDIATE_WAYPOINT_COFFEE_MACHINE)
         self.robot.MoveJ(POINT_TOOL_CLEANER_APPROACH.pose.mat, blocking=True)
-        self.linear_move_safe_verbose(POINT_TOOL_CLEANER_CLEAN)
+        # self.linear_move_safe_verbose(POINT_TOOL_CLEANER_CLEAN)
 
-        for _ in range(scrubs):
-            self.linear_move_safe_verbose(POINT_TOOL_CLEANER_SCRUB_LEFT, sleep=0)
-            self.linear_move_safe_verbose(POINT_TOOL_CLEANER_SCRUB_RIGHT, sleep=0)
 
-        self.linear_move_safe_verbose(POINT_TOOL_CLEANER_CLEAN)
-        self.linear_move_safe_verbose(POINT_TOOL_CLEANER_APPROACH)
-        self.move_to_joint_position_verbose(INTERMEDIATE_WAYPOINT_COFFEE_MACHINE)
+
+        # self.linear_move_safe_verbose(POINT_TOOL_CLEANER_CLEAN)
+        # self.linear_move_safe_verbose(POINT_TOOL_CLEANER_APPROACH)
+        # self.move_to_joint_position_verbose(INTERMEDIATE_WAYPOINT_COFFEE_MACHINE)
+
+    def pull_mazzer_lever(self, start_deg=0, end_deg=MAZZER_LEVER_PULL_DEG, steps=10):
+        """Swing the mazzer dose bar about the lever pivot in small linear steps (same pattern as the rancilio twist)."""
+        print(f"Moving to: Mazzer dose lever {end_deg} deg")
+        for step in range(1, steps + 1):
+            pull_deg = start_deg + (end_deg - start_deg) * step / steps
+            pose = convert_mazzer_frame_using_mazzer_bar(MAZZER_LEVER, pull_deg=pull_deg)
+            safe_pose = UR_2_Pose(Pose_2_UR(pose.mat))
+            self.robot.MoveL(safe_pose, blocking=True)
+
+    def dispense_coffee_from_mazzer(self, hold=3):
+        """
+        Assumes the mazzer tool is attached, the mazzer is on and the basket is under the chute.
+        """
+        self.linear_move_safe_verbose(APPROACH_POINT_MAZZER_LEVER)
+        self.linear_move_safe_verbose(POINT_MAZZER_LEVER)
+        self.pull_mazzer_lever(0, MAZZER_LEVER_PULL_DEG)
+        time.sleep(hold)  # let the grinds fall
+        self.pull_mazzer_lever(MAZZER_LEVER_PULL_DEG, 0)
+        self.linear_move_safe_verbose(APPROACH_POINT_MAZZER_LEVER)
+
+    def read_mazzer_scale(self):
+        """Current Mazzer scale weight in grams (simulated by the client if no scale is on the network)."""
+        if not hasattr(self, "mazzer_scale"):
+            from modbus_scale_client import modbus_scale_client  # imported here so simulation works without the package
+            self.mazzer_scale = modbus_scale_client.ModbusScaleClient(host=IP_MAZZER_SCALE)
+        return self.mazzer_scale.read()
+
+    def dispense_coffee_from_mazzer_to_weight(self, target_g=MAZZER_DOSE_TARGET_G, steps=10, max_strokes=8, settle=0.2):
+        """
+        Pull the dose lever start -> finish -> start repeatedly (about 4 strokes), reading the scale after every
+        linear step, and stop as soon as target_g is reached. Always returns the lever to its start position.
+        Assumes the mazzer tool is attached, the mazzer is on and the basket is on the mazzer scale.
+        """
+        def sweep(start_deg, end_deg, check=True):
+            """Step the lever from start_deg to end_deg. Returns (angle reached, weight reached target)."""
+            for step in range(1, steps + 1):
+                pull_deg = start_deg + (end_deg - start_deg) * step / steps
+                pose = convert_mazzer_frame_using_mazzer_bar(MAZZER_LEVER, pull_deg=pull_deg)
+                self.robot.MoveL(UR_2_Pose(Pose_2_UR(pose.mat)), blocking=True)
+                if check:
+                    time.sleep(settle)
+                    weight = self.read_mazzer_scale() - zero_g
+                    print(f"Mazzer scale: {weight:.1f} g")
+                    if weight >= target_g:
+                        return pull_deg, True
+            return end_deg, False
+
+        zero_g = self.read_mazzer_scale()  # basket weight, so we measure coffee only
+        self.linear_move_safe_verbose(APPROACH_POINT_MAZZER_LEVER)
+        self.linear_move_safe_verbose(POINT_MAZZER_LEVER)
+
+        for stroke in range(1, max_strokes + 1):
+            print(f"Mazzer lever stroke {stroke}")
+            angle, done = sweep(0, MAZZER_LEVER_PULL_DEG)
+            if not done:
+                angle, done = sweep(angle, 0)
+            if done:
+                if angle != 0:
+                    sweep(angle, 0, check=False)  # stopped part way through, unwind from where we are
+                break
+
+        self.linear_move_safe_verbose(APPROACH_POINT_MAZZER_LEVER)
 
     ##### END Tasks
 
