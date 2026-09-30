@@ -1179,3 +1179,41 @@ RETURN_POINT_PLACE_CUP_AT_MACHINE = JointPoint (
     joints_deg = [-10.993630, -106.922334, 92.140719, 11.836063, -339.529960, -261.116589]
 )
 
+
+
+################## Rancilio Tool Cleaner ########################
+# TODO: teach on robot 3 - local (x, y, z) of the cleaner brush/nozzle in the "Tool Cleaning frame"
+TOOL_CLEANER_LOCATION = (0, 0, 0)
+TOOL_CLEANER_OFFSET_APPROACH = (0, 0, 60)   # above the cleaner (frame +z is up)
+TOOL_CLEANER_OFFSET_CLEAN = (0, 0, 0)       # basket fully seated in the cleaner
+TOOL_CLEANER_SCRUB_OFFSET = 5               # mm each side of the clean point to scrub
+
+def convert_tool_cleaner_frame_using_rancilio(point, offset=(0, 0, 0)):
+    point = np.asarray(point, float)
+    R_combined = Pose.rotation_matrix(np.pi, 'y')  # rancilio tool pointing down into the cleaner
+    return (
+            RANCILIO_TOOL_CLEANER
+            @ Pose(np.eye(3), point)
+            @ Pose(np.eye(3), offset)
+            @ Pose(R_combined, (0,0,0))
+            @ RANCILIO.convertto_tcp())
+
+def _tool_cleaner_point(name, description, offset):
+    return CartesianPoint(
+        name=name,
+        description=description,
+        frame="tool cleaner",
+        pose=convert_tool_cleaner_frame_using_rancilio(TOOL_CLEANER_LOCATION, offset=offset))
+
+POINT_TOOL_CLEANER_APPROACH = _tool_cleaner_point(
+    "Tool cleaner approach", "Cartesian point above the tool cleaner before lowering the rancilio tool in.",
+    TOOL_CLEANER_OFFSET_APPROACH)
+POINT_TOOL_CLEANER_CLEAN = _tool_cleaner_point(
+    "Tool cleaner clean", "Cartesian point with the rancilio basket seated in the tool cleaner.",
+    TOOL_CLEANER_OFFSET_CLEAN)
+POINT_TOOL_CLEANER_SCRUB_LEFT = _tool_cleaner_point(
+    "Tool cleaner scrub left", "Cartesian scrub point to one side of the clean point.",
+    (TOOL_CLEANER_SCRUB_OFFSET, 0, 0))
+POINT_TOOL_CLEANER_SCRUB_RIGHT = _tool_cleaner_point(
+    "Tool cleaner scrub right", "Cartesian scrub point to the other side of the clean point.",
+    (-TOOL_CLEANER_SCRUB_OFFSET, 0, 0))

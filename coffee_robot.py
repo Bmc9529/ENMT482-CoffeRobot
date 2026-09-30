@@ -386,6 +386,22 @@ class CoffeeRobot:
         self.tools.student_tool_attach()
         self.move_to_joint_position_verbose(INTERMEDIATE_BACKUP_POINT_PLACE_BASKET_ON_SCALES)
         self.move_to_joint_position_verbose(INTERMEDIATE_APPROACH_POINT_PLACE_BASKET_ON_SCALES)
+    def clean_rancilio_tool(self, scrubs=5):
+        """
+        Assumes remove_rancilio_from_coffee_machine has been run (tool still attached).
+        """
+        self.move_to_joint_position_verbose(INTERMEDIATE_WAYPOINT_COFFEE_MACHINE)
+        self.robot.MoveJ(POINT_TOOL_CLEANER_APPROACH.pose.mat, blocking=True)
+        self.linear_move_safe_verbose(POINT_TOOL_CLEANER_CLEAN)
+
+        for _ in range(scrubs):
+            self.linear_move_safe_verbose(POINT_TOOL_CLEANER_SCRUB_LEFT, sleep=0)
+            self.linear_move_safe_verbose(POINT_TOOL_CLEANER_SCRUB_RIGHT, sleep=0)
+
+        self.linear_move_safe_verbose(POINT_TOOL_CLEANER_CLEAN)
+        self.linear_move_safe_verbose(POINT_TOOL_CLEANER_APPROACH)
+        self.move_to_joint_position_verbose(INTERMEDIATE_WAYPOINT_COFFEE_MACHINE)
+
     ##### END Tasks
 
         
