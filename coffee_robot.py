@@ -110,11 +110,12 @@ class CoffeeRobot:
         Lock the mazzer scales
         """
         self.move_to_joint_position_verbose(APPROACH_POINT_UNLOCK_SCALES)
-        self.linear_move_verbose(MOVE_UNLOCK_POINT_SCALES)
-        self.linear_move_verbose(LOCK_SCALE_MAZZER)
-        self.linear_move_verbose(PRESS_DOWN_MAZZER_SCALE_LOCK)   
-        self.linear_move_verbose(LOCK_SCALE_MAZZER)
-        self.move_to_joint_position_verbose(APPROACH_POINT_UNLOCK_SCALES)
+        self.linear_move_safe_verbose(LOCK_SCALE_MAZZER_START)
+        self.linear_move_safe_verbose(MOVE_UNLOCK_POINT_SCALES)
+        self.linear_move_safe_verbose(LOCK_SCALE_MAZZER)
+        self.linear_move_safe_verbose(PRESS_DOWN_MAZZER_SCALE_LOCK)   
+        # self.linear_move_safe_verbose(LOCK_SCALE_MAZZER)
+        # self.move_to_joint_position_verbose(APPROACH_POINT_UNLOCK_SCALES)
         
     def turn_mazzer_on(self):
         """
@@ -148,10 +149,11 @@ class CoffeeRobot:
         """
         self.move_to_joint_position_verbose(INTERMEDIATE_WAYPOINT_CUP_TASKS)
         self.move_to_joint_position_verbose(APPROACH_POINT_CUP_DISPENSE)
-        self.linear_move_verbose(SHUT_POSITION_CUP_DISPENSER)
-        self.linear_move_verbose(OPEN_POSITION_CUP_DISPENSER)
-        self.linear_move_verbose(SHUT_POSITION_CUP_DISPENSER)
-        self.linear_move_verbose(APPROACH_POINT_DISPENSE_CUP)    
+        self.linear_move_safe_verbose(SHUT_POSITION_CUP_DISPENSER)
+        self.linear_move_safe_verbose(OPEN_POSITION_CUP_DISPENSER)
+        self.linear_move_safe_verbose(SHUT_POSITION_CUP_DISPENSER)
+        self.linear_move_safe_verbose(APPROACH_POINT_DISPENSE_CUP)  
+        self.move_to_joint_position_verbose(TRANSITION_POINT_POINT_DISPENSE_CUP)  
 
     def collect_cup(self):
         """
@@ -160,12 +162,12 @@ class CoffeeRobot:
         self.move_to_joint_position_verbose(INTERMEDIATE_WAYPOINT_CUP_TASKS)
         self.tools.cup_tool_open_ur5()
         time.sleep(1)
-        self.linear_move_verbose(APPRAOCH_POINT_PICK_UP_CUP)
-        self.linear_move_verbose(COLLECT_CUP)
+        self.linear_move_safe_verbose(APPRAOCH_POINT_PICK_UP_CUP)
+        self.linear_move_safe_verbose(COLLECT_CUP)
         self.tools.cup_tool_shut_ur5()
         time.sleep(1)
-        self.linear_move_verbose(REMOVE_CUP)
-        self.linear_move_verbose(APPRAOCH_POINT_REMOVE_CUP)
+        self.linear_move_safe_verbose(REMOVE_CUP)
+        self.linear_move_safe_verbose(APPRAOCH_POINT_REMOVE_CUP)
 
     def place_cup(self):
         """
@@ -386,7 +388,7 @@ class CoffeeRobot:
         self.tools.student_tool_attach()
         self.move_to_joint_position_verbose(INTERMEDIATE_BACKUP_POINT_PLACE_BASKET_ON_SCALES)
         self.move_to_joint_position_verbose(INTERMEDIATE_APPROACH_POINT_PLACE_BASKET_ON_SCALES)
-    def clean_rancilio_tool(self, scrubs=5):
+    def clean_rancilio_tool(self):
         """
         Assumes remove_rancilio_from_coffee_machine has been run (tool still attached).
         """
