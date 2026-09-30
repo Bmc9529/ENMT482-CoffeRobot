@@ -577,7 +577,6 @@ MAZZER_SWITCH_SCALE_SAFE_START = CartesianPoint(
     pose= convert_mazzer_scale_frame_using_mazzer_tip(LOCK_RIGHT, offset=SAFE_STANDOFF)
 )
 
-
 MOVE_UNLOCK_POINT_SCALES = CartesianPoint(
         name="Mazzer scale unlock contact point",
         description="Cartesian position aligned with the Mazzer scale switch before applying the unlock press.",
@@ -608,7 +607,6 @@ TURN_OFF_MAZZER_SCALE_PRESS_DOWN = CartesianPoint(
     frame="mazzer",
     pose= convert_mazzer_scale_frame_using_mazzer_tip(LOCK_RIGHT, offset=STANDOFF_PRESS_DOWN)
 )
-
 
 PRESS_DOWN_MAZZER_SCALE_LOCK = CartesianPoint(
         name="Mazzer scale final lock press",
@@ -675,6 +673,16 @@ TURN_ON_MAZZER = CartesianPoint(
     pose= convert_mazzer_frame_using_mazzer_tip(TURN_ON_BUTTON_MAZZER, offset=MAZZER_BUTTON_PRESS_DEPTH)
 )
 TURN_OFF_MAZZER = CartesianPoint(
+    name="Mazzer power button press - OFF",
+    description="Cartesian press point used to turn the Mazzer off.",
+    frame="mazzer",
+    pose= convert_mazzer_frame_using_mazzer_tip(TURN_OFF_BUTTON_MAZZER, offset=MAZZER_BUTTON_PRESS_DEPTH_TURN_OFF)
+)
+
+###### pull thingy ######
+MAZZER_LEVER_PULL_DEG = 60
+
+MAZZER_PULL_LEAVER = CartesianPoint(
     name="Mazzer power button press - OFF",
     description="Cartesian press point used to turn the Mazzer off.",
     frame="mazzer",
@@ -1185,81 +1193,3 @@ TRANSITION_POINT_POINT_DISPENSE_CUP = JointPoint (
     joints_deg = [77.967922, -98.713323, 112.285093, -82.350756, -92.146121, -228.041653]
 )
 
-################## Rancilio Tool Cleaner ########################
-# TODO: teach on robot 3 - local (x, y, z) of the cleaner brush/nozzle in the "Tool Cleaning frame"
-TOOL_CLEANER_LOCATION = (0, 0, 0)
-TOOL_CLEANER_OFFSET_APPROACH = (0, 0, 60)   # above the cleaner (frame +z is up)
-TOOL_CLEANER_OFFSET_CLEAN = (0, 0, 0)       # basket fully seated in the cleaner
-TOOL_CLEANER_SCRUB_OFFSET = 5               # mm each side of the clean point to scrub
-
-def convert_tool_cleaner_frame_using_rancilio(point, offset=(0, 0, 0)):
-    point = np.asarray(point, float)
-    R_combined = Pose.rotation_matrix(np.pi, 'y')  # rancilio tool pointing down into the cleaner
-    return (
-            RANCILIO_TOOL_CLEANER
-            @ Pose(np.eye(3), point)
-            @ Pose(np.eye(3), offset)
-            @ Pose(R_combined, (0,0,0))
-            @ RANCILIO.convertto_tcp())
-
-def _tool_cleaner_point(name, description, offset):
-    return CartesianPoint(
-        name=name,
-        description=description,
-        frame="tool cleaner",
-        pose=convert_tool_cleaner_frame_using_rancilio(TOOL_CLEANER_LOCATION, offset=offset))
-
-POINT_TOOL_CLEANER_APPROACH = _tool_cleaner_point(
-    "Tool cleaner approach", "Cartesian point above the tool cleaner before lowering the rancilio tool in.",
-    TOOL_CLEANER_OFFSET_APPROACH)
-POINT_TOOL_CLEANER_CLEAN = _tool_cleaner_point(
-    "Tool cleaner clean", "Cartesian point with the rancilio basket seated in the tool cleaner.",
-    TOOL_CLEANER_OFFSET_CLEAN)
-POINT_TOOL_CLEANER_SCRUB_LEFT = _tool_cleaner_point(
-    "Tool cleaner scrub left", "Cartesian scrub point to one side of the clean point.",
-    (TOOL_CLEANER_SCRUB_OFFSET, 0, 0))
-POINT_TOOL_CLEANER_SCRUB_RIGHT = _tool_cleaner_point(
-    "Tool cleaner scrub right", "Cartesian scrub point to the other side of the clean point.",
-    (-TOOL_CLEANER_SCRUB_OFFSET, 0, 0))
-
-
-################## Mazzer Dose Lever (dispense coffee into basket) ########################
-# TODO: teach on robot 3 - pivot of the dose lever and how far it has to be pulled
-MAZZER_LEVER_PIVOT = (78.3, -134.5, -80.9)  # placeholder = MAZZER_LEVER, replace with the real pivot (mazzer frame)
-MAZZER_LEVER_PULL_DEG = 30                  # lever travel for a full dose
-MAZZER_LEVER_STANDOFF = (-20, 0, 0)         # mm standoff from the lever before engaging it
-
-def convert_mazzer_frame_using_mazzer_bar(point, pivot=MAZZER_LEVER_PIVOT, pull_deg=0, offset=(0, 0, 0)):
-    """
-        Places the mazzer dose bar on the lever at `point`, then swings it about the lever
-        pivot by pull_deg (same idea as the rancilio twist in convert_coffee_machine_frame_using_rancilio)
-    """
-    point = np.asarray(point, float)
-    pivot = np.asarray(pivot, float)
-    R_tool = Pose.rotation_matrix(-2*np.pi/3, 'y')  # TODO check bar orientation, copied from the mazzer tip
-    swing = Pose(Pose.rotation_matrix(np.deg2rad(pull_deg), 'x'), (0, 0, 0))
-    return (MAZZER
-            @ Pose(np.eye(3), pivot)
-            @ swing
-            @ Pose(np.eye(3), point - pivot)
-            @ Pose(R_tool, (0, 0, 0))
-            @ Pose(np.eye(3), offset)
-            @ MAZZER_BAR.convertto_tcp())
-
-def _mazzer_lever_pose(pull_deg, offset=(0, 0, 0)):
-    return convert_mazzer_frame_using_mazzer_bar(MAZZER_LEVER, pull_deg=pull_deg, offset=offset)
-
-APPROACH_POINT_MAZZER_LEVER = CartesianPoint(
-    name="Mazzer dose lever standoff",
-    description="Cartesian standoff point in front of the Mazzer dose lever.",
-    frame="mazzer",
-    pose=_mazzer_lever_pose(0, offset=MAZZER_LEVER_STANDOFF))
-POINT_MAZZER_LEVER = CartesianPoint(
-    name="Mazzer dose lever engaged",
-    description="Cartesian point with the dose bar resting on the Mazzer dose lever.",
-    frame="mazzer",
-    pose=_mazzer_lever_pose(0))
-
-## Mazzer scale (robot 3) dosing
-IP_MAZZER_SCALE = "192.168.22.3"
-MAZZER_DOSE_TARGET_G = 20
