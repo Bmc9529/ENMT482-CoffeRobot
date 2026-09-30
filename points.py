@@ -284,14 +284,14 @@ COFFEE_MACHINE_SCALE = RANCILIO_SCALE_FRAME
 LOCK_LEFT  = (31.5,  21.53, -15)   # key 30
 LOCK_RIGHT = (31.5, -59.53, -15)   # 31
 
-STANDOFF_SWITCH = (0, 0, 1)
+STANDOFF_SWITCH = (0, 0, 0)
 SAFE_STANDOFF = (0, 0, -10) # AMMOUNT OF STANDOFF FROM THE LEVER TO THE ROBOT TCP
 STANDOFF_APPROACH = (0, 0, -40) 
-UNLOCK_MAZZER_SWITCH = (-28, 0, 1) #MOVE THIS FAR TO UNLOCK THE MAZZER SCALE, THIS IS THE AMMOUNT OF MOVEMENT NEEDED TO UNLOCK THE SCALE
+UNLOCK_MAZZER_SWITCH = (-28, 0, 0) #MOVE THIS FAR TO UNLOCK THE MAZZER SCALE, THIS IS THE AMMOUNT OF MOVEMENT NEEDED TO UNLOCK THE SCALE
 STANDOFF_PRESS_DOWN = (-28, 0, 15) # AMMOUNT PRESS DOWN ON THE LEVER TO LOCK THE SCALES
-STANDOFF_PRESS_DOWN_LOCK = (15, 0, 15) # AMMOUNT PRESS DOWN ON THE LEVER TO LOCK THE SCALES
+STANDOFF_PRESS_DOWN_LOCK = (15, 0, 12) # AMMOUNT PRESS DOWN ON THE LEVER TO LOCK THE SCALES
 LOCK_MAZZER_SWITCH = (15, 0, 1) # MOVE THIS FAR TO LOCK THE MAZZER SCALE, THIS IS THE AMMOUNT OF MOVEMENT NEEDED TO LOCK THE SCALE
-
+LOCK_MAZZER_SWITCH_START = (-28, 0, -40)
 
 # mazzer scale place basket
 ADDAPTER_BEARING_LOCATION = (-12.2,	-18.8,	15)
@@ -594,7 +594,7 @@ LOCK_SCALE_MAZZER_START = CartesianPoint(
     name="Mazzer scale lock start",
     description="Cartesian start point for the Mazzer scale locking motion.",
     frame="mazzer scale",
-    pose= convert_mazzer_scale_frame_using_mazzer_tip(LOCK_RIGHT, offset=UNLOCK_MAZZER_SWITCH)
+    pose= convert_mazzer_scale_frame_using_mazzer_tip(LOCK_RIGHT, offset=LOCK_MAZZER_SWITCH_START)
 )
 LOCK_SCALE_MAZZER = CartesianPoint(
     name="Mazzer scale lock contact point",
@@ -1179,7 +1179,11 @@ RETURN_POINT_PLACE_CUP_AT_MACHINE = JointPoint (
     joints_deg = [-10.993630, -106.922334, 92.140719, 11.836063, -339.529960, -261.116589]
 )
 
-
+TRANSITION_POINT_POINT_DISPENSE_CUP = JointPoint (
+    name="Coffee machine return waypoint",
+    description="Joint return waypoint after placing the cup at the coffee machine.",
+    joints_deg = [77.967922, -98.713323, 112.285093, -82.350756, -92.146121, -228.041653]
+)
 
 ################## Rancilio Tool Cleaner ########################
 # TODO: teach on robot 3 - local (x, y, z) of the cleaner brush/nozzle in the "Tool Cleaning frame"
