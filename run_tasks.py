@@ -40,9 +40,9 @@ if __name__ == "__main__":
     # robot.dispense_cup()
     robot.tools.mazzer_tool_attach_l_ati()
 
-    robot.turn_mazzer_on()
-    # time.sleep(14)
-    robot.turn_mazzer_off()
+    # robot.turn_mazzer_on()
+    # # time.sleep(14)
+    # robot.turn_mazzer_off()
 
     ################# USE THIS TO RUN START SEQUNCE #############
     # robot.run_start_squence()

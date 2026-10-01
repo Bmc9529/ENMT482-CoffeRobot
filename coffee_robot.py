@@ -3,10 +3,12 @@ from robodk.robomath import UR_2_Pose, Pose_2_UR
 from points import *
 import time
 import tools
-# import robodk_scales  # imported here so simulation works without the modbus package
+from modbus_scale_client import modbus_scale_client
 
-# IP_RANCILIO_3 = "192.168.22.4"
-# RDK = Robolink()
+
+IP_RANCILIO_3 = "192.168.22.4"
+IP_MAZZER_3 = "192.168.22.3"
+
 
 class CoffeeRobot:
     def __init__(self, run_mode=RUNMODE_SIMULATE):
@@ -15,7 +17,8 @@ class CoffeeRobot:
         self.robot = self.rdk.Item("UR5", ITEM_TYPE_ROBOT)
         self.tools = tools.Tools(self.rdk)
         self.testing_mode = False
-
+        self.client = modbus_scale_client.ModbusScaleClient(host = IP_RANCILIO_3)
+        self.current_angle_for_mazzer_dose = 0
     ##### Robot Functions #####
 
     def show_frames(self):
@@ -410,72 +413,69 @@ class CoffeeRobot:
         print(f"Moving to: Mazzer dose lever {end_deg} deg")
         for step in range(1, steps + 1):
             pull_deg = start_deg + (end_deg - start_deg) * step / steps
+            self.current_angle_for_mazzer_dose = pull_deg
             pose = rotate_about_mazzer_doser(MAZZER_PULL_LEAVER.pose, pull_deg)
             safe_pose = UR_2_Pose(Pose_2_UR(pose.mat))
             self.robot.MoveL(safe_pose, blocking=True)
-
+        
     def dispense_coffee_from_mazzer(self):
         """
-        Assumes the mazzer tool is attached, the mazzer is on and the basket is under the chute.
+        Dispense coffee from Mazzer.
+
+        - Pull normally while below 14 g.
+        - Once the dose reaches 14 g, slow the lever movement down.
+        - Stop when the dose reaches 20 g.
+        - Return the lever to the starting position.
         """
-        self.move_to_joint_position_verbose(ORITENTATE_JOINTS_FOR_DISPENSE_COFFEE)
-        self.move_to_joint_position_verbose(ORITENTATE_JOINTS_FOR_DISPENSE_COFFEE_SECOND)
-        self.linear_move_safe_verbose(MAZZER_PULL_LEAVER_APPROACH)
-        self.linear_move_safe_verbose(MAZZER_PULL_LEAVER)
-        self.pull_mazzer_lever(end_deg = MAZZER_LEVER_PULL_DEG)
-        self.pull_mazzer_lever(start_deg= MAZZER_LEVER_PULL_DEG, end_deg=0)
 
+        TARGET_G = 20.0
+        SLOWDOWN_G = 14.0
 
-
-    # def read_mazzer_scale(self):
-    #     """Current Mazzer scale weight in grams (simulated by the client if no scale is on the network)."""
-      
-    #     self.mazzer_scale = robodk_scales.modbus_scale_client.ModbusScaleClient(host=robodk_scales.IP_MAZZER_3)
-    #     return self.mazzer_scale.read()
-
-    def read_mazzer_scale_grams(self):
-        """Mazzer scale weight in grams, using the client and IP from robodk_scales.py."""
-        if not hasattr(self, "mazzer_scale"):
-            import robodk_scales  # note: importing runs robodk_scales.py once (shows its Value popup)
-            self.mazzer_scale = robodk_scales.modbus_scale_client.ModbusScaleClient(host=robodk_scales.IP_MAZZER_3)
-        return self.mazzer_scale.read()
-
-    def dispense_coffee_from_mazzer_to_weight(self, target_g=MAZZER_DOSE_TARGET_G, steps=10, max_strokes=8, settle=0.2):
-        """
-        Same moves as dispense_coffee_from_mazzer, but keeps pulling the lever (about 4 strokes) and reads
-        the scale after every linear step, stopping once target_g of coffee is in the basket.
-        """
-        def sweep(start_deg, end_deg, check=True):
-            for step in range(1, steps + 1):
-                pull_deg = start_deg + (end_deg - start_deg) * step / steps
-                pose = rotate_about_mazzer_doser(MAZZER_PULL_LEAVER.pose, pull_deg)
-                self.robot.MoveL(UR_2_Pose(Pose_2_UR(pose.mat)), blocking=True)
-                if check:
-                    time.sleep(settle)
-                    coffee_g = self.read_mazzer_scale_grams() - empty_g
-                    print(f"Mazzer scale: {coffee_g:.1f} g")
-                    if coffee_g >= target_g:
-                        return pull_deg, True
-            return end_deg, False
-
-        empty_g = self.read_mazzer_scale_grams()  # basket only
         self.move_to_joint_position_verbose(ORITENTATE_JOINTS_FOR_DISPENSE_COFFEE)
         self.move_to_joint_position_verbose(ORITENTATE_JOINTS_FOR_DISPENSE_COFFEE_SECOND)
         self.linear_move_safe_verbose(MAZZER_PULL_LEAVER_APPROACH)
         self.linear_move_safe_verbose(MAZZER_PULL_LEAVER)
 
-        for stroke in range(1, max_strokes + 1):
-            print(f"Mazzer lever stroke {stroke}")
-            angle, done = sweep(0, MAZZER_LEVER_PULL_DEG)
-            if not done:
-                angle, done = sweep(angle, 0)
-            if done:
-                if angle != 0:
-                    sweep(angle, 0, check=False)  # stopped part way, let the lever back
+        # ---------------------------------------------------------
+        # First two pulls
+        # ---------------------------------------------------------
+        for pull_number in range(2):
+            coffee_g = self.client.read()
+            print(f"Mazzer scale before pull {pull_number + 1}: {coffee_g:.1f} g")
+
+            # If we are already close to target, don't do another full pull
+            if coffee_g >= SLOWDOWN_G:
                 break
 
-        self.linear_move_safe_verbose(MAZZER_PULL_LEAVER_APPROACH)
+            print(f"Mazzer full pull {pull_number + 1}/2")
 
-    ##### END Tasks
+            self.pull_mazzer_lever(start_deg=0,end_deg=MAZZER_LEVER_PULL_DEG,steps=10)
+
+            coffee_g = self.client.read()
+            print(f"Mazzer scale after pull {pull_number + 1}: {coffee_g:.1f} g")
+
+            # Return lever to starting position
+            if coffee_g < TARGET_G:
+                self.pull_mazzer_lever(start_deg=self.current_angle_for_mazzer_dose,end_deg=-5,steps=10)
+        coffee_g = self.client.read()
+        print(f"Mazzer scale before slow mode: {coffee_g:.1f} g")
+
+        while coffee_g < TARGET_G:
+
+            coffee_g = self.client.read()
+            print(f"Mazzer scale: {coffee_g:.1f} g")
+
+            if coffee_g >= TARGET_G:
+                break
+            # Small lever movement in slow mode
+            next_angle = min(self.current_angle_for_mazzer_dose + 1.0,MAZZER_LEVER_PULL_DEG)
+            self.pull_mazzer_lever(start_deg=self.current_angle_for_mazzer_dose,end_deg=next_angle,steps=1)
+            time.sleep(0.5)
+        print(f"Target reached: {coffee_g:.1f} g")
+        self.pull_mazzer_lever(start_deg=self.current_angle_for_mazzer_dose,end_deg=-5,steps=10)
+    print("Mazzer lever returned to start.")
+
+    
+
 
         
