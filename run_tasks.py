@@ -28,19 +28,27 @@ if __name__ == "__main__":
         pass
 
     ###################### Mazzer Scales #####################################
-    # robot.tools.rancilio_tool_attach_r_ati()
-    # robot.place_basket_on_scales()
+    robot.tools.rancilio_tool_attach_r_ati()
+    robot.place_basket_on_scales()
     
-    # robot.tools.cup_tool_attach_l_ati()
-    # robot.tools.mazzer_tool_attach_r_ati()
+    robot.tools.mazzer_tool_attach_r_ati()
+
+    robot.unlock_scales_mazzer()
+
+    robot.move_home_right()
+    robot.move_home_left()
+    robot.dispense_cup()
+
+    robot.turn_mazzer_on()
+    robot.turn_mazzer_off()
+
+    
     # robot.lock_scales_mazzer()
 
-    #robot.turn_mazzer_off()
-    # robot.lock_scales_mazzer()
 
     ######################## Cup things ############################
     # robot.tools.mazzer_tool_attach_l_ati()
-    # robot.dispense_cup()
+    
     # robot.tools.mazzer_tool_detach_l_ati()
 
 
@@ -85,11 +93,10 @@ if __name__ == "__main__":
     ####################### Coffee Machine Buttons ######################
     # robot.despense_water_coffee_machine()
     # robot.tools.mazzer_tool_detach_r_ati()
+    
+    ######################## remove rancilo and clean it #######################
 
-    ##################### Coffee Machine scales lock ########################
-    # robot.tools.mazzer_tool_attach_r_ati()
-    robot.lock_scales_rancilio()
-
+    # robot.clean_rancilio_tool()
     ######################## Pickup finished coffee and place in done zone #######################
     # robot.tools.cup_tool_attach_l_ati()
     # robot.pickup_finished_coffee()

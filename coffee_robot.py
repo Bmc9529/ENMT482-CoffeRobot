@@ -1,9 +1,9 @@
 from robodk.robolink import *
 from robodk.robomath import UR_2_Pose, Pose_2_UR
-# from modbus_scale_client import modbus_scale_client
 from points import *
 import time
 import tools
+# import robodk_scales  # imported here so simulation works without the modbus package
 
 # IP_RANCILIO_3 = "192.168.22.4"
 # RDK = Robolink()
@@ -110,11 +110,12 @@ class CoffeeRobot:
         Lock the mazzer scales
         """
         self.move_to_joint_position_verbose(APPROACH_POINT_UNLOCK_SCALES)
-        self.linear_move_verbose(MOVE_UNLOCK_POINT_SCALES)
-        self.linear_move_verbose(LOCK_SCALE_MAZZER)
-        self.linear_move_verbose(PRESS_DOWN_MAZZER_SCALE_LOCK)   
-        self.linear_move_verbose(LOCK_SCALE_MAZZER)
-        self.move_to_joint_position_verbose(APPROACH_POINT_UNLOCK_SCALES)
+        self.linear_move_safe_verbose(LOCK_SCALE_MAZZER_START)
+        self.linear_move_safe_verbose(MOVE_UNLOCK_POINT_SCALES)
+        self.linear_move_safe_verbose(LOCK_SCALE_MAZZER)
+        self.linear_move_safe_verbose(PRESS_DOWN_MAZZER_SCALE_LOCK)   
+        # self.linear_move_safe_verbose(LOCK_SCALE_MAZZER)
+        # self.move_to_joint_position_verbose(APPROACH_POINT_UNLOCK_SCALES)
         
     def turn_mazzer_on(self):
         """
@@ -148,10 +149,11 @@ class CoffeeRobot:
         """
         self.move_to_joint_position_verbose(INTERMEDIATE_WAYPOINT_CUP_TASKS)
         self.move_to_joint_position_verbose(APPROACH_POINT_CUP_DISPENSE)
-        self.linear_move_verbose(SHUT_POSITION_CUP_DISPENSER)
-        self.linear_move_verbose(OPEN_POSITION_CUP_DISPENSER)
-        self.linear_move_verbose(SHUT_POSITION_CUP_DISPENSER)
-        self.linear_move_verbose(APPROACH_POINT_DISPENSE_CUP)    
+        self.linear_move_safe_verbose(SHUT_POSITION_CUP_DISPENSER)
+        self.linear_move_safe_verbose(OPEN_POSITION_CUP_DISPENSER)
+        self.linear_move_safe_verbose(SHUT_POSITION_CUP_DISPENSER)
+        self.linear_move_safe_verbose(APPROACH_POINT_DISPENSE_CUP)  
+        self.move_to_joint_position_verbose(TRANSITION_POINT_POINT_DISPENSE_CUP)  
 
     def collect_cup(self):
         """
@@ -160,12 +162,12 @@ class CoffeeRobot:
         self.move_to_joint_position_verbose(INTERMEDIATE_WAYPOINT_CUP_TASKS)
         self.tools.cup_tool_open_ur5()
         time.sleep(1)
-        self.linear_move_verbose(APPRAOCH_POINT_PICK_UP_CUP)
-        self.linear_move_verbose(COLLECT_CUP)
+        self.linear_move_safe_verbose(APPRAOCH_POINT_PICK_UP_CUP)
+        self.linear_move_safe_verbose(COLLECT_CUP)
         self.tools.cup_tool_shut_ur5()
         time.sleep(1)
-        self.linear_move_verbose(REMOVE_CUP)
-        self.linear_move_verbose(APPRAOCH_POINT_REMOVE_CUP)
+        self.linear_move_safe_verbose(REMOVE_CUP)
+        self.linear_move_safe_verbose(APPRAOCH_POINT_REMOVE_CUP)
 
     def place_cup(self):
         """
@@ -387,6 +389,36 @@ class CoffeeRobot:
         self.tools.student_tool_attach()
         self.move_to_joint_position_verbose(INTERMEDIATE_BACKUP_POINT_PLACE_BASKET_ON_SCALES)
         self.move_to_joint_position_verbose(INTERMEDIATE_APPROACH_POINT_PLACE_BASKET_ON_SCALES)
+    def clean_rancilio_tool(self):
+        """
+        Assumes remove_rancilio_from_coffee_machine has been run (tool still attached).
+        """
+        self.move_to_joint_position_verbose(INTERMEDIATE_WAYPOINT_COFFEE_MACHINE)
+
+    def pull_mazzer_lever(self, start_deg=0, end_deg=MAZZER_LEVER_PULL_DEG, steps=10):
+        """Swing the mazzer dose bar about the lever pivot in small linear steps (same pattern as the rancilio twist)."""
+        print(f"Moving to: Mazzer dose lever {end_deg} deg")
+        for step in range(1, steps + 1):
+            pull_deg = start_deg + (end_deg - start_deg) * step / steps
+            pose = convert_mazzer_frame_using_mazzer_bar(MAZZER_LEVER, pull_deg=pull_deg)
+            safe_pose = UR_2_Pose(Pose_2_UR(pose.mat))
+            self.robot.MoveL(safe_pose, blocking=True)
+
+    def dispense_coffee_from_mazzer(self, hold=3):
+        """
+        Assumes the mazzer tool is attached, the mazzer is on and the basket is under the chute.
+        """
+        # self.linear_move_safe_verbose(APPROACH_POINT_MAZZER_LEVER)
+        self.robot.MoveJ(MAZZER_PULL_LEAVER.pose.mat)
+
+
+
+    # def read_mazzer_scale(self):
+    #     """Current Mazzer scale weight in grams (simulated by the client if no scale is on the network)."""
+      
+    #     self.mazzer_scale = robodk_scales.modbus_scale_client.ModbusScaleClient(host=robodk_scales.IP_MAZZER_3)
+    #     return self.mazzer_scale.read()
+
     ##### END Tasks
 
         

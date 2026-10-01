@@ -284,13 +284,14 @@ COFFEE_MACHINE_SCALE = RANCILIO_SCALE_FRAME
 LOCK_LEFT  = (31.5,  21.53, -15)   # key 30
 LOCK_RIGHT = (31.5, -59.53, -15)   # 31
 
-STANDOFF_SWITCH = (0, 0, 1)
+STANDOFF_SWITCH = (0, 0, 0)
 SAFE_STANDOFF = (0, 0, -10) # AMMOUNT OF STANDOFF FROM THE LEVER TO THE ROBOT TCP
 STANDOFF_APPROACH = (0, 0, -40) 
-UNLOCK_MAZZER_SWITCH = (-28, 0, 1) #MOVE THIS FAR TO UNLOCK THE MAZZER SCALE, THIS IS THE AMMOUNT OF MOVEMENT NEEDED TO UNLOCK THE SCALE
+UNLOCK_MAZZER_SWITCH = (-28, 0, 0) #MOVE THIS FAR TO UNLOCK THE MAZZER SCALE, THIS IS THE AMMOUNT OF MOVEMENT NEEDED TO UNLOCK THE SCALE
 STANDOFF_PRESS_DOWN = (-28, 0, 15) # AMMOUNT PRESS DOWN ON THE LEVER TO LOCK THE SCALES
-STANDOFF_PRESS_DOWN_LOCK = (15, 0, 15) # AMMOUNT PRESS DOWN ON THE LEVER TO LOCK THE SCALES
+STANDOFF_PRESS_DOWN_LOCK = (15, 0, 12) # AMMOUNT PRESS DOWN ON THE LEVER TO LOCK THE SCALES
 LOCK_MAZZER_SWITCH = (15, 0, 1) # MOVE THIS FAR TO LOCK THE MAZZER SCALE, THIS IS THE AMMOUNT OF MOVEMENT NEEDED TO LOCK THE SCALE
+LOCK_MAZZER_SWITCH_START = (-28, 0, -40)
 
 RANCILIO_STANDOFF_APPROACH = (0,-40, -40)
 
@@ -314,7 +315,7 @@ ROTATION_OFFSET_MAZZER = -np.pi/4
 
 TURN_ON_BUTTON_MAZZER = (89.6,	-189.5,	-143)   # key 26 (robot 3)
 TURN_OFF_BUTTON_MAZZER = (93.3,	-183,	-159.5)   # key 25 (robot 3)
-MAZZER_LEVER = (78.3,	-134.5,	-80.9) # key
+
 
 MAZZER_BUTTON_PRESS_DEPTH = (-10, 5, 10)  # mm pushed in along the button normal (negative standoff)
 STANDOFF_MAZZER_BUTTON = (-20, 20, -20)  # mm standoff from the button to the robot TCP
@@ -373,7 +374,7 @@ WDT_SPIN_RIGHT =            (0,	    -0.9+27.6+5,	84)
 
 PUQ_LOCATION = (9.9,	-0.3,	-133.5)
 
-PUQ_OFFSET = (-1.5, -2.5, -3) 
+PUQ_OFFSET = (-1.5, -2, -3) 
 PUQ_OFFSET_APPROACH = (150, -2.5, -3) 
 
 #########################  Coffee Machine ############################
@@ -566,6 +567,23 @@ def convert_world_frame_cup_closed(point, offset=(0, 0, 0)):
                 @ Pose(np.eye(3), offset)
                 @ CUP_TOOL_CLOSED.convertto_tcp())
 
+def convert_mazzer_frame_using_mazzer_bar(local_point, offset=(0, 0, 0)):
+    """
+        Builds a set of orthonormal axis on the button of the mazzer, 
+        with the z axis pointing in the direction of the button push,  
+        adjusting standoff parameter to tune, placng the reference frame interms of tcp
+    """
+    MAZZER_TILT = -np.arctan2(MAZZER.R[2,1], MAZZER.R[2,2])
+    MAZZER_LEVEL = Pose(Pose.rotation_matrix(MAZZER_TILT-np.pi/2, 'x'), (0,0,0)) @ Pose(Pose.rotation_matrix(np.deg2rad(-17.9), 'y'), (0,0,0)) 
+    local_point = np.asarray(local_point, float)
+    return (MAZZER
+            @ Pose(np.eye(3), local_point) # rotate 6th axis to stop me colliding with shit
+            @ MAZZER_LEVEL
+            
+            @ Pose(np.eye(3), offset)
+
+            @ MAZZER_BAR.convertto_tcp())
+
 #################################################################
 # Approach Points 
 #################################################################
@@ -591,7 +609,6 @@ MAZZER_SWITCH_SCALE_SAFE_START = CartesianPoint(
     pose= convert_mazzer_scale_frame_using_mazzer_tip(LOCK_RIGHT, offset=SAFE_STANDOFF)
 )
 
-
 MOVE_UNLOCK_POINT_SCALES = CartesianPoint(
         name="Mazzer scale unlock contact point",
         description="Cartesian position aligned with the Mazzer scale switch before applying the unlock press.",
@@ -608,7 +625,7 @@ LOCK_SCALE_MAZZER_START = CartesianPoint(
     name="Mazzer scale lock start",
     description="Cartesian start point for the Mazzer scale locking motion.",
     frame="mazzer scale",
-    pose= convert_mazzer_scale_frame_using_mazzer_tip(LOCK_RIGHT, offset=UNLOCK_MAZZER_SWITCH)
+    pose= convert_mazzer_scale_frame_using_mazzer_tip(LOCK_RIGHT, offset=LOCK_MAZZER_SWITCH_START)
 )
 LOCK_SCALE_MAZZER = CartesianPoint(
     name="Mazzer scale lock contact point",
@@ -622,7 +639,6 @@ TURN_OFF_MAZZER_SCALE_PRESS_DOWN = CartesianPoint(
     frame="mazzer",
     pose= convert_mazzer_scale_frame_using_mazzer_tip(LOCK_RIGHT, offset=STANDOFF_PRESS_DOWN)
 )
-
 
 PRESS_DOWN_MAZZER_SCALE_LOCK = CartesianPoint(
         name="Mazzer scale final lock press",
@@ -693,6 +709,19 @@ TURN_OFF_MAZZER = CartesianPoint(
     description="Cartesian press point used to turn the Mazzer off.",
     frame="mazzer",
     pose= convert_mazzer_frame_using_mazzer_tip(TURN_OFF_BUTTON_MAZZER, offset=MAZZER_BUTTON_PRESS_DEPTH_TURN_OFF)
+)
+
+###### pull thingy ######
+MAZZER_LEVER_PULL_DEG = 60
+OFFSET_LEAVER = (0, 0, 10)
+
+MAZZER_LEVER = (78.3,	-134.5,	-80.9) # key
+
+MAZZER_PULL_LEAVER = CartesianPoint(
+    name="Mazzer power button press - OFF",
+    description="Cartesian press point used to turn the Mazzer off.",
+    frame="mazzer",
+    pose= convert_mazzer_frame_using_mazzer_bar(MAZZER_LEVER, offset=OFFSET_LEAVER)
 )
 
 #################### Cup_despense ####################
@@ -1195,5 +1224,11 @@ RETURN_POINT_PLACE_CUP_AT_MACHINE = JointPoint (
     name="Coffee machine return waypoint",
     description="Joint return waypoint after placing the cup at the coffee machine.",
     joints_deg = [-10.993630, -106.922334, 92.140719, 11.836063, -339.529960, -261.116589]
+)
+
+TRANSITION_POINT_POINT_DISPENSE_CUP = JointPoint (
+    name="Coffee machine return waypoint",
+    description="Joint return waypoint after placing the cup at the coffee machine.",
+    joints_deg = [77.967922, -98.713323, 112.285093, -82.350756, -92.146121, -228.041653]
 )
 
