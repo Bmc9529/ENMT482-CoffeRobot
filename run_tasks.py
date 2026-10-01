@@ -28,22 +28,28 @@ if __name__ == "__main__":
         pass
 
     ###################### Mazzer Scales #####################################
-    robot.tools.rancilio_tool_attach_r_ati()
-    robot.place_basket_on_scales()
+    # robot.tools.rancilio_tool_attach_r_ati()
+    # robot.place_basket_on_scales()
     
-    robot.tools.mazzer_tool_attach_r_ati()
+    # robot.tools.mazzer_tool_attach_r_ati()
 
-    robot.unlock_scales_mazzer()
+    # robot.unlock_scales_mazzer()
 
-    robot.move_home_right()
-    robot.move_home_left()
-    robot.dispense_cup()
+    # robot.move_home_right()
+    # robot.move_home_left()
+    # robot.dispense_cup()
 
     robot.turn_mazzer_on()
+    # time.sleep(14)
     robot.turn_mazzer_off()
 
+    ################# USE THIS TO RUN START SEQUNCE #############
+    # robot.run_start_squence()
+
+    robot.dispense_coffee_from_mazzer()
+    ####### USE this to run rancilio task does all WDT PUQ AND PLACE RANCILIO IN GROUP HEAD 
+    # robot.run_rancilio()
     
-    # robot.lock_scales_mazzer()
 
 
     ######################## Cup things ############################
@@ -82,12 +88,11 @@ if __name__ == "__main__":
     # robot.tools.rancilio_tool_attach_l_ati()
     # robot.place_rancilio_in_coffee_machine()  #this function drops the rancilio
     
-    ####### USE this to run rancilio task does all WDT PUQ AND PLACE RANCILIO IN GROUP HEAD 
-    # robot.run_rancilio()
+
     
     
     ##################### Coffee Machine scales ########################
-    robot.tools.mazzer_tool_attach_r_ati()
+    # robot.tools.mazzer_tool_attach_r_ati()
     # robot.unlock_scales_rancilio()
 
     ####################### Coffee Machine Buttons ######################

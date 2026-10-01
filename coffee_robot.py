@@ -214,11 +214,10 @@ class CoffeeRobot:
         self.linear_move_verbose(LOCK_SCALE_RANCILIO)
         self.linear_move_verbose(APPROACH_POINT_UNLOCK_RANCILIO_SCALES)
 
-    
     def place_rancilio_in_WDT(self):
 
         ############# got to the endpoint of the rancilio t
-        self.move_to_joint_position_verbose(INTERMEDIATE_APPROACH_POINT_PLACE_BASKET_ON_SCALES)
+        # self.move_to_joint_position_verbose(INTERMEDIATE_APPROACH_POINT_PLACE_BASKET_ON_SCALES)
         self.move_to_joint_position_verbose(APPROACH_POINT_WDT)
         self.tools.wdt_open()
         self.linear_move_verbose(PLACE_BASKET_ON_WDT_APPROACH)
@@ -262,8 +261,20 @@ class CoffeeRobot:
         self.tamping_coffee_puck()
         self.place_rancilio_in_coffee_machine()  #this function drops the rancilio
 
+    def run_start_squence(self):
+        self.tools.rancilio_tool_attach_r_ati()
+        self.place_basket_on_scales()
+        self.tools.mazzer_tool_attach_r_ati()
+        self.unlock_scales_mazzer()
+        self.move_home_right()
+        self.move_home_left()
+        self.dispense_cup()
+        self.turn_mazzer_on()
+        time.sleep(14)
+        self.turn_mazzer_off()
 
-        
+        # robot.lock_scales_mazzer()
+           
     def tamping_coffee_puck(self):
         self.move_to_joint_position_verbose(APPROACH_POINT_WDT)
         self.move_to_joint_position_verbose(POINT_PUQ_APPROACH_INTERMEDIATE)
@@ -322,9 +333,6 @@ class CoffeeRobot:
         self.twist_unlock_rancilio_from_coffee_machine()
         self.move_to_joint_position_verbose(APPROACH_POINT_COFFEE_MACHINE_RANCILIO)
         self.move_to_joint_position_verbose(INTERMEDIATE_POINT_COFFEE_MACHINE_RANCILIO)
-
-
-
 
     def despense_water_coffee_machine(self):
         self.move_to_joint_position_verbose(APPROACH_POINT_COFFEE_MACHINE)
@@ -387,8 +395,10 @@ class CoffeeRobot:
         self.robot.MoveJ(MOVE_TCP_FROM_BASKET_ON_SCALES.pose.mat, blocking=True)
         self.linear_move_safe_verbose(PLACE_BASKET_ON_SCALES)
         self.tools.student_tool_attach()
-        self.move_to_joint_position_verbose(INTERMEDIATE_BACKUP_POINT_PLACE_BASKET_ON_SCALES)
-        self.move_to_joint_position_verbose(INTERMEDIATE_APPROACH_POINT_PLACE_BASKET_ON_SCALES)
+        self.move_to_joint_position_verbose(COLLECT_BASKET_FIRST_MOVE)
+        self.move_to_joint_position_verbose(COLLECT_BASKET_SPIN_5TH_AXIS)
+        self.move_to_joint_position_verbose(COLLECT_BASKET_APPROACH_WDT)
+        
     def clean_rancilio_tool(self):
         """
         Assumes remove_rancilio_from_coffee_machine has been run (tool still attached).
@@ -404,11 +414,13 @@ class CoffeeRobot:
             safe_pose = UR_2_Pose(Pose_2_UR(pose.mat))
             self.robot.MoveL(safe_pose, blocking=True)
 
-    def dispense_coffee_from_mazzer(self, hold=3):
+    def dispense_coffee_from_mazzer(self):
         """
         Assumes the mazzer tool is attached, the mazzer is on and the basket is under the chute.
         """
-        # self.linear_move_safe_verbose(APPROACH_POINT_MAZZER_LEVER)
+        self.move_to_joint_position_verbose(ORITENTATE_JOINTS_FOR_DISPENSE_COFFEE)
+        self.move_to_joint_position_verbose(ORITENTATE_JOINTS_FOR_DISPENSE_COFFEE_SECOND)
+        self.linear_move_safe_verbose(MAZZER_PULL_LEAVER_APPROACH)
         self.robot.MoveJ(MAZZER_PULL_LEAVER.pose.mat)
 
 
