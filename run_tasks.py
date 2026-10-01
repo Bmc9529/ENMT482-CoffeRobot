@@ -38,6 +38,7 @@ if __name__ == "__main__":
     # robot.move_home_right()
     # robot.move_home_left()
     # robot.dispense_cup()
+    robot.tools.mazzer_tool_attach_l_ati()
 
     robot.turn_mazzer_on()
     # time.sleep(14)

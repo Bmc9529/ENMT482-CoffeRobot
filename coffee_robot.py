@@ -421,7 +421,9 @@ class CoffeeRobot:
         self.move_to_joint_position_verbose(ORITENTATE_JOINTS_FOR_DISPENSE_COFFEE)
         self.move_to_joint_position_verbose(ORITENTATE_JOINTS_FOR_DISPENSE_COFFEE_SECOND)
         self.linear_move_safe_verbose(MAZZER_PULL_LEAVER_APPROACH)
-        self.robot.MoveJ(MAZZER_PULL_LEAVER.pose.mat)
+        self.linear_move_safe_verbose(MAZZER_PULL_LEAVER)
+        self.pull_mazzer_lever(end_deg = MAZZER_LEVER_PULL_DEG)
+        self.pull_mazzer_lever(start_deg= MAZZER_LEVER_PULL_DEG, end_deg=0)
 
 
 
