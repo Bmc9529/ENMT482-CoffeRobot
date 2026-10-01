@@ -296,12 +296,12 @@ RANCILIO_STANDOFF_APPROACH = (0,-40, -40)
 
 ##RANCILIO scales - duplicated from the MAZZER scale offsets above so they can be tuned
 ## independently now that the offset is applied in the adjusted (post-rotation) frame
-RANCILIO_STANDOFF_SWITCH = (0, 0, 1)
-RANCILIO_SAFE_STANDOFF = (0, 0, -10) # AMMOUNT OF STANDOFF FROM THE LEVER TO THE ROBOT TCP
-RANCILIO_UNLOCK_MAZZER_SWITCH = (-28, 0, -5) #MOVE THIS FAR TO UNLOCK THE MAZZER SCALE, THIS IS THE AMMOUNT OF MOVEMENT NEEDED TO UNLOCK THE SCALE
-RANCILIO_STANDOFF_PRESS_DOWN = (-28, 0, -5) # AMMOUNT PRESS DOWN ON THE LEVER TO LOCK THE SCALES
+RANCILIO_STANDOFF_SWITCH = (20, 0, 0)
+RANCILIO_SAFE_STANDOFF = (0, 0, -15) # AMMOUNT OF STANDOFF FROM THE LEVER TO THE ROBOT TCP
+RANCILIO_UNLOCK_MAZZER_SWITCH = (-27, 0, 0) #MOVE ACROSS TO UNLOCK THE MAZZER SCALE, THIS IS THE AMMOUNT OF MOVEMENT NEEDED TO UNLOCK THE SCALE
+RANCILIO_STANDOFF_PRESS_DOWN = (-27, 0, 17) # AMMOUNT PRESS DOWN ON THE LEVER TO LOCK THE SCALES
 RANCILIO_STANDOFF_PRESS_DOWN_LOCK = (15, 0, 8) # AMMOUNT PRESS DOWN ON THE LEVER TO LOCK THE SCALES
-RANCILIO_LOCK_MAZZER_SWITCH = (15, 0, -10) # MOVE THIS FAR TO LOCK THE RANCILIO SCALE, THIS IS THE AMMOUNT OF MOVEMENT NEEDED TO LOCK THE SCALE
+RANCILIO_LOCK_MAZZER_SWITCH = (15, 0, 0) # MOVE THIS FAR TO LOCK THE RANCILIO SCALE, THIS IS THE AMMOUNT OF MOVEMENT NEEDED TO LOCK THE SCALE
 # mazzer scale place basket
 ADDAPTER_BEARING_LOCATION = (-12.2,	-18.8,	15)
 
@@ -813,19 +813,12 @@ FINAL_POINT_PLACE_CUP_AT_MACHINE = CartesianPoint(
 # same form/offsets as the MAZZER SCALE block above, just on the coffee machine scale
 # frame - the extra x rotation in convert_coffee_machine_scale_frame_using_mazzer_tip
 # (bigger than the mazzer's) is needed to clear an obstruction on the coffee machine
-RANCILIO_SWITCH_SCALE_ON_LEFT_SIDE = CartesianPoint(
-    name="Rancilio scale left-side contact point",
-    description="Left-side Cartesian contact point for the Rancilio scale switch.",
-    frame="coffee machine scale",
-    pose= convert_coffee_machine_scale_frame_using_mazzer_tip(RANCILIO_SCALE_LOCATION, offset=RANCILIO_STANDOFF_SWITCH)
-)
 APPROACH_POINT_UNLOCK_RANCILIO_SCALES = CartesianPoint(
     name="Rancilio scale unlock approach",
     description="Cartesian approach point for unlocking the Rancilio scale switch.",
     frame="coffee machine scale",
     pose= convert_coffee_machine_scale_frame_using_mazzer_tip(RANCILIO_SCALE_LOCATION, offset=RANCILIO_STANDOFF_APPROACH)
 )
-
 RANCILIO_SWITCH_SCALE_SAFE_START = CartesianPoint(
     name="Rancilio scale unlock safe start",
     description="Safe Cartesian start position before moving into the Rancilio scale unlock contact point.",
@@ -833,6 +826,12 @@ RANCILIO_SWITCH_SCALE_SAFE_START = CartesianPoint(
     pose= convert_coffee_machine_scale_frame_using_mazzer_tip(RANCILIO_SCALE_LOCATION, offset=RANCILIO_SAFE_STANDOFF)
 )
 
+RANCILIO_SWITCH_SCALE_ON_LEFT_SIDE = CartesianPoint(
+    name="Rancilio scale left-side contact point",
+    description="Left-side Cartesian contact point for the Rancilio scale switch.",
+    frame="coffee machine scale",
+    pose= convert_coffee_machine_scale_frame_using_mazzer_tip(RANCILIO_SCALE_LOCATION, offset=RANCILIO_STANDOFF_SWITCH)
+)
 
 MOVE_UNLOCK_POINT_RANCILIO_SCALES = CartesianPoint(
         name="Rancilio scale unlock contact point",
@@ -845,7 +844,7 @@ PRESS_DOWN_RANCILIO_SCALE = CartesianPoint(
         description="Cartesian press-down move used to unlock the Rancilio scale switch.",
         frame="coffee machine scale",
         pose= convert_coffee_machine_scale_frame_using_mazzer_tip(RANCILIO_SCALE_LOCATION, offset=RANCILIO_STANDOFF_PRESS_DOWN)
-    )
+)
 LOCK_SCALE_RANCILIO_START = CartesianPoint(
     name="Rancilio scale lock start",
     description="Cartesian start point for the Rancilio scale locking motion.",

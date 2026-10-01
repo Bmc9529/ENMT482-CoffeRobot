@@ -79,7 +79,7 @@ if __name__ == "__main__":
     
     
     ##################### Coffee Machine scales ########################
-    # robot.tools.mazzer_tool_attach_r_ati()
+    robot.tools.mazzer_tool_attach_r_ati()
     # robot.unlock_scales_rancilio()
 
     ####################### Coffee Machine Buttons ######################
@@ -87,7 +87,7 @@ if __name__ == "__main__":
     # robot.tools.mazzer_tool_detach_r_ati()
 
     ##################### Coffee Machine scales lock ########################
-    robot.tools.mazzer_tool_attach_r_ati()
+    # robot.tools.mazzer_tool_attach_r_ati()
     robot.lock_scales_rancilio()
 
     ######################## Pickup finished coffee and place in done zone #######################
