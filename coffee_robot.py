@@ -277,8 +277,9 @@ class CoffeeRobot:
         pass
     
     def place_rancilio_in_coffee_machine(self):
-        self.move_to_joint_position_verbose(POINT_PUQ_FINAL_POS) #REMOVE
+        # self.move_to_joint_position_verbose(POINT_PUQ_FINAL_POS) #REMOVE
         self.move_to_joint_position_verbose(INTERMEDIATE_POINT_COFFEE_MACHINE_RANCILIO)
+        self.linear_move_safe_verbose(INSERT_POINT_COFFEE_MACHINE_RANCILIO)   
         self.linear_move_safe_verbose(APPROACH_POINT_COFFEE_MACHINE_RANCILIO)
 
         self.linear_move_safe_verbose(POINT_COFFEE_MACHINE_RANCILIO)

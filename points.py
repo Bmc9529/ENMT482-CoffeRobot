@@ -379,7 +379,8 @@ PUQ_OFFSET_APPROACH = (150, -2.5, -3)
 
 #########################  Coffee Machine ############################
 COFFEE_MACHINE_RANCILIO_LOCATION = (-14.2 , 68.7, -145.4) #38
-COFFEE_MACHINE_APPROACH_OFFSET = (-20,0,0)
+COFFEE_MACHINE_INSERT_OFFSET = (-18, 0 , -100)
+COFFEE_MACHINE_APPROACH_OFFSET = (-18,0,0)
 COFFEE_MACHINE_RANCILIO_OFFSET = (3, 0, 0)
 COFFEE_MACHINE_RANCILIO_DETACH_OFFSET = (0,0,-100) # definetly needs checking, this offset doesnt use the frame i think (confused)
 RANCILIO_LOCK_TWIST_DEG = 30 #to lock it on there properly  
@@ -1023,7 +1024,14 @@ INTERMEDIATE_POINT_COFFEE_MACHINE_RANCILIO = JointPoint(
     description="Joint intermediate waypoint used while approaching the coffee machine to insert the rancilio portafilter.",
     joints_deg=[-83.493811, -96.854318, -134.258283, -100.520345, -9.590028, 111.967471]
 )
-
+INSERT_POINT_COFFEE_MACHINE_RANCILIO = CartesianPoint(
+    name="Coffee machine rancilio insert point",
+    description="Cartesian point where the rancilio portafilter is aligned with the coffee machine group head before twisting it into place.",
+    frame="rancilio",
+    pose= convert_coffee_machine_frame_using_rancilio(
+        point=COFFEE_MACHINE_RANCILIO_LOCATION,
+        offset=COFFEE_MACHINE_INSERT_OFFSET,
+        ))
 APPROACH_POINT_COFFEE_MACHINE_RANCILIO = CartesianPoint(
     name="Coffee machine rancilio insert point",
     description="Cartesian point where the rancilio portafilter is aligned with the coffee machine group head before twisting it into place.",
