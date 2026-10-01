@@ -390,6 +390,9 @@ RANCILIO_BUTTON = (46.8, 38.3, -63.2)
 ################### Delivery ##############################
 DELIVERY_POINT = (-420,	150,	0)
 
+######################### Cleaning ##############################
+SILICON_BRUSH = (-45, -51.2, 8.2)
+BRISTLE_BRUSH = (45, -51.2, 8.2)
 
 ## converting coordinates
 def convert_mazzer_frame_using_mazzer_tip(local_point, offset=(0, 0, 0)):
@@ -585,6 +588,14 @@ def convert_mazzer_frame_using_mazzer_bar(local_point, offset=(0, 0, 0)):
 
             @ MAZZER_BAR.convertto_tcp())
 
+def convert_cleaning_for_rancilio(point, offset=(0, 0, 0)):
+    R_combined = Pose.rotation_matrix(np.pi/2, 'z') @ Pose.rotation_matrix(-np.pi/2, 'y') @ Pose.rotation_matrix(np.pi, 'z')
+    return (
+            RANCILIO_TOOL_CLEANER
+            @ Pose(np.eye(3), point)
+            @ Pose(R_combined, (0,0,0))
+            @ Pose(np.eye(3), offset)
+            @ RANCILIO.convertto_tcp())
 #################################################################
 # Approach Points 
 #################################################################
@@ -1168,6 +1179,47 @@ POINT_COFFEE_DELIVERY_BACKOFF = CartesianPoint(
         offset=(70,0,-70),
         ))
 
+APPROACH_POINT_SILICON_BRUSH_CLEAN = CartesianPoint(
+    name="Coffee delivery retreat",
+    description="Cartesian point retreated back from the coffee delivery point after releasing the cup.",
+    frame="rancilio",
+    pose= convert_cleaning_for_rancilio(
+        point=SILICON_BRUSH,
+        offset= (-50,0,0)
+        ))
+
+POINT_SILICON_BRUSH_CLEAN = CartesianPoint(
+    name="Coffee delivery retreat",
+    description="Cartesian point retreated back from the coffee delivery point after releasing the cup.",
+    frame="rancilio",
+    pose= convert_cleaning_for_rancilio(
+        point=SILICON_BRUSH,
+        offset= (15,0,0)
+        ))
+
+APPROACH_POINT_BRISTLE_BRUSH_CLEAN = CartesianPoint(
+    name="Coffee delivery retreat",
+    description="Cartesian point retreated back from the coffee delivery point after releasing the cup.",
+    frame="rancilio",
+    pose= convert_cleaning_for_rancilio(
+        point=BRISTLE_BRUSH,
+        offset= (-50,0,0)
+        ))
+
+POINT_BRISTLE_BRUSH_CLEAN = CartesianPoint(
+    name="Coffee delivery retreat",
+    description="Cartesian point retreated back from the coffee delivery point after releasing the cup.",
+    frame="rancilio",
+    pose= convert_cleaning_for_rancilio(
+        point=BRISTLE_BRUSH,
+        offset= (15,0,0)
+        ))
+
+RETURN_POINT_RANCILIO_CLEAN = JointPoint(
+    name="Mazzer basket placement first approach (joint)",
+    description="Initial joint approach used before placing the basket on the Mazzer scales.",
+    joints_deg=[-90.988479, -91.247894, -63.036132, -114.903928, 91.581650, 179.080750]
+)
 ###################### Group Head ##########################
 ######################################
 #################################################################
@@ -1214,6 +1266,13 @@ INTERMEDIATE_WAYPOINT_COFFEE_MACHINE = JointPoint(
     # joints_deg= [57.630000, -97.160000, 83.820000, -77.650000, -89.860000, -42.990000] # left hand mode
     joints_deg= [-99.410000, -90.000000, -82.320000, -107.410000, 90.000000, -19.620000]
 )
+INTERMEDIATE_WAYPOINT_RANCILIO_CLEAN = JointPoint(
+    name="Coffee machine intermediate waypoint",
+    description="Joint midpoint used while moving to the coffee machine task area.",
+    # joints_deg= [57.630000, -97.160000, 83.820000, -77.650000, -89.860000, -42.990000] # left hand mode
+    joints_deg= [-99.410001, -97.367953, -57.012589, -125.349458, 90.000000, -19.620001]
+)
+
 
 APPROACH_POINT_COFFEE_MACHINE = JointPoint(
     name="Coffee machine approach (joint)",

@@ -79,8 +79,8 @@ if __name__ == "__main__":
     
    ####################### Coffee Machine Rancilio ###################### 
     ### I THINK WE RUN PLACE RANCILIO, GET CUP, UNLOCK SCALES, HOT WATER
-    robot.tools.rancilio_tool_attach_l_ati()
-    robot.place_rancilio_in_coffee_machine()  #this function drops the rancilio
+    # robot.tools.rancilio_tool_attach_l_ati()
+    # robot.place_rancilio_in_coffee_machine()  #this function drops the rancilio
     
     ####### USE this to run rancilio task does all WDT PUQ AND PLACE RANCILIO IN GROUP HEAD 
     # robot.run_rancilio()
@@ -95,8 +95,10 @@ if __name__ == "__main__":
     # robot.tools.mazzer_tool_detach_r_ati()
     
     ######################## remove rancilo and clean it #######################
-
-    # robot.clean_rancilio_tool()
+    robot.tools.rancilio_tool_attach_r_ati() #REMOVE WHEN TESTING ON ROBOT YOU IDIOT
+    robot.remove_rancilio_from_coffee_machine()
+    robot.clean_rancilio_tool()
+    robot.tools.rancilio_tool_detach_r_ati()
     ######################## Pickup finished coffee and place in done zone #######################
     # robot.tools.cup_tool_attach_l_ati()
     # robot.pickup_finished_coffee()

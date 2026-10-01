@@ -273,9 +273,6 @@ class CoffeeRobot:
         self.move_to_joint_position_verbose(POINT_PUQ_RETREAT)
         self.move_to_joint_position_verbose(POINT_PUQ_FINAL_POS)
 
-    def clean_basket(self):
-        pass
-    
     def place_rancilio_in_coffee_machine(self):
         # self.move_to_joint_position_verbose(POINT_PUQ_FINAL_POS) #REMOVE
         self.move_to_joint_position_verbose(INTERMEDIATE_POINT_COFFEE_MACHINE_RANCILIO)
@@ -296,8 +293,7 @@ class CoffeeRobot:
             pose = convert_coffee_machine_frame_using_rancilio(
                 COFFEE_MACHINE_RANCILIO_LOCATION,
                 offset=COFFEE_MACHINE_RANCILIO_OFFSET,
-                twist_deg=twist_deg,
-            )
+                twist_deg=twist_deg,            )
             safe_pose = UR_2_Pose(Pose_2_UR(pose.mat))
             self.robot.MoveL(safe_pose, blocking=True)
             
@@ -309,8 +305,7 @@ class CoffeeRobot:
             pose = convert_coffee_machine_frame_using_rancilio(
                 COFFEE_MACHINE_RANCILIO_LOCATION,
                 offset=COFFEE_MACHINE_RANCILIO_OFFSET,
-                twist_deg=twist_deg,
-            )
+                twist_deg=twist_deg,            )
             safe_pose = UR_2_Pose(Pose_2_UR(pose.mat))
             self.robot.MoveL(safe_pose, blocking=True)
         time.sleep(1)
@@ -321,7 +316,8 @@ class CoffeeRobot:
         self.linear_move_safe_verbose(POINT_COFFEE_MACHINE_RANCILIO_LOCKED)
         self.tools.student_tool_attach()
         self.twist_unlock_rancilio_from_coffee_machine()
-        self.move_to_joint_position_verbose(APPROACH_POINT_COFFEE_MACHINE_RANCILIO)
+        self.linear_move_verbose(APPROACH_POINT_COFFEE_MACHINE_RANCILIO)
+        self.linear_move_safe_verbose(INSERT_POINT_COFFEE_MACHINE_RANCILIO)   
         self.move_to_joint_position_verbose(INTERMEDIATE_POINT_COFFEE_MACHINE_RANCILIO)
 
 
@@ -390,11 +386,22 @@ class CoffeeRobot:
         self.tools.student_tool_attach()
         self.move_to_joint_position_verbose(INTERMEDIATE_BACKUP_POINT_PLACE_BASKET_ON_SCALES)
         self.move_to_joint_position_verbose(INTERMEDIATE_APPROACH_POINT_PLACE_BASKET_ON_SCALES)
+        
     def clean_rancilio_tool(self):
         """
         Assumes remove_rancilio_from_coffee_machine has been run (tool still attached).
         """
-        self.move_to_joint_position_verbose(INTERMEDIATE_WAYPOINT_COFFEE_MACHINE)
+        self.move_to_joint_position_verbose(INTERMEDIATE_WAYPOINT_RANCILIO_CLEAN)
+        self.linear_move_verbose(APPROACH_POINT_SILICON_BRUSH_CLEAN)
+        self.linear_move_verbose(POINT_SILICON_BRUSH_CLEAN)
+        time.sleep(5)
+        self.linear_move_verbose(APPROACH_POINT_SILICON_BRUSH_CLEAN)
+        self.linear_move_verbose(APPROACH_POINT_BRISTLE_BRUSH_CLEAN)
+        self.linear_move_verbose(POINT_BRISTLE_BRUSH_CLEAN)
+        time.sleep(5)
+        self.linear_move_verbose(APPROACH_POINT_BRISTLE_BRUSH_CLEAN)
+        self.move_to_joint_position_verbose(RETURN_POINT_RANCILIO_CLEAN)
+
 
     def pull_mazzer_lever(self, start_deg=0, end_deg=MAZZER_LEVER_PULL_DEG, steps=10):
         """Swing the mazzer dose bar about the lever pivot in small linear steps (same pattern as the rancilio twist)."""
