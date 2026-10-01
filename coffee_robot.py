@@ -410,7 +410,7 @@ class CoffeeRobot:
         print(f"Moving to: Mazzer dose lever {end_deg} deg")
         for step in range(1, steps + 1):
             pull_deg = start_deg + (end_deg - start_deg) * step / steps
-            pose = convert_mazzer_frame_using_mazzer_bar(MAZZER_LEVER, pull_deg=pull_deg)
+            pose = rotate_about_mazzer_doser(MAZZER_PULL_LEAVER.pose, pull_deg)
             safe_pose = UR_2_Pose(Pose_2_UR(pose.mat))
             self.robot.MoveL(safe_pose, blocking=True)
 

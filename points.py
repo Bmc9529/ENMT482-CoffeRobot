@@ -769,6 +769,17 @@ MAZZER_PULL_LEAVER_APPROACH = CartesianPoint(
     pose= convert_mazzer_frame_using_mazzer_bar(MAZZER_LEVER, offset=OFFSET_LEAVER_APPROACH)
 )
 
+# the doser (and lever) spins about the vertical axis through the dose hopper lid apex (MAZZER origin), ~80 mm radius
+MAZZER_LEVER_PULL_DIR = -1  # -1 swings toward the front of the mazzer, flip to 1 if it pushes the wrong way
+
+def rotate_about_mazzer_doser(pose, deg):
+    """Swing a pose about the doser's vertical axis by deg (tool orientation swings with it so the bar stays flush)."""
+    axis = Pose(np.eye(3), MAZZER.translation)
+    return (axis
+            @ Pose(Pose.rotation_matrix(np.deg2rad(MAZZER_LEVER_PULL_DIR * deg), 'z'), (0, 0, 0))
+            @ axis.inverse()
+            @ pose)
+
 
 #################### Cup_despense ####################
 CUP_APPROACH = CartesianPoint(
