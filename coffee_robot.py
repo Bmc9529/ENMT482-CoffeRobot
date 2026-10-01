@@ -433,6 +433,49 @@ class CoffeeRobot:
     #     self.mazzer_scale = robodk_scales.modbus_scale_client.ModbusScaleClient(host=robodk_scales.IP_MAZZER_3)
     #     return self.mazzer_scale.read()
 
+    def read_mazzer_scale_grams(self):
+        """Mazzer scale weight in grams, using the client and IP from robodk_scales.py."""
+        if not hasattr(self, "mazzer_scale"):
+            import robodk_scales  # note: importing runs robodk_scales.py once (shows its Value popup)
+            self.mazzer_scale = robodk_scales.modbus_scale_client.ModbusScaleClient(host=robodk_scales.IP_MAZZER_3)
+        return self.mazzer_scale.read()
+
+    def dispense_coffee_from_mazzer_to_weight(self, target_g=MAZZER_DOSE_TARGET_G, steps=10, max_strokes=8, settle=0.2):
+        """
+        Same moves as dispense_coffee_from_mazzer, but keeps pulling the lever (about 4 strokes) and reads
+        the scale after every linear step, stopping once target_g of coffee is in the basket.
+        """
+        def sweep(start_deg, end_deg, check=True):
+            for step in range(1, steps + 1):
+                pull_deg = start_deg + (end_deg - start_deg) * step / steps
+                pose = rotate_about_mazzer_doser(MAZZER_PULL_LEAVER.pose, pull_deg)
+                self.robot.MoveL(UR_2_Pose(Pose_2_UR(pose.mat)), blocking=True)
+                if check:
+                    time.sleep(settle)
+                    coffee_g = self.read_mazzer_scale_grams() - empty_g
+                    print(f"Mazzer scale: {coffee_g:.1f} g")
+                    if coffee_g >= target_g:
+                        return pull_deg, True
+            return end_deg, False
+
+        empty_g = self.read_mazzer_scale_grams()  # basket only
+        self.move_to_joint_position_verbose(ORITENTATE_JOINTS_FOR_DISPENSE_COFFEE)
+        self.move_to_joint_position_verbose(ORITENTATE_JOINTS_FOR_DISPENSE_COFFEE_SECOND)
+        self.linear_move_safe_verbose(MAZZER_PULL_LEAVER_APPROACH)
+        self.linear_move_safe_verbose(MAZZER_PULL_LEAVER)
+
+        for stroke in range(1, max_strokes + 1):
+            print(f"Mazzer lever stroke {stroke}")
+            angle, done = sweep(0, MAZZER_LEVER_PULL_DEG)
+            if not done:
+                angle, done = sweep(angle, 0)
+            if done:
+                if angle != 0:
+                    sweep(angle, 0, check=False)  # stopped part way, let the lever back
+                break
+
+        self.linear_move_safe_verbose(MAZZER_PULL_LEAVER_APPROACH)
+
     ##### END Tasks
 
         
