@@ -599,7 +599,7 @@ MAZZER_SWITCH_SCALE_ON_RIGHT_SIDE = CartesianPoint(
 APPROACH_POINT_UNLOCK_SCALES = JointPoint(
     name="Mazzer scale unlock approach (joint)",
     description="Joint waypoint used to approach the Mazzer scale switch before unlocking it.",
-    joints_deg=[-36.273088, -99.918518, -109.183012, -60.979603, 90.404860, -16.009035]
+    joints_deg=[109.105541, -92.791452, 136.610312, -51.141704, 99.574236, -114.226105]
 )
 
 MAZZER_SWITCH_SCALE_SAFE_START = CartesianPoint(
@@ -752,7 +752,7 @@ TURN_OFF_MAZZER = CartesianPoint(
 ###### pull thingy ######
 MAZZER_LEVER_PULL_DEG = 60
 MAZZER_DOSE_TARGET_G = 20  # grams of coffee in the basket
-OFFSET_LEAVER = (-3, -20, 15)
+OFFSET_LEAVER = (0, -20, 15)
 OFFSET_LEAVER_APPROACH = (-3, -50, 15)
 
 MAZZER_LEVER = (78.3,	-134.5,	-80.9) # key

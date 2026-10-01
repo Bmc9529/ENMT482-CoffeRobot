@@ -48,6 +48,7 @@ if __name__ == "__main__":
     # robot.run_start_squence()
 
     robot.dispense_coffee_from_mazzer()
+    robot.lock_scales_mazzer()
     ####### USE this to run rancilio task does all WDT PUQ AND PLACE RANCILIO IN GROUP HEAD 
     # robot.run_rancilio()
     
