@@ -3,7 +3,7 @@ from robodk.robomath import UR_2_Pose, Pose_2_UR
 from points import *
 import time
 import tools
-import robodk_scales  # imported here so simulation works without the modbus package
+# import robodk_scales  # imported here so simulation works without the modbus package
 
 # IP_RANCILIO_3 = "192.168.22.4"
 # RDK = Robolink()
@@ -393,14 +393,6 @@ class CoffeeRobot:
         Assumes remove_rancilio_from_coffee_machine has been run (tool still attached).
         """
         self.move_to_joint_position_verbose(INTERMEDIATE_WAYPOINT_COFFEE_MACHINE)
-        self.robot.MoveJ(POINT_TOOL_CLEANER_APPROACH.pose.mat, blocking=True)
-        # self.linear_move_safe_verbose(POINT_TOOL_CLEANER_CLEAN)
-
-
-
-        # self.linear_move_safe_verbose(POINT_TOOL_CLEANER_CLEAN)
-        # self.linear_move_safe_verbose(POINT_TOOL_CLEANER_APPROACH)
-        # self.move_to_joint_position_verbose(INTERMEDIATE_WAYPOINT_COFFEE_MACHINE)
 
     def pull_mazzer_lever(self, start_deg=0, end_deg=MAZZER_LEVER_PULL_DEG, steps=10):
         """Swing the mazzer dose bar about the lever pivot in small linear steps (same pattern as the rancilio twist)."""
@@ -415,20 +407,16 @@ class CoffeeRobot:
         """
         Assumes the mazzer tool is attached, the mazzer is on and the basket is under the chute.
         """
-        self.linear_move_safe_verbose(APPROACH_POINT_MAZZER_LEVER)
-        self.linear_move_safe_verbose(POINT_MAZZER_LEVER)
-        self.pull_mazzer_lever(0, MAZZER_LEVER_PULL_DEG)
-        time.sleep(hold)  # let the grinds fall
-        self.pull_mazzer_lever(MAZZER_LEVER_PULL_DEG, 0)
-        self.linear_move_safe_verbose(APPROACH_POINT_MAZZER_LEVER)
+        # self.linear_move_safe_verbose(APPROACH_POINT_MAZZER_LEVER)
+        self.robot.MoveJ(MAZZER_PULL_LEAVER.pose.mat)
 
-    def read_mazzer_scale(self):
-        """Current Mazzer scale weight in grams (simulated by the client if no scale is on the network)."""
-        if not hasattr(self, "mazzer_scale"):
-            self.mazzer_scale = robodk_scales.modbus_scale_client.ModbusScaleClient(host=robodk_scales.IP_MAZZER_3)
-            if self.mazzer_scale.server_exists() == False:
-                self.rdk.ShowMessage("No scale detected, output will be simulated.")
-        return self.mazzer_scale.read()
+
+
+    # def read_mazzer_scale(self):
+    #     """Current Mazzer scale weight in grams (simulated by the client if no scale is on the network)."""
+      
+    #     self.mazzer_scale = robodk_scales.modbus_scale_client.ModbusScaleClient(host=robodk_scales.IP_MAZZER_3)
+    #     return self.mazzer_scale.read()
 
     ##### END Tasks
 

@@ -305,7 +305,7 @@ ROTATION_OFFSET_MAZZER = -np.pi/4
 
 TURN_ON_BUTTON_MAZZER = (89.6,	-189.5,	-143)   # key 26 (robot 3)
 TURN_OFF_BUTTON_MAZZER = (93.3,	-183,	-159.5)   # key 25 (robot 3)
-MAZZER_LEVER = (78.3,	-134.5,	-80.9) # key
+
 
 MAZZER_BUTTON_PRESS_DEPTH = (-10, 5, 10)  # mm pushed in along the button normal (negative standoff)
 STANDOFF_MAZZER_BUTTON = (-20, 20, -20)  # mm standoff from the button to the robot TCP
@@ -552,6 +552,23 @@ def convert_world_frame_cup_closed(point, offset=(0, 0, 0)):
                 @ Pose(np.eye(3), offset)
                 @ CUP_TOOL_CLOSED.convertto_tcp())
 
+def convert_mazzer_frame_using_mazzer_bar(local_point, offset=(0, 0, 0)):
+    """
+        Builds a set of orthonormal axis on the button of the mazzer, 
+        with the z axis pointing in the direction of the button push,  
+        adjusting standoff parameter to tune, placng the reference frame interms of tcp
+    """
+    MAZZER_TILT = -np.arctan2(MAZZER.R[2,1], MAZZER.R[2,2])
+    MAZZER_LEVEL = Pose(Pose.rotation_matrix(MAZZER_TILT-np.pi/2, 'x'), (0,0,0)) @ Pose(Pose.rotation_matrix(np.deg2rad(-17.9), 'y'), (0,0,0)) 
+    local_point = np.asarray(local_point, float)
+    return (MAZZER
+            @ Pose(np.eye(3), local_point) # rotate 6th axis to stop me colliding with shit
+            @ MAZZER_LEVEL
+            
+            @ Pose(np.eye(3), offset)
+
+            @ MAZZER_BAR.convertto_tcp())
+
 #################################################################
 # Approach Points 
 #################################################################
@@ -681,12 +698,15 @@ TURN_OFF_MAZZER = CartesianPoint(
 
 ###### pull thingy ######
 MAZZER_LEVER_PULL_DEG = 60
+OFFSET_LEAVER = (0, 0, 10)
+
+MAZZER_LEVER = (78.3,	-134.5,	-80.9) # key
 
 MAZZER_PULL_LEAVER = CartesianPoint(
     name="Mazzer power button press - OFF",
     description="Cartesian press point used to turn the Mazzer off.",
     frame="mazzer",
-    pose= convert_mazzer_frame_using_mazzer_tip(TURN_OFF_BUTTON_MAZZER, offset=MAZZER_BUTTON_PRESS_DEPTH_TURN_OFF)
+    pose= convert_mazzer_frame_using_mazzer_bar(MAZZER_LEVER, offset=OFFSET_LEAVER)
 )
 
 #################### Cup_despense ####################
