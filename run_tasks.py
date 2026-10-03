@@ -38,19 +38,30 @@ if __name__ == "__main__":
     # robot.move_home_right()
     # robot.move_home_left()
     # robot.dispense_cup()
-    robot.tools.mazzer_tool_attach_l_ati()
+    
+    
 
     # robot.turn_mazzer_on()
     # # time.sleep(14)
     # robot.turn_mazzer_off()
 
-    ################# USE THIS TO RUN START SEQUNCE #############
-    # robot.run_start_squence()
 
-    robot.dispense_coffee_from_mazzer()
-    robot.lock_scales_mazzer()
+    ####################
+    ####### TEST #######
+    ####################
+    
+    # robot.tools.mazzer_tool_attach_l_ati()
+    # robot.dispense_coffee_from_mazzer()
+    # robot.lock_scales_mazzer()
+    # robot.tools.mazzer_tool_detach_r_ati()
+    
+    ################# USE THIS TO RUN START SEQUNCE #############
+    robot.run_start_squence()
+  
+
+
     ####### USE this to run rancilio task does all WDT PUQ AND PLACE RANCILIO IN GROUP HEAD 
-    # robot.run_rancilio()
+    robot.run_rancilio()
     
 
 
@@ -80,10 +91,7 @@ if __name__ == "__main__":
 
 
     ######################### Coffee Machine Place Cup #######################
-    # robot.tools.cup_tool_attach_l_ati()
-    # robot.collect_cup()
-    # robot.place_cup()
-    # robot.tools.cup_tool_detach_l_ati()
+
     
    ####################### Coffee Machine Rancilio ###################### 
     ### I THINK WE RUN PLACE RANCILIO, GET CUP, UNLOCK SCALES, HOT WATER

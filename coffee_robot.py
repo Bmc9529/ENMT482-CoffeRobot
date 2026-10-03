@@ -112,14 +112,15 @@ class CoffeeRobot:
         """
         Lock the mazzer scales
         """
-        self.move_to_joint_position_verbose(APPROACH_POINT_UNLOCK_SCALES)
+        self.move_to_joint_position_verbose(ORITENTATE_JOINTS_FOR_LOCK_SCALES_SECOND)
         self.linear_move_safe_verbose(LOCK_SCALE_MAZZER_START)
         self.linear_move_safe_verbose(MOVE_UNLOCK_POINT_SCALES)
         self.linear_move_safe_verbose(LOCK_SCALE_MAZZER)
         self.linear_move_safe_verbose(PRESS_DOWN_MAZZER_SCALE_LOCK)   
-        # self.linear_move_safe_verbose(LOCK_SCALE_MAZZER)
-        # self.move_to_joint_position_verbose(APPROACH_POINT_UNLOCK_SCALES)
-        
+        self.linear_move_safe_verbose(LOCK_SCALE_MAZZER)
+        self.move_to_joint_position_verbose(ORITENTATE_JOINTS_FOR_LOCK_SCALES_SECOND)
+        self.move_to_joint_position_verbose(ORITENTATE_JOINTS_FOR_LOCK_SCALES_THIRD)
+
     def turn_mazzer_on(self):
         """
         Turn the mazzer on.
@@ -187,7 +188,7 @@ class CoffeeRobot:
 
         self.linear_move_verbose(FINAL_POINT_PLACE_CUP_AT_MACHINE)
         self.tools.cup_tool_shut_ur5()
-        self.move_to_joint_position_verbose(RETURN_POINT_PLACE_CUP_AT_MACHINE) # Needs fixing
+        self.move_to_joint_position_verbose(RETURN_CUP_TOOL) # Needs fixing
 
     def unlock_scales_rancilio(self):
         """
@@ -276,8 +277,15 @@ class CoffeeRobot:
         time.sleep(14)
         self.turn_mazzer_off()
         self.dispense_coffee_from_mazzer()
+        self.lock_scales_mazzer()
+        self.tools.mazzer_tool_detach_l_ati()    
+        self.tools.cup_tool_attach_l_ati()
+        self.collect_cup()
+        self.place_cup()
+        self.tools.cup_tool_detach_l_ati()
+        self.move_home_right()
+    
 
-        # robot.lock_scales_mazzer()
            
     def tamping_coffee_puck(self):
         self.move_to_joint_position_verbose(APPROACH_POINT_WDT)
@@ -429,53 +437,54 @@ class CoffeeRobot:
         - Return the lever to the starting position.
         """
 
-        # TARGET_G = 20.0
-        # SLOWDOWN_G = 14.0
+        TARGET_G = 20.0
+        SLOWDOWN_G = 14.0
 
-        # self.move_to_joint_position_verbose(ORITENTATE_JOINTS_FOR_DISPENSE_COFFEE)
-        # self.move_to_joint_position_verbose(ORITENTATE_JOINTS_FOR_DISPENSE_COFFEE_SECOND)
-        # self.linear_move_safe_verbose(MAZZER_PULL_LEAVER_APPROACH)
-        # self.linear_move_safe_verbose(MAZZER_PULL_LEAVER)
+        self.move_to_joint_position_verbose(ORITENTATE_JOINTS_FOR_DISPENSE_COFFEE)
+        self.move_to_joint_position_verbose(ORITENTATE_JOINTS_FOR_DISPENSE_COFFEE_SECOND)
+        self.linear_move_safe_verbose(MAZZER_PULL_LEAVER_APPROACH)
+        self.linear_move_safe_verbose(MAZZER_PULL_LEAVER)
 
-        # # ---------------------------------------------------------
-        # # First two pulls
-        # # ---------------------------------------------------------
-        # for pull_number in range(2):
-        #     coffee_g = self.client.read()
-        #     print(f"Mazzer scale before pull {pull_number + 1}: {coffee_g:.1f} g")
+        # ---------------------------------------------------------
+        # First two pulls
+        # ---------------------------------------------------------
+        for pull_number in range(2):
+            coffee_g = self.client.read()
+            print(f"Mazzer scale before pull {pull_number + 1}: {coffee_g:.1f} g")
 
-        #     # If we are already close to target, don't do another full pull
-        #     if coffee_g >= SLOWDOWN_G:
-        #         break
+            # If we are already close to target, don't do another full pull
+            if coffee_g >= SLOWDOWN_G:
+                break
 
-        #     print(f"Mazzer full pull {pull_number + 1}/2")
+            print(f"Mazzer full pull {pull_number + 1}/2")
 
-        #     self.pull_mazzer_lever(start_deg=0,end_deg=MAZZER_LEVER_PULL_DEG,steps=10)
+            self.pull_mazzer_lever(start_deg=0,end_deg=MAZZER_LEVER_PULL_DEG,steps=10)
 
-        #     coffee_g = self.client.read()
-        #     print(f"Mazzer scale after pull {pull_number + 1}: {coffee_g:.1f} g")
+            coffee_g = self.client.read()
+            print(f"Mazzer scale after pull {pull_number + 1}: {coffee_g:.1f} g")
 
-        #     # Return lever to starting position
-        #     if coffee_g < TARGET_G:
-        #         self.pull_mazzer_lever(start_deg=self.current_angle_for_mazzer_dose,end_deg=-5,steps=10)
-        # coffee_g = self.client.read()
-        # print(f"Mazzer scale before slow mode: {coffee_g:.1f} g")
+            # Return lever to starting position
+            if coffee_g < TARGET_G:
+                self.pull_mazzer_lever(start_deg=self.current_angle_for_mazzer_dose,end_deg=-5,steps=10)
+        coffee_g = self.client.read()
+        print(f"Mazzer scale before slow mode: {coffee_g:.1f} g")
 
-        # while coffee_g < TARGET_G:
+        while coffee_g < TARGET_G:
 
-        #     coffee_g = self.client.read()
-        #     print(f"Mazzer scale: {coffee_g:.1f} g")
+            coffee_g = self.client.read()
+            print(f"Mazzer scale: {coffee_g:.1f} g")
 
-        #     if coffee_g >= TARGET_G:
-        #         break
-        #     # Small lever movement in slow mode
-        #     next_angle = min(self.current_angle_for_mazzer_dose + 5.0,MAZZER_LEVER_PULL_DEG)
-        #     self.pull_mazzer_lever(start_deg=self.current_angle_for_mazzer_dose,end_deg=next_angle,steps=1)
-        #     time.sleep(0.5)
-        # print(f"Target reached: {coffee_g:.1f} g")
+            if coffee_g >= TARGET_G:
+                break
+            # Small lever movement in slow mode
+            next_angle = min(self.current_angle_for_mazzer_dose + 5.0,MAZZER_LEVER_PULL_DEG)
+            self.pull_mazzer_lever(start_deg=self.current_angle_for_mazzer_dose,end_deg=next_angle,steps=1)
+            time.sleep(0.5)
+        print(f"Target reached: {coffee_g:.1f} g")
         self.pull_mazzer_lever(start_deg=self.current_angle_for_mazzer_dose,end_deg=-5,steps=10)
         self.linear_move_safe_verbose(MAZZER_PULL_LEAVER_APPROACH)
         self.move_to_joint_position_verbose(ORITENTATE_JOINTS_FOR_DISPENSE_COFFEE_SECOND)
-
+        # self.move_to_joint_position_verbose(ORITENTATE_JOINTS_FOR_LOCK_SCALES)
+        self.move_to_joint_position_verbose(ORITENTATE_JOINTS_FOR_LOCK_SCALES)
 
         
