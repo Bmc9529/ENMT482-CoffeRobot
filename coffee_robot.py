@@ -17,7 +17,8 @@ class CoffeeRobot:
         self.robot = self.rdk.Item("UR5", ITEM_TYPE_ROBOT)
         self.tools = tools.Tools(self.rdk)
         self.testing_mode = False
-        self.client = modbus_scale_client.ModbusScaleClient(host = IP_RANCILIO_3)
+        self.mazzer_scale = modbus_scale_client.ModbusScaleClient(host=IP_MAZZER_3)
+        self.rancilio_scale = modbus_scale_client.ModbusScaleClient(host=IP_RANCILIO_3)
         self.current_angle_for_mazzer_dose = 0
     ##### Robot Functions #####
 
@@ -455,8 +456,9 @@ class CoffeeRobot:
         # ---------------------------------------------------------
         # First two pulls
         # ---------------------------------------------------------
-        for pull_number in range(2):
-            coffee_g = self.client.read()
+        self.mazzer_scale.tare()  # Tare the scale before starting the pulls
+        for pull_number in range(3):
+            coffee_g = self.mazzer_scale.read()
             print(f"Mazzer scale before pull {pull_number + 1}: {coffee_g:.1f} g")
 
             # If we are already close to target, don't do another full pull
@@ -467,18 +469,18 @@ class CoffeeRobot:
 
             self.pull_mazzer_lever(start_deg=0,end_deg=MAZZER_LEVER_PULL_DEG,steps=10)
 
-            coffee_g = self.client.read()
+            coffee_g = self.mazzer_scale.read()
             print(f"Mazzer scale after pull {pull_number + 1}: {coffee_g:.1f} g")
 
             # Return lever to starting position
             if coffee_g < TARGET_G:
                 self.pull_mazzer_lever(start_deg=self.current_angle_for_mazzer_dose,end_deg=-5,steps=10)
-        coffee_g = self.client.read()
+        coffee_g = self.mazzer_scale.read()
         print(f"Mazzer scale before slow mode: {coffee_g:.1f} g")
 
         while coffee_g < TARGET_G:
 
-            coffee_g = self.client.read()
+            coffee_g = self.mazzer_scale.read()
             print(f"Mazzer scale: {coffee_g:.1f} g")
 
             if coffee_g >= TARGET_G:

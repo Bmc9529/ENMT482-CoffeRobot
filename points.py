@@ -780,7 +780,7 @@ TURN_OFF_MAZZER = CartesianPoint(
 )
 
 ###### pull thingy ######
-MAZZER_LEVER_PULL_DEG = 60
+MAZZER_LEVER_PULL_DEG = 65
 MAZZER_DOSE_TARGET_G = 20  # grams of coffee in the basket
 OFFSET_LEAVER = (0, -25, 17)
 OFFSET_LEAVER_APPROACH = (-3, -50, 17)
