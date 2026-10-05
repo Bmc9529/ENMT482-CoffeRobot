@@ -304,11 +304,11 @@ class CoffeeRobot:
         self.linear_move_safe_verbose(APPROACH_POINT_COFFEE_MACHINE_RANCILIO)
 
         self.linear_move_safe_verbose(POINT_COFFEE_MACHINE_RANCILIO)
-        # self.twist_lock_rancilio_into_coffee_machine()
-        # self.tools.student_tool_detach()
-        # self.linear_move_safe_verbose(POINT_COFFEE_MACHINE_RANCILIO_DETACH)
-        # self.move_to_joint_position_verbose(RETURN_POINT_COFFEE_MACHINE)
-        # self.move_to_joint_position_verbose(INTERMEDIATE_WAYPOINT_COFFEE_MACHINE)
+        self.twist_lock_rancilio_into_coffee_machine()
+        self.tools.student_tool_detach()
+        self.linear_move_safe_verbose(POINT_COFFEE_MACHINE_RANCILIO_DETACH)
+        self.move_to_joint_position_verbose(RETURN_POINT_COFFEE_MACHINE)
+        self.move_to_joint_position_verbose(INTERMEDIATE_WAYPOINT_COFFEE_MACHINE)
 
     def twist_lock_rancilio_into_coffee_machine(self, steps=10):
         print("Moving to: Coffee machine rancilio locked")
