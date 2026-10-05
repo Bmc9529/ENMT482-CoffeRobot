@@ -55,13 +55,19 @@ if __name__ == "__main__":
     # robot.lock_scales_mazzer()
     # robot.tools.mazzer_tool_detach_r_ati()
     
+    
+    robot.tools.rancilio_tool_attach_r_ati()
+    robot.tamping_coffee_puck()
+    robot.place_rancilio_in_coffee_machine()  #this function drops the rancilio
+    robot.clean_rancilio_tool()
+
     ################# USE THIS TO RUN START SEQUNCE #############
-    robot.run_start_squence()
+    # robot.run_start_squence()
   
 
 
     ####### USE this to run rancilio task does all WDT PUQ AND PLACE RANCILIO IN GROUP HEAD 
-    robot.run_rancilio()
+    # robot.run_rancilio()
     
 
 
@@ -111,7 +117,6 @@ if __name__ == "__main__":
     
     ######################## remove rancilo and clean it #######################
 
-    # robot.clean_rancilio_tool()
     ######################## Pickup finished coffee and place in done zone #######################
     # robot.tools.cup_tool_attach_l_ati()
     # robot.pickup_finished_coffee()
