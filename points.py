@@ -290,7 +290,7 @@ STANDOFF_APPROACH = (0, 0, -40)
 UNLOCK_MAZZER_SWITCH = (-28, 0, 0) #MOVE THIS FAR TO UNLOCK THE MAZZER SCALE, THIS IS THE AMMOUNT OF MOVEMENT NEEDED TO UNLOCK THE SCALE
 STANDOFF_PRESS_DOWN = (-28, 0, 15) # AMMOUNT PRESS DOWN ON THE LEVER TO LOCK THE SCALES
 STANDOFF_PRESS_DOWN_LOCK = (15, 0, 12) # AMMOUNT PRESS DOWN ON THE LEVER TO LOCK THE SCALES
-LOCK_MAZZER_SWITCH = (15, 0, 1) # MOVE THIS FAR TO LOCK THE MAZZER SCALE, THIS IS THE AMMOUNT OF MOVEMENT NEEDED TO LOCK THE SCALE
+LOCK_MAZZER_SWITCH = (15, 0, -9) # MOVE THIS FAR TO LOCK THE MAZZER SCALE, THIS IS THE AMMOUNT OF MOVEMENT NEEDED TO LOCK THE SCALE
 LOCK_MAZZER_SWITCH_START = (-28, 0, -40)
 
 RANCILIO_STANDOFF_APPROACH = (0,-40, -40)
@@ -374,14 +374,14 @@ WDT_SPIN_RIGHT =            (0,	    -0.9+27.6+5,	84)
 
 PUQ_LOCATION = (9.9,	-0.3,	-133.5)
 
-PUQ_OFFSET = (-1.5, -2, -3) 
+PUQ_OFFSET = (-1.5, -2, -2) 
 PUQ_OFFSET_APPROACH = (150, -2.5, -3) 
 
 #########################  Coffee Machine ############################
 COFFEE_MACHINE_RANCILIO_LOCATION = (-14.2 , 68.7, -145.4) #38
 COFFEE_MACHINE_INSERT_OFFSET = (-18, 0 , -100)
 COFFEE_MACHINE_APPROACH_OFFSET = (-18,0,0)
-COFFEE_MACHINE_RANCILIO_OFFSET = (3, 0, 0)
+COFFEE_MACHINE_RANCILIO_OFFSET = (3, 0, 2)
 COFFEE_MACHINE_RANCILIO_DETACH_OFFSET = (0,0,-100) # definetly needs checking, this offset doesnt use the frame i think (confused)
 RANCILIO_LOCK_TWIST_DEG = 30 #to lock it on there properly  
 
@@ -543,7 +543,7 @@ def convert_puq_frame_using_rancilio(point, offset=(0, 0, 0)):
 
 def convert_coffee_machine_frame_using_rancilio(point, offset=(0,0,0), twist_deg=0):
     point = np.asarray(point, float)
-    R_combined = Pose.rotation_matrix(-np.pi/4, 'z') @ Pose.rotation_matrix(-np.pi/2 + np.deg2rad(2.84), 'y')
+    R_combined = Pose.rotation_matrix(-np.pi/4+np.deg2rad(1), 'z') @ Pose.rotation_matrix(-np.pi/2 + np.deg2rad(2.84), 'y')
     twist = Pose(Pose.rotation_matrix(np.deg2rad(twist_deg), 'x'), (0, 0, 0))
     return (
             RANCILIO_FRAME

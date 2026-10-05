@@ -298,17 +298,17 @@ class CoffeeRobot:
         self.move_to_joint_position_verbose(POINT_PUQ_FINAL_POS)
 
     def place_rancilio_in_coffee_machine(self):
-        # self.move_to_joint_position_verbose(POINT_PUQ_FINAL_POS) #REMOVE
+        # # self.move_to_joint_position_verbose(POINT_PUQ_FINAL_POS) #REMOVE
         self.move_to_joint_position_verbose(INTERMEDIATE_POINT_COFFEE_MACHINE_RANCILIO)
         self.linear_move_safe_verbose(INSERT_POINT_COFFEE_MACHINE_RANCILIO)   
         self.linear_move_safe_verbose(APPROACH_POINT_COFFEE_MACHINE_RANCILIO)
 
         self.linear_move_safe_verbose(POINT_COFFEE_MACHINE_RANCILIO)
-        self.twist_lock_rancilio_into_coffee_machine()
-        self.tools.student_tool_detach()
-        self.linear_move_safe_verbose(POINT_COFFEE_MACHINE_RANCILIO_DETACH)
-        self.move_to_joint_position_verbose(RETURN_POINT_COFFEE_MACHINE)
-        self.move_to_joint_position_verbose(INTERMEDIATE_WAYPOINT_COFFEE_MACHINE)
+        # self.twist_lock_rancilio_into_coffee_machine()
+        # self.tools.student_tool_detach()
+        # self.linear_move_safe_verbose(POINT_COFFEE_MACHINE_RANCILIO_DETACH)
+        # self.move_to_joint_position_verbose(RETURN_POINT_COFFEE_MACHINE)
+        # self.move_to_joint_position_verbose(INTERMEDIATE_WAYPOINT_COFFEE_MACHINE)
 
     def twist_lock_rancilio_into_coffee_machine(self, steps=10):
         print("Moving to: Coffee machine rancilio locked")
@@ -457,7 +457,7 @@ class CoffeeRobot:
         # First two pulls
         # ---------------------------------------------------------
         self.mazzer_scale.tare()  # Tare the scale before starting the pulls
-        for pull_number in range(3):
+        for pull_number in range(5):
             coffee_g = self.mazzer_scale.read()
             print(f"Mazzer scale before pull {pull_number + 1}: {coffee_g:.1f} g")
 
@@ -488,7 +488,9 @@ class CoffeeRobot:
             # Small lever movement in slow mode
             next_angle = min(self.current_angle_for_mazzer_dose + 5.0,MAZZER_LEVER_PULL_DEG)
             self.pull_mazzer_lever(start_deg=self.current_angle_for_mazzer_dose,end_deg=next_angle,steps=1)
-            time.sleep(0.5)
+            
+            time.sleep(0.25)
+            
         print(f"Target reached: {coffee_g:.1f} g")
         self.pull_mazzer_lever(start_deg=self.current_angle_for_mazzer_dose,end_deg=-5,steps=10)
         self.linear_move_safe_verbose(MAZZER_PULL_LEAVER_APPROACH)

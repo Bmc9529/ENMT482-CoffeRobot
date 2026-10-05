@@ -50,10 +50,10 @@ if __name__ == "__main__":
     ####### TEST #######
     ####################
     
-    robot.tools.mazzer_tool_attach_l_ati()
-    robot.dispense_coffee_from_mazzer()
-    robot.lock_scales_mazzer()
-    robot.tools.mazzer_tool_detach_r_ati()
+    # robot.tools.mazzer_tool_attach_l_ati()
+    # robot.dispense_coffee_from_mazzer()
+    # robot.lock_scales_mazzer()
+    # robot.tools.mazzer_tool_detach_r_ati()
     
     
     # robot.tools.rancilio_tool_attach_r_ati()
@@ -62,6 +62,9 @@ if __name__ == "__main__":
     # robot.remove_rancilio_from_coffee_machine()
     # robot.clean_rancilio_tool()
 
+    robot.tools.rancilio_tool_attach_r_ati()
+
+    robot.place_rancilio_in_coffee_machine()
     ################# USE THIS TO RUN START SEQUNCE #############
     # robot.run_start_squence()
   
