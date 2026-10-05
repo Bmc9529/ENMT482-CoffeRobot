@@ -343,7 +343,7 @@ class CoffeeRobot:
         self.linear_move_safe_verbose(POINT_COFFEE_MACHINE_RANCILIO_LOCKED)
         self.tools.student_tool_attach()
         self.twist_unlock_rancilio_from_coffee_machine()
-        self.move_to_joint_position_verbose(APPROACH_POINT_COFFEE_MACHINE_RANCILIO)
+        self.linear_move_safe_verbose(APPROACH_POINT_COFFEE_MACHINE_RANCILIO)
         self.move_to_joint_position_verbose(INTERMEDIATE_POINT_COFFEE_MACHINE_RANCILIO)
 
     def despense_water_coffee_machine(self):
