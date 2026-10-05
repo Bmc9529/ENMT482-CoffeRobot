@@ -611,7 +611,7 @@ MAZZER_SWITCH_SCALE_ON_RIGHT_SIDE = CartesianPoint(
 APPROACH_POINT_UNLOCK_SCALES = JointPoint(
     name="Mazzer scale unlock approach (joint)",
     description="Joint waypoint used to approach the Mazzer scale switch before unlocking it.",
-    joints_deg=[-36.273088, -99.918518, -109.183012, -60.979603, 90.404860, -16.009035]
+    joints_deg=[-37.042546, -84.627246, -113.870728, -70.231589, 90.185599, -182.423115]
 )
 
 MAZZER_SWITCH_SCALE_SAFE_START = CartesianPoint(
@@ -693,10 +693,65 @@ INTERMEDIATE_BACKUP_POINT_PLACE_BASKET_ON_SCALES = JointPoint(
     joints_deg=[-1.910000, -91.760000, -129.980000, -125.150000, -31.460000, 140.360000]
 )
 
+COLLECT_BASKET_FIRST_MOVE = JointPoint(
+    name="Mazzer basket placement exit waypoint (joint)",
+    description="Joint waypoint used after the basket is placed to clear the work area.",
+    joints_deg=[-3.553918, -102.458894, -128.533591, -125.511515, -33.441133, 140.096000]
+)
+COLLECT_BASKET_SPIN_5TH_AXIS = JointPoint(
+    name="Mazzer basket placement exit waypoint (joint)",
+    description="Joint waypoint used after the basket is placed to clear the work area.",
+    joints_deg=[-3.550000, -102.450000, -128.530000, -125.510000, -73.170000, 140.090000]
+)
+
+COLLECT_BASKET_APPROACH_WDT = JointPoint(
+    name="Mazzer basket placement exit waypoint (joint)",
+    description="Joint waypoint used after the basket is placed to clear the work area.",
+    joints_deg=[-7.791350, -77.973776, -153.159595, -125.424191, -77.403554, 140.355829]
+)
+
+
+
+
 
 
 
 #################### Mazzer ####################
+
+
+ORITENTATE_JOINTS_FOR_DISPENSE_COFFEE = JointPoint(
+    name="Mazzer power button approach (joint)",
+    description="Joint approach point before pressing the Mazzer power button.",
+    joints_deg=[96.379971, -75.727338, 107.349263, -13.404749, -8.325727, -283.937532]
+)
+ORITENTATE_JOINTS_FOR_DISPENSE_COFFEE_SECOND = JointPoint(
+    name="Mazzer power button approach (joint)",
+    description="Joint approach point before pressing the Mazzer power button.",
+    joints_deg=[99.617135, -98.330186, 124.479923, -26.149739, 52.662529, -129.999999]
+)
+# ORITENTATE_JOINTS_FOR_LOCK_SCALES = JointPoint(
+#     name="Mazzer power button approach (joint)",
+#     description="Joint approach point before pressing the Mazzer power button.",
+#     joints_deg=[99.170258, -91.051578, 98.244422, 79.465600, 87.412715, -167.708865]
+# )
+
+ORITENTATE_JOINTS_FOR_LOCK_SCALES = JointPoint(
+    name="Mazzer power button approach (joint)",   
+    description="Joint approach point before pressing the Mazzer power button.",
+    joints_deg=[92.702679, -102.712847, 138.018833, -33.660132, 54.537290, -131.040225]
+)
+
+ORITENTATE_JOINTS_FOR_LOCK_SCALES_SECOND = JointPoint(
+    name="Mazzer power button approach (joint)",
+    description="Joint approach point before pressing the Mazzer power button.",
+    joints_deg=[81.843855, -106.361139, 127.917626, -108.462150, -78.547311, -134.365871]
+)
+
+ORITENTATE_JOINTS_FOR_LOCK_SCALES_THIRD = JointPoint(
+    name="Mazzer power button approach (joint)",
+    description="Joint approach point before pressing the Mazzer power button.",
+    joints_deg=[5.940000, -104.290000, 77.460000, -60.070000, -78.540000, -134.360000]
+)
 
 
 APPROACH_POINT_MAZZER_TURN_ON = JointPoint(
@@ -704,6 +759,7 @@ APPROACH_POINT_MAZZER_TURN_ON = JointPoint(
     description="Joint approach point before pressing the Mazzer power button.",
     joints_deg=[92.429127, -85.089941, 139.453542, -149.169016, -12.150821, -193.273411]
 )
+
 APPROACH_POINT_MAZZER_TURN_ON_STANDOFF = CartesianPoint(
     name="Mazzer power button approach standoff",
     description="Cartesian standoff point before the Mazzer power button is pressed.",
@@ -725,7 +781,9 @@ TURN_OFF_MAZZER = CartesianPoint(
 
 ###### pull thingy ######
 MAZZER_LEVER_PULL_DEG = 60
-OFFSET_LEAVER = (0, 0, 10)
+MAZZER_DOSE_TARGET_G = 20  # grams of coffee in the basket
+OFFSET_LEAVER = (0, -25, 17)
+OFFSET_LEAVER_APPROACH = (-3, -50, 17)
 
 MAZZER_LEVER = (78.3,	-134.5,	-80.9) # key
 
@@ -735,6 +793,24 @@ MAZZER_PULL_LEAVER = CartesianPoint(
     frame="mazzer",
     pose= convert_mazzer_frame_using_mazzer_bar(MAZZER_LEVER, offset=OFFSET_LEAVER)
 )
+MAZZER_PULL_LEAVER_APPROACH = CartesianPoint(
+    name="Mazzer power button press - OFF",
+    description="Cartesian press point used to turn the Mazzer off.",
+    frame="mazzer",
+    pose= convert_mazzer_frame_using_mazzer_bar(MAZZER_LEVER, offset=OFFSET_LEAVER_APPROACH)
+)
+
+# the doser (and lever) spins about the vertical axis through the dose hopper lid apex (MAZZER origin), ~80 mm radius
+MAZZER_LEVER_PULL_DIR = -1  # -1 swings toward the front of the mazzer, flip to 1 if it pushes the wrong way
+
+def rotate_about_mazzer_doser(pose, deg):
+    """Swing a pose about the doser's vertical axis by deg (tool orientation swings with it so the bar stays flush)."""
+    axis = Pose(np.eye(3), MAZZER.translation)
+    return (axis
+            @ Pose(Pose.rotation_matrix(np.deg2rad(MAZZER_LEVER_PULL_DIR * deg), 'z'), (0, 0, 0))
+            @ axis.inverse()
+            @ pose)
+
 
 #################### Cup_despense ####################
 CUP_APPROACH = CartesianPoint(
@@ -829,6 +905,13 @@ APPROACH_POINT_PLACE_CUP_AT_MACHINE = JointPoint(
 )
 #place cup on machine
 ###########################################################################################################################
+
+ORIENT_ROBOT_PULL_LEVER = JointPoint(
+        name="Coffee machine cup placement approach (joint)",
+    description="Joint approach waypoint used before placing the cup at the coffee machine.",
+    joints_deg=[-40.546961, 259.322744, -93.140370, 193.817626, -87.501565, -130.000000]
+)
+
 PLACE_CUP_AT_MACHINE = CartesianPoint(
     name="Coffee machine cup approach",
     description="Cartesian approach point for positioning the cup at the coffee machine.",
@@ -1287,10 +1370,16 @@ APPROACH_POINT_CUP_DISPENSE = JointPoint(
     joints_deg = [6.817177, -93.118161, 119.047994, -25.984985, -263.182826, -266.876560]
 )
 
-RETURN_POINT_PLACE_CUP_AT_MACHINE = JointPoint (
+# RETURN_POINT_PLACE_CUP_AT_MACHINE = JointPoint (
+#     name="Coffee machine return waypoint",
+#     description="Joint return waypoint after placing the cup at the coffee machine.",
+#     joints_deg = [-10.993630, -106.922334, 92.140719, 11.836063, -339.529960, -261.116589]
+# )
+
+RETURN_CUP_TOOL = JointPoint (
     name="Coffee machine return waypoint",
     description="Joint return waypoint after placing the cup at the coffee machine.",
-    joints_deg = [-10.993630, -106.922334, 92.140719, 11.836063, -339.529960, -261.116589]
+    joints_deg = [18.339196, -123.643720, 121.082189, 2.561530, -311.272603, -220.000000]
 )
 
 TRANSITION_POINT_POINT_DISPENSE_CUP = JointPoint (
