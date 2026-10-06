@@ -218,6 +218,7 @@ class CoffeeRobot:
         self.linear_move_verbose(PRESS_DOWN_RANCILIO_SCALE_LOCK)
         self.linear_move_verbose(LOCK_SCALE_RANCILIO)
         self.linear_move_verbose(APPROACH_POINT_UNLOCK_RANCILIO_SCALES)
+        self.move_to_joint_position_verbose(RETURN_POINT_MAZZER_FROM_COFFEE_MACHINE)
 
     def place_rancilio_in_WDT(self):
 

@@ -988,6 +988,12 @@ PRESS_DOWN_RANCILIO_SCALE_LOCK = CartesianPoint(
         frame="coffee machine scale",
         pose= convert_coffee_machine_scale_frame_using_mazzer_tip(RANCILIO_SCALE_LOCATION, offset=RANCILIO_STANDOFF_PRESS_DOWN_LOCK)
     )
+
+RETURN_POINT_MAZZER_FROM_COFFEE_MACHINE = JointPoint(
+    name="WDT approach waypoint (joint)",
+    description="Joint waypoint for the WDT basket placement task.",
+    joints_deg = [-71.886164, -65.382176, -106.874177, -91.650536, 48.543798, -52.026796]
+)
 ################################################## WDT Stuff (ik this breaks the convention of the file but ceebs) ################################
 APPROACH_POINT_WDT = JointPoint(
     name="WDT approach waypoint (joint)",
@@ -1198,7 +1204,7 @@ POINT_COFFEE_MACHINE_BUTTON_ON = CartesianPoint(
     frame="rancilio",
     pose= convert_coffee_machine_frame_using_mazzer(
         point=RANCILIO_BUTTON,
-        offset=(4,0,5),
+        offset=(7,0,5),
         ))
 
 
@@ -1277,7 +1283,7 @@ POINT_SILICON_BRUSH_CLEAN = CartesianPoint(
     frame="rancilio",
     pose= convert_cleaning_for_rancilio(
         point=SILICON_BRUSH,
-        offset= (15,0,0)
+        offset= (23,0,0)
         ))
 
 APPROACH_POINT_BRISTLE_BRUSH_CLEAN = CartesianPoint(
@@ -1295,7 +1301,7 @@ POINT_BRISTLE_BRUSH_CLEAN = CartesianPoint(
     frame="rancilio",
     pose= convert_cleaning_for_rancilio(
         point=BRISTLE_BRUSH,
-        offset= (15,0,0)
+        offset= (22,0,0)
         ))
 
 RETURN_POINT_RANCILIO_CLEAN = JointPoint(
