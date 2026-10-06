@@ -1215,7 +1215,7 @@ POINT_COFFEE_MACHINE_BUTTON_OFF = CartesianPoint(
 INTERMEDIATE_WAYPOINT_RETURN_FROM_COFFEE_MACHINE = JointPoint(
     name="Coffee machine hot water return waypoint (joint)",
     description="Joint waypoint used to retreat from the coffee machine after pressing the hot water button.",
-    joints_deg=[-129.120303, -79.267903, -81.894477, -18.837621, 99.080303, -40.096914]
+    joints_deg=[-133.537696, -68.185171, -89.384354, -22.430477, 103.497696, -40.096912]
 )
 
 ###################### Deliver cup to customer ###########################
@@ -1361,7 +1361,7 @@ APPROACH_POINT_COFFEE_MACHINE = JointPoint(
     name="Coffee machine approach (joint)",
     description="Joint approach point for the coffee machine task sequence.",
     # joints_deg= [24.562603, -74.962125, 103.386256, -118.424131, -90.000000, -65.437397] # Left hand mode
-    joints_deg = [-133.464477, -102.219381, -107.930860, -60.288521, 90.000000, -53.682439]
+    joints_deg = [-121.630665, -67.991618, -137.031234, -30.142082, 66.846080, -43.672912]
 )
 
 APPROACH_POINT_CUP_DISPENSE = JointPoint(

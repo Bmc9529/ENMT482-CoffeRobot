@@ -286,7 +286,17 @@ class CoffeeRobot:
         self.tools.cup_tool_detach_l_ati()
         self.move_home_right()
     
-
+    def run_coffee_making_and_delivery(self):
+        self.tools.mazzer_tool_attach_r_ati()
+        self.unlock_scales_rancilio()
+        self.despense_water_coffee_machine()
+        self.lock_scales_rancilio()
+        self.tools.mazzer_tool_detach_r_ati()    
+        self.remove_rancilio_from_coffee_machine()
+        self.clean_rancilio_tool()
+        self.tools.rancilio_tool_detach_r_ati()
+        self.tools.cup_tool_attach_l_ati()
+        self.pickup_finished_coffee()
            
     def tamping_coffee_puck(self):
         self.move_to_joint_position_verbose(APPROACH_POINT_WDT)
@@ -351,17 +361,19 @@ class CoffeeRobot:
         self.linear_move_verbose(POINT_COFFEE_MACHINE_BUTTON)
 
         #idk about this bit tbh but she'll be right - talk to rodney/TA about how we are actually meant to set this up
-        #scale = modbus_scale_client.ModbusScaleClient(host = IP_RANCILIO_3)
-        #scale.tare()
+        self.rancilio_scale.tare()
         value =0
         while value <30:
-            # value = client.read()
-            value +=1
+            value = self.rancilio_scale.read()
+            print(value)
+            # value +=1
 
 
         self.linear_move_verbose(POINT_COFFEE_MACHINE_BUTTON_OFF)
         self.linear_move_verbose(POINT_COFFEE_MACHINE_BUTTON)
-        self.move_to_joint_position(INTERMEDIATE_WAYPOINT_RETURN_FROM_COFFEE_MACHINE)
+        self.move_to_joint_position_verbose(APPROACH_POINT_COFFEE_MACHINE)
+
+        # self.move_to_joint_position(INTERMEDIATE_WAYPOINT_RETURN_FROM_COFFEE_MACHINE)
 
 
     def pickup_finished_coffee(self):
@@ -369,10 +381,10 @@ class CoffeeRobot:
         self.move_to_joint_position_verbose(INTERMEDIATE_WAYPOINT_CUP_TASKS)
         self.move_to_joint_position_verbose(APPROACH_PONT_COFFEE_PICKUP_2)
 
-        # self.tools.cup_tool_open_ur5()
-        # self.linear_move_verbose(PLACE_CUP_AT_MACHINE)
-        # self.tools.cup_tool_shut_ur5()
-        # self.linear_move_verbose(FINAL_POINT_PLACE_CUP_AT_MACHINE)
+        self.tools.cup_tool_open_ur5()
+        self.linear_move_verbose(PLACE_CUP_AT_MACHINE)
+        self.tools.cup_tool_shut_ur5()
+        self.linear_move_verbose(FINAL_POINT_PLACE_CUP_AT_MACHINE)
 
 
         # ### deliver stuff
