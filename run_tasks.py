@@ -115,17 +115,17 @@ if __name__ == "__main__":
     # robot.unlock_scales_rancilio()
 
     # # ####################### Coffee Machine Buttons ######################
-    robot.tools.mazzer_tool_attach_r_ati()
-    # robot.despense_water_coffee_machine()
+    # robot.tools.mazzer_tool_attach_r_ati()
+    # # robot.despense_water_coffee_machine()
 
-    robot.lock_scales_rancilio()
+    # robot.lock_scales_rancilio()
 
 
-    robot.tools.mazzer_tool_detach_r_ati()
+    # robot.tools.mazzer_tool_detach_r_ati()
     
     # ######################## remove rancilo and clean it #######################
-    # robot.remove_rancilio_from_coffee_machine()
-    # robot.clean_rancilio_tool()
+    robot.remove_rancilio_from_coffee_machine()
+    robot.clean_rancilio_tool()
     # robot.tools.rancilio_tool_detach_r_ati()
     # ######################## Pickup finished coffee and place in done zone #######################
     # robot.tools.cup_tool_attach_l_ati()

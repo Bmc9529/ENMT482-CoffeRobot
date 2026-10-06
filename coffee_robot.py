@@ -426,7 +426,9 @@ class CoffeeRobot:
         """
         Assumes remove_rancilio_from_coffee_machine has been run (tool still attached).
         """
-        self.move_to_joint_position_verbose(INTERMEDIATE_WAYPOINT_RANCILIO_CLEAN)
+        self.move_to_joint_position_verbose(INTERMEDIATE_POINT_COFFEE_MACHINE_RANCILIO2)
+        self.move_to_joint_position_verbose(INTERMEDIATE_POINT_COFFEE_MACHINE_RANCILIO3)
+        # self.move_to_joint_position_verbose(INTERMEDIATE_WAYPOINT_RANCILIO_CLEAN)
         self.linear_move_verbose(APPROACH_POINT_SILICON_BRUSH_CLEAN)
         self.linear_move_verbose(POINT_SILICON_BRUSH_CLEAN)
         time.sleep(5)

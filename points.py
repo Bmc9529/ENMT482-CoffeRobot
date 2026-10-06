@@ -1119,6 +1119,16 @@ POINT_PUQ_APPROACH = CartesianPoint(
         ))
 
 ################################## Rancilio Coffee Machine #######################################
+INTERMEDIATE_POINT_COFFEE_MACHINE_RANCILIO2 = JointPoint(
+    name="Coffee machine rancilio intermediate approach (joint)",
+    description="Joint intermediate waypoint used while approaching the coffee machine to insert the rancilio portafilter.",
+    joints_deg=[-93.168434, -65.784096, -134.899250, -160.096970, -92.278370, 139.76]
+)
+INTERMEDIATE_POINT_COFFEE_MACHINE_RANCILIO3 = JointPoint(
+    name="Coffee machine rancilio intermediate approach (joint)",
+    description="Joint intermediate waypoint used while approaching the coffee machine to insert the rancilio portafilter.",
+    joints_deg=[-101.726022, -85.741604, -114.748630, -160.303620, -100.835152, -36.831954]
+)
 INTERMEDIATE_POINT_COFFEE_MACHINE_RANCILIO = JointPoint(
     name="Coffee machine rancilio intermediate approach (joint)",
     description="Joint intermediate waypoint used while approaching the coffee machine to insert the rancilio portafilter.",
