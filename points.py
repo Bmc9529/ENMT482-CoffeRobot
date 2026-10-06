@@ -347,7 +347,7 @@ CENTER_CUP_ON_MACHINE = (0, 0, 0) # offset from the cup dispenser to the center 
 CUP_ON_MACHINE_LOCATION = (157.52,	-19,	24.24)
 
 PLACE_CUP_ON_MACHINE = (80,0 ,0)
-PLACE_CUP_ON_MACHINE_FINISHED = (0,0,-130)
+PLACE_CUP_ON_MACHINE_FINISHED = (40,0,-130)
 
 # ROTATION_OFFSET_CUP_ON_MACHINE = -np.deg2rad(65)
 # CUP_ON_MACHINE_ROTATION = Pose(Pose.rotation_matrix(ROTATION_OFFSET_CUP_ON_MACHINE, 'x'), (0, 0, 0))
@@ -1127,7 +1127,12 @@ INTERMEDIATE_POINT_COFFEE_MACHINE_RANCILIO2 = JointPoint(
 INTERMEDIATE_POINT_COFFEE_MACHINE_RANCILIO3 = JointPoint(
     name="Coffee machine rancilio intermediate approach (joint)",
     description="Joint intermediate waypoint used while approaching the coffee machine to insert the rancilio portafilter.",
-    joints_deg=[-101.726022, -85.741604, -114.748630, -160.303620, -100.835152, -36.831954]
+    joints_deg=[-101.726022, -85.741604, -114.748630, -160.303620, -100.835152, 139.76]
+)
+INTERMEDIATE_POINT_COFFEE_MACHINE_RANCILIO4 = JointPoint(
+    name="Coffee machine rancilio intermediate approach (joint)",
+    description="Joint intermediate waypoint used while approaching the coffee machine to insert the rancilio portafilter.",
+    joints_deg=[-101.284426, -87.570835, -113.073244, -160.148629, -100.393597, -39.755692]
 )
 INTERMEDIATE_POINT_COFFEE_MACHINE_RANCILIO = JointPoint(
     name="Coffee machine rancilio intermediate approach (joint)",
@@ -1214,7 +1219,7 @@ POINT_COFFEE_MACHINE_BUTTON_ON = CartesianPoint(
     frame="rancilio",
     pose= convert_coffee_machine_frame_using_mazzer(
         point=RANCILIO_BUTTON,
-        offset=(7,0,5),
+        offset=(10,0,5),
         ))
 
 
@@ -1253,6 +1258,14 @@ INTERMEDIATE_WAYPOINT_COFFEE_DELIVERY = JointPoint(
     joints_deg=[-5.250000, -115.990000, 147.700000, -31.720000, -233.500000, -220.000000]
 )
 
+APPROACH_POINT_COFFEE_DELIVERY2 = JointPoint (
+     name="Coffee delivery final approach (joint)",
+        description="Joint approach waypoint used immediately before placing the cup at the delivery point.",
+        # joints_deg=[16.256520, -83.766591, 123.145628, -5.791252, -184.749434, -184.769633]
+        joints_deg=[4.328199, -123.533427, 145.774173, -21.988879, -269.536429, -220.375144]
+
+)
+
 APPROACH_POINT_COFFEE_DELIVERY = JointPoint (
      name="Coffee delivery final approach (joint)",
         description="Joint approach waypoint used immediately before placing the cup at the delivery point.",
@@ -1267,7 +1280,7 @@ POINT_COFFEE_DELIVERY = CartesianPoint(
     frame="rancilio",
     pose= convert_world_frame_cup_closed(
         point=DELIVERY_POINT,
-        offset=(70,0,0),
+        offset=(80,0,0),
         ))
 POINT_COFFEE_DELIVERY_BACKOFF = CartesianPoint(
     name="Coffee delivery retreat",
@@ -1275,7 +1288,7 @@ POINT_COFFEE_DELIVERY_BACKOFF = CartesianPoint(
     frame="rancilio",
     pose= convert_world_frame_cup_closed(
         point=DELIVERY_POINT,
-        offset=(70,0,-70),
+        offset=(80,0,-70),
         ))
 
 APPROACH_POINT_SILICON_BRUSH_CLEAN = CartesianPoint(

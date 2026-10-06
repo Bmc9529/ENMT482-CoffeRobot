@@ -298,6 +298,8 @@ class CoffeeRobot:
         self.tools.rancilio_tool_detach_r_ati()
         self.tools.cup_tool_attach_l_ati()
         self.pickup_finished_coffee()
+        self.tools.cup_tool_detach_l_ati()
+        self.move_home_right()
            
     def tamping_coffee_puck(self):
         self.move_to_joint_position_verbose(APPROACH_POINT_WDT)
@@ -383,12 +385,14 @@ class CoffeeRobot:
         self.move_to_joint_position_verbose(APPROACH_PONT_COFFEE_PICKUP_2)
 
         self.tools.cup_tool_open_ur5()
+        self.linear_move_verbose(FINAL_POINT_PLACE_CUP_AT_MACHINE)
         self.linear_move_verbose(PLACE_CUP_AT_MACHINE)
         self.tools.cup_tool_shut_ur5()
         self.linear_move_verbose(FINAL_POINT_PLACE_CUP_AT_MACHINE)
 
 
         # ### deliver stuff
+        self.move_to_joint_position_verbose(APPROACH_POINT_COFFEE_DELIVERY2)
         self.move_to_joint_position_verbose(APPROACH_POINT_COFFEE_DELIVERY)
         self.linear_move_verbose(POINT_COFFEE_DELIVERY)
 
@@ -396,7 +400,7 @@ class CoffeeRobot:
         self.tools.cup_tool_open_ur5()
         self.linear_move_verbose(POINT_COFFEE_DELIVERY_BACKOFF)
         self.tools.cup_tool_shut_ur5()
-        self.tools.cup_tool_detach_l_ati()
+
 
     def place_basket_on_scales(self):
         """
@@ -428,6 +432,7 @@ class CoffeeRobot:
         """
         self.move_to_joint_position_verbose(INTERMEDIATE_POINT_COFFEE_MACHINE_RANCILIO2)
         self.move_to_joint_position_verbose(INTERMEDIATE_POINT_COFFEE_MACHINE_RANCILIO3)
+        self.move_to_joint_position_verbose(INTERMEDIATE_POINT_COFFEE_MACHINE_RANCILIO4)
         # self.move_to_joint_position_verbose(INTERMEDIATE_WAYPOINT_RANCILIO_CLEAN)
         self.linear_move_verbose(APPROACH_POINT_SILICON_BRUSH_CLEAN)
         self.linear_move_verbose(POINT_SILICON_BRUSH_CLEAN)
