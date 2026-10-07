@@ -9,7 +9,7 @@ import robodk.robomath as rm
 ############# 
 #RUNMODE_SIMULATE
 #RUNMODE_RUN_ROBOT
-robot = CoffeeRobot(run_mode=RUNMODE_SIMULATE)
+robot = CoffeeRobot(run_mode=RUNMODE_RUN_ROBOT)
 
 debug = False
 
@@ -71,10 +71,12 @@ if __name__ == "__main__":
 
 
     ####### USE this to run rancilio task does all WDT PUQ AND PLACE RANCILIO IN GROUP HEAD 
-    # robot.run_rancilio()
+    # robot.remove_rancilio_from_coffee_machine()
+    robot.run_rancilio()
     robot.run_coffee_making_and_delivery()
     
-
+    
+    
 
     ######################## Cup things ############################
     # robot.tools.mazzer_tool_attach_l_ati()

@@ -382,8 +382,10 @@ COFFEE_MACHINE_RANCILIO_LOCATION = (-14.2 , 68.7, -145.4) #38
 COFFEE_MACHINE_INSERT_OFFSET = (-18, 0 , -100)
 COFFEE_MACHINE_APPROACH_OFFSET = (-18,0,0)
 COFFEE_MACHINE_RANCILIO_OFFSET = (3, 0, 1)
+
+COFFEE_MACHINE_RANCILIO_OFFSET_REMOVE = (1, -2, 1)
 COFFEE_MACHINE_RANCILIO_DETACH_OFFSET = (0,0,-100) # definetly needs checking, this offset doesnt use the frame i think (confused)
-RANCILIO_LOCK_TWIST_DEG = 30 #to lock it on there properly  
+RANCILIO_LOCK_TWIST_DEG = 40 #to lock it on there properly  
 
 RANCILIO_BUTTON = (46.8, 38.3, -63.2)
 
@@ -1185,6 +1187,16 @@ POINT_COFFEE_MACHINE_RANCILIO_LOCKED = CartesianPoint(
         twist_deg=RANCILIO_LOCK_TWIST_DEG,
         ))
 
+POINT_COFFEE_MACHINE_RANCILIO_LOCKED_REMOVE = CartesianPoint(
+    name="Coffee machine rancilio locked",
+    description="Cartesian end point with the portafilter twisted fully into the locked position.",
+    frame="rancilio",
+    pose= convert_coffee_machine_frame_using_rancilio(
+        point=COFFEE_MACHINE_RANCILIO_LOCATION,
+        offset=COFFEE_MACHINE_RANCILIO_OFFSET_REMOVE,
+        twist_deg=RANCILIO_LOCK_TWIST_DEG,
+        ))
+
 POINT_COFFEE_MACHINE_RANCILIO_DETACH = CartesianPoint(
     name="Coffee machine rancilio detach retreat",
     description="Cartesian point retreated straight back off the group head after detaching the tool.",
@@ -1306,7 +1318,7 @@ POINT_SILICON_BRUSH_CLEAN = CartesianPoint(
     frame="rancilio",
     pose= convert_cleaning_for_rancilio(
         point=SILICON_BRUSH,
-        offset= (20,0,0)
+        offset= (23,0,0)
         ))
 
 APPROACH_POINT_BRISTLE_BRUSH_CLEAN = CartesianPoint(
