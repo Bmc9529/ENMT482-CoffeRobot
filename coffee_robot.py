@@ -276,7 +276,7 @@ class CoffeeRobot:
         self.move_home_left()
         self.dispense_cup()
         self.turn_mazzer_on()
-        time.sleep(14)
+        time.sleep(13)
         self.turn_mazzer_off()
         self.dispense_coffee_from_mazzer()
         self.lock_scales_mazzer()
