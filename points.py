@@ -384,6 +384,7 @@ COFFEE_MACHINE_APPROACH_OFFSET = (-18,0,0)
 COFFEE_MACHINE_RANCILIO_OFFSET = (3, 0, 1)
 
 COFFEE_MACHINE_RANCILIO_OFFSET_REMOVE = (1, -2, 1)
+
 COFFEE_MACHINE_RANCILIO_DETACH_OFFSET = (0,0,-100) # definetly needs checking, this offset doesnt use the frame i think (confused)
 RANCILIO_LOCK_TWIST_DEG = 40 #to lock it on there properly  
 

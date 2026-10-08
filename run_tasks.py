@@ -81,7 +81,7 @@ if __name__ == "__main__":
     
         ####### USE this to run rancilio task does all WDT PUQ AND PLACE RANCILIO IN GROUP HEAD 
         robot.place_rancilio_in_coffee_machine()  #this function drops the rancilio
-        
+
         
         
         
