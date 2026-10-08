@@ -258,11 +258,11 @@ class CoffeeRobot:
         self.tools.wdt_shut()
         
     def run_rancilio(self):
-        # self.collect_basket_from_scales()
-        # self.place_rancilio_in_WDT()
-        # self.tools.mazzer_tool_attach_r_ati()
-        # self.spin_WDT()
-        # self.tools.mazzer_tool_detach_r_ati()
+        self.collect_basket_from_scales()
+        self.place_rancilio_in_WDT()
+        self.tools.mazzer_tool_attach_r_ati()
+        self.spin_WDT()
+        self.tools.mazzer_tool_detach_r_ati()
         self.reattach_rancilio_tool_WDT()
         self.tamping_coffee_puck()
         self.place_rancilio_in_coffee_machine()  #this function drops the rancilio

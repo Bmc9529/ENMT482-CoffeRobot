@@ -1318,7 +1318,7 @@ POINT_SILICON_BRUSH_CLEAN = CartesianPoint(
     frame="rancilio",
     pose= convert_cleaning_for_rancilio(
         point=SILICON_BRUSH,
-        offset= (23,0,0)
+        offset= (28,0,0)
         ))
 
 APPROACH_POINT_BRISTLE_BRUSH_CLEAN = CartesianPoint(
