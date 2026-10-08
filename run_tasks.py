@@ -12,7 +12,7 @@ import robodk.robomath as rm
 robot = CoffeeRobot(run_mode=RUNMODE_RUN_ROBOT)
 
 debug = False
-demoing = False
+demoing = True
 
 
 if __name__ == "__main__":
@@ -81,6 +81,7 @@ if __name__ == "__main__":
     
         ####### USE this to run rancilio task does all WDT PUQ AND PLACE RANCILIO IN GROUP HEAD 
         robot.place_rancilio_in_coffee_machine()  #this function drops the rancilio
+        robot.remove_rancilio_from_coffee_machine()
 
         
         

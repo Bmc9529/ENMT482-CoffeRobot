@@ -546,7 +546,7 @@ def convert_puq_frame_using_rancilio(point, offset=(0, 0, 0)):
 
 def convert_coffee_machine_frame_using_rancilio(point, offset=(0,0,0), twist_deg=0):
     point = np.asarray(point, float)
-    R_combined = Pose.rotation_matrix(-np.pi/4+np.deg2rad(1), 'z') @ Pose.rotation_matrix(-np.pi/2 + np.deg2rad(2.84), 'y')
+    R_combined = Pose.rotation_matrix(-np.pi/4+np.deg2rad(1), 'z') @ Pose.rotation_matrix(-np.pi/2 + np.deg2rad(1.7), 'y')
     twist = Pose(Pose.rotation_matrix(np.deg2rad(twist_deg), 'x'), (0, 0, 0))
     return (
             RANCILIO_FRAME

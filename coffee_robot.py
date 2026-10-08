@@ -57,7 +57,7 @@ class CoffeeRobot:
     def move_home_left(self):
         home = self.rdk.Item("Home_L", ITEM_TYPE_TARGET)
         self.robot.MoveJ(home, blocking=True)
-    def move_to_joint_position(self, target_name, sleep = 1):
+    def move_to_joint_position(self, target_name, sleep = 0):
         self.robot.MoveJ(target_name.joints_deg, blocking=True)
         time.sleep(sleep)
 
@@ -65,7 +65,7 @@ class CoffeeRobot:
         print(f"Moving to: {target_name.description}")
         self.move_to_joint_position(target_name, **kwargs)
       
-    def linear_move(self, target_name, sleep = 1):
+    def linear_move(self, target_name, sleep = 0):
         self.robot.MoveL(target_name.pose.mat, blocking=True)
         time.sleep(sleep)
 
@@ -82,7 +82,7 @@ class CoffeeRobot:
         print(f"Moving to: {target_name_2.description}")
         self.circular_move(target_name_1, target_name_2, **kwargs)
 
-    def linear_move_safe(self, target_name, sleep = 1):
+    def linear_move_safe(self, target_name, sleep = 0):
         """Round-trips the pose through UR_2_Pose/Pose_2_UR to work around a real-robot
         fault caused by floating-point drift in the pose Mat."""
         safe_pose = UR_2_Pose(Pose_2_UR(target_name.pose.mat))
